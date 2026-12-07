@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a2f">
+<title>محطة معالجة دناصور لمعالجة مياه الصرف الصحي</title>
+<meta name="description" content="محطة معالجة دناصور لمعالجة مياه الصرف الصحي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#071a2f;
+    --navy-2:#0b2545;
+    --navy-3:#0e3057;
+    --cyan:#22d3ee;
+    --cyan-soft:#7ff0ff;
+    --white:#f7fbff;
+    --muted:#a9c3dc;
+    --card:rgba(255,255,255,.055);
+    --line:rgba(120,214,255,.20);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Cairo","Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
+    background:var(--navy);
+    color:var(--white);
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:62svh;
+    display:flex;align-items:center;
+    padding:clamp(46px,10vh,96px) 0 clamp(30px,6vh,58px);
+    overflow:hidden;
+    isolation:isolate;
+  }
+  /* صورة مؤقتة للتوضيح: استبدل hero.jpg بصور المحطة الحقيقية */
+  .hero__img{
+    position:absolute;inset:0;z-index:-2;
+    background-image:url("hero.jpg");
+    background-size:cover;background-position:center;
+    opacity:.52;
+    transform:scale(1.04);
+    animation:slowZoom 24s ease-in-out infinite alternate;
+  }
+  .hero__veil{
+    position:absolute;inset:0;z-index:-1;
+    background:
+      radial-gradient(120% 90% at 80% 0%, rgba(34,211,238,.20), transparent 60%),
+      linear-gradient(180deg, rgba(7,26,47,.58) 0%, rgba(7,26,47,.84) 60%, var(--navy) 100%);
+  }
+  @keyframes slowZoom{from{transform:scale(1.04)}to{transform:scale(1.11)}}
+
+  .hero h1{
+    font-size:clamp(1.65rem,7.2vw,3.1rem);
+    line-height:1.35;
+    font-weight:800;
+    margin:0 0 14px;
+    letter-spacing:-.2px;
+  }
+  .hero h1 span{
+    display:block;
+    font-size:clamp(.95rem,3.9vw,1.45rem);
+    font-weight:600;
+    color:var(--cyan-soft);
+    margin-top:8px;
+  }
+  .tagline{
+    color:var(--muted);
+    font-size:clamp(.92rem,3.7vw,1.06rem);
+    max-width:34ch;
+    margin:0 0 26px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    background:linear-gradient(135deg,var(--cyan),#0ea5c6);
+    color:#04202c;
+    font-weight:800;
+    font-size:1rem;
+    text-decoration:none;
+    padding:14px 26px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.25);
+    box-shadow:0 10px 28px rgba(34,211,238,.28);
+    transition:transform .22s ease, box-shadow .22s ease, filter .22s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:translateY(1px) scale(.985);box-shadow:0 6px 16px rgba(34,211,238,.22)}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(34,211,238,.36);filter:brightness(1.04)}
+  .btn svg{width:18px;height:18px;stroke:#04202c;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- SECTION CARDS ---------- */
+  .sections{padding:clamp(34px,7vw,64px) 0 clamp(20px,4vw,34px)}
+  .sec-title{
+    font-size:clamp(1.05rem,4.4vw,1.35rem);
+    font-weight:800;margin:0 0 18px;color:var(--white);
+  }
+  .sec-title::after{
+    content:"";display:block;width:46px;height:3px;border-radius:3px;margin-top:10px;
+    background:linear-gradient(90deg,var(--cyan),transparent);
+  }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  @media (min-width:560px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+  @media (min-width:900px){.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+
+  .card{
+    display:flex;flex-direction:column;align-items:flex-start;gap:12px;
+    text-align:right;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 14px;
+    color:var(--white);
+    font-family:inherit;font-size:.95rem;font-weight:600;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease;
+  }
+  .card:hover,.card:focus-visible{
+    transform:translateY(-3px);
+    border-color:rgba(34,211,238,.55);
+    background:rgba(34,211,238,.09);
+    box-shadow:0 12px 26px rgba(0,0,0,.28);
+    outline:none;
+  }
+  .card:active{transform:scale(.975)}
+  .card .ico{
+    width:42px;height:42px;border-radius:12px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(34,211,238,.20),rgba(34,211,238,.06));
+    border:1px solid rgba(34,211,238,.28);
+  }
+  .card .ico svg{width:22px;height:22px;stroke:var(--cyan-soft);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- FACTS STRIP ---------- */
+  .facts{
+    margin:clamp(26px,6vw,52px) 0 0;
+    border-top:1px solid rgba(120,214,255,.14);
+    border-bottom:1px solid rgba(120,214,255,.14);
+    background:linear-gradient(180deg,rgba(11,37,69,.55),rgba(7,26,47,.2));
+    padding:18px 0;
+  }
+  .facts__grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:640px){.facts__grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+  .fact{display:flex;flex-direction:column;gap:2px;padding:6px 0}
+  @media (min-width:640px){
+    .fact{padding:2px 16px}
+    .fact+.fact{border-inline-start:1px solid rgba(120,214,255,.16)}
+  }
+  .fact dt{font-size:.8rem;color:var(--muted);margin:0}
+  .fact dd{margin:0;font-size:.95rem;font-weight:700;color:var(--white)}
+  .fact dd em{font-style:normal;color:var(--cyan-soft);font-weight:600}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:clamp(28px,6vw,46px) 0 clamp(26px,5vw,38px);text-align:center}
+  footer .name{font-weight:800;font-size:.98rem;color:var(--white);margin:0}
+  footer .plant{font-size:.82rem;color:var(--muted);margin:4px 0 0}
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed;inset-inline:0;bottom:22px;
+    margin:0 auto;width:max-content;max-width:calc(100% - 36px);
+    background:rgba(9,34,58,.96);
+    border:1px solid rgba(34,211,238,.42);
+    color:var(--white);
+    font-size:.86rem;font-weight:600;
+    padding:10px 18px;border-radius:999px;
+    box-shadow:0 10px 26px rgba(0,0,0,.4);
+    opacity:0;transform:translateY(10px);pointer-events:none;
+    transition:opacity .25s ease,transform .25s ease;
+    z-index:20;
+  }
+  .toast.show{opacity:1;transform:none}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero__img" aria-hidden="true"></div>
+  <div class="hero__veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <h1>محطة معالجة دناصور<span>لمعالجة مياه الصرف الصحي</span></h1>
+    <p class="tagline">مياه أنظف تعود للبيئة كل يوم.</p>
+    <a class="btn" href="#sections">
+      ابدأ الجولة
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+    </a>
+  </div>
+</header>
+
+<section class="sections" id="sections">
+  <div class="wrap">
+    <h2 class="sec-title">مراحل المحطة</h2>
+    <div class="cards" id="cards">
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V6a2 2 0 0 1 2-2h5"/><path d="M14 12h6"/><path d="M17 9l3 3-3 3"/></svg></span>
+        المدخل
+      </button>
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 8v8M12 8v8M16 8v8"/></svg></span>
+        المصافي
+      </button>
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5s5.2 5.6 5.2 9.1a5.2 5.2 0 0 1-10.4 0C6.8 9.1 12 3.5 12 3.5z"/><path d="M4 20h16"/></svg></span>
+        إزالة الرمال والزيوت
+      </button>
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><circle cx="12" cy="16" r="3.2"/></svg></span>
+        أحواض SBR
+      </button>
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v5.2l-4.4 8A2 2 0 0 0 7.4 19h9.2a2 2 0 0 0 1.8-2.8L14 8.2V3"/><path d="M7.6 14.5h8.8"/></svg></span>
+        التطهير بالكلور
+      </button>
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="2.6"/><path d="M5 7v8c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V7"/><path d="M5 11c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></svg></span>
+        الحمأة
+      </button>
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3v11a3 3 0 0 0 6 0V3"/><path d="M8 3h8"/><path d="M9 11.5h6"/></svg></span>
+        المعمل
+      </button>
+
+      <button class="card" type="button">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9c2.2-2.2 4.4-2.2 6.6 0s4.4 2.2 6.6 0 4.4-2.2 6.6 0"/><path d="M3 15c2.2-2.2 4.4-2.2 6.6 0s4.4 2.2 6.6 0 4.4-2.2 6.6 0"/></svg></span>
+        مخرج المياه المعالجة
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<section class="facts" aria-label="بيانات المحطة">
+  <div class="wrap">
+    <dl class="facts__grid">
+      <div class="fact"><dt>السعة التصميمية</dt><dd><em>— يُضاف لاحقًا</em></dd></div>
+      <div class="fact"><dt>نظام المعالجة</dt><dd>SBR <em>— يُضاف لاحقًا</em></dd></div>
+      <div class="fact"><dt>التصرف اليومي</dt><dd><em>— يُضاف لاحقًا</em></dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="name">محمد فوزي السيسي</p>
+    <p class="plant">محطة معالجة دناصور لمعالجة مياه الصرف الصحي</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">القسم قيد الإعداد</div>
+
+<script>
+  (function(){
+    var toast = document.getElementById('toast');
+    var t;
+    document.getElementById('cards').addEventListener('click', function(e){
+      var card = e.target.closest('.card');
+      if(!card) return;
+      toast.textContent = card.textContent.trim() + ' — قيد الإعداد';
+      toast.classList.add('show');
+      clearTimeout(t);
+      t = setTimeout(function(){ toast.classList.remove('show'); }, 1600);
+    });
+  })();
+</script>
+</body>
+</html>
