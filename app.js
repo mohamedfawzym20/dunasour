@@ -80,6 +80,9 @@
       }
       wrap.appendChild(t);
       if (block.note) wrap.appendChild(el('p', 'src', block.note));
+    } else if (block.type === 'stages') {
+      wrap.appendChild(stagesList(block.items || []));
+      if (block.note) wrap.appendChild(el('p', 'src', block.note));
     } else if (block.type === 'steps') {
       var ol = el('ol', 'steps');
       (block.items || []).forEach(function (it) {
@@ -93,6 +96,79 @@
       wrap.appendChild(placeholder(block.text || 'يُضاف لاحقًا.'));
     }
     return wrap;
+  }
+
+  function stagesList(items) {
+    var box = el('div', 'acc');
+    items.forEach(function (it, i) {
+      var item = el('div', 'acc__item');
+      var btn = el('button', 'acc__btn');
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'false');
+
+      var num = el('span', 'acc__num', String(i + 1));
+      num.setAttribute('aria-hidden', 'true');
+      var ttl = el('span', 'acc__ttl', it.title || ('مرحلة ' + (i + 1)));
+      var chev = el('span', 'acc__chev');
+      chev.setAttribute('aria-hidden', 'true');
+      chev.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+      btn.appendChild(num); btn.appendChild(ttl); btn.appendChild(chev);
+
+      var panel = el('div', 'acc__panel');
+      panel.style.height = '0px';
+      var inner = el('div', 'acc__inner');
+      if (it.photo) {
+        var img = el('img', 'acc__photo');
+        img.src = it.photo;
+        img.alt = it.title || '';
+        img.loading = 'lazy';
+        inner.appendChild(img);
+      }
+      if (it.text) {
+        String(it.text).split(/\n{2,}/).forEach(function (para) {
+          if (para.trim()) inner.appendChild(el('p', null, para));
+        });
+      } else if (!it.photo) {
+        inner.appendChild(placeholder('الشرح والصورة يُضافان لاحقًا.'));
+      } else {
+        inner.appendChild(placeholder('الشرح يُضاف لاحقًا.'));
+      }
+      panel.appendChild(inner);
+
+      btn.addEventListener('click', function () {
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        if (open) {
+          panel.style.height = inner.offsetHeight + 'px';
+          void panel.offsetHeight;
+          panel.style.height = '0px';
+          btn.setAttribute('aria-expanded', 'false');
+          item.classList.remove('on');
+        } else {
+          panel.style.height = inner.offsetHeight + 'px';
+          btn.setAttribute('aria-expanded', 'true');
+          item.classList.add('on');
+        }
+      });
+      panel.addEventListener('transitionend', function (e) {
+        if (e.propertyName !== 'height') return;
+        if (btn.getAttribute('aria-expanded') === 'true') panel.style.height = 'auto';
+      });
+
+      item.appendChild(btn);
+      item.appendChild(panel);
+      box.appendChild(item);
+    });
+    if (items.length) {
+      var first = box.firstChild;
+      var b0 = first.querySelector('.acc__btn');
+      var p0 = first.querySelector('.acc__panel');
+      if (b0 && p0) {
+        b0.setAttribute('aria-expanded', 'true');
+        p0.style.height = 'auto';
+        first.classList.add('on');
+      }
+    }
+    return box;
   }
 
   function placeholder(text) {
