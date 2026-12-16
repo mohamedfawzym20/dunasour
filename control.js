@@ -789,6 +789,7 @@
       if (!confirm('ترجّع كل التعديلات اللي في اللوحة من غير حفظ؟')) return;
       state.draft = clone(state.orig);
       renderAll();
+      msg($('save-msg'), 'note', 'رجعت كل حاجة زي ما كانت.');
     });
     $('hist-load').addEventListener('click', renderHistory);
     $('token-save').addEventListener('click', function () {
