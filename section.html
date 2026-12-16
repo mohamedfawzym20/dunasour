@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a2f">
+<title>قسم — محطة معالجة دناصور</title>
+<meta name="description" content="أقسام محطة معالجة دناصور لمعالجة مياه الصرف الصحي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="section">
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      أقسام المحطة
+    </a>
+    <span class="topbar__title" id="topbar-title"></span>
+    <button class="snd snd--bar" id="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>شغّل الصوت</span></button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <h1 class="ptitle" id="sec-title"></h1>
+    <p class="plead" id="sec-lead"></p>
+    <div id="sec-body"></div>
+    <nav class="pager" id="pager" aria-label="تنقل بين الأقسام"></nav>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="name" id="owner"></p>
+    <p class="plant" id="plant"></p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
