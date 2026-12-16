@@ -66,7 +66,8 @@ a{color:inherit}
   border-bottom:1px solid rgba(120,214,255,.14);
   background:linear-gradient(180deg,rgba(11,37,69,.55),rgba(7,26,47,.2));padding:18px 0}
 .facts__grid{display:grid;grid-template-columns:1fr;gap:10px}
-@media (min-width:640px){.facts__grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+@media (min-width:640px){.facts__grid{grid-template-columns:repeat(2,1fr);gap:18px}}
+@media (min-width:900px){.facts__grid{grid-template-columns:repeat(4,1fr);gap:18px}}
 .fact{display:flex;flex-direction:column;gap:2px;padding:6px 0}
 @media (min-width:640px){.fact{padding:2px 16px}.fact+.fact{border-inline-start:1px solid rgba(120,214,255,.16)}}
 .fact dt{font-size:.8rem;color:var(--muted);margin:0}
@@ -127,6 +128,31 @@ a{color:inherit}
 .snd svg{width:15px;height:15px;stroke:var(--cyan-soft);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .snd--bar{position:static;inset:auto;margin-inline-start:auto;flex:none}
 .snd[aria-pressed="true"]{border-color:rgba(34,211,238,.7);background:rgba(34,211,238,.16)}
+
+/* ---------- STATION STATS ---------- */
+.station{padding:clamp(28px,6vw,52px) 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media (min-width:560px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (min-width:900px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:1.12rem;font-weight:800;color:var(--cyan-soft);line-height:1.3}
+.stat span{font-size:.78rem;color:var(--muted);line-height:1.4}
+.btn--ghost{background:transparent;color:var(--white);border:1px solid rgba(34,211,238,.45);box-shadow:none;font-size:.92rem;padding:11px 20px}
+.btn--ghost:hover{background:rgba(34,211,238,.12);box-shadow:none;transform:translateY(-1px)}
+.btn--ghost svg{stroke:var(--cyan-soft)}
+.statnote{font-size:.82rem;color:var(--muted);margin:0 0 18px}
+
+/* ---------- DATA TABLES ---------- */
+.datatable{width:100%;border-collapse:collapse;font-size:.92rem;margin:0}
+.datatable caption{caption-side:top;text-align:right;font-weight:800;font-size:.95rem;color:var(--white);padding:0 0 8px}
+.datatable th,.datatable td{padding:10px 12px;border-bottom:1px solid rgba(120,214,255,.14);text-align:right;vertical-align:top}
+.datatable th{color:var(--muted);font-weight:600;font-size:.86rem;width:46%}
+.datatable td{font-weight:700;color:var(--white)}
+.datatable tr:last-child th,.datatable tr:last-child td{border-bottom:none}
+.datatable td ul{margin:0;padding:0;list-style:none}
+.datatable td li{padding:1px 0}
+.datatable tfoot td,.datatable tfoot th{border-top:1px solid rgba(120,214,255,.28);font-weight:800;color:var(--cyan-soft)}
+.src{font-size:.78rem;color:var(--muted);margin:10px 0 0}
 
 /* ---------- FOOTER ---------- */
 footer{padding:clamp(28px,6vw,46px) 0 clamp(26px,5vw,38px);text-align:center}
