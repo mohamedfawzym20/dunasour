@@ -8,6 +8,7 @@
   var BRANCH = 'main';
   var PATH = 'content.json';
   var TKEY = 'dunasour.gh-token';
+  var LASTKEY = 'dunasour.last-save';
 
   var ICON_NAMES = ['stages', 'security', 'admin', 'store', 'workshop', 'power', 'diesel', 'blowers', 'chlorine', 'doc'];
   var ICON_LABELS = {
@@ -244,7 +245,9 @@
   /* ---------------- UI helpers ---------------- */
   function markDirty() {
     var btn = $('save-btn');
-    if (btn) btn.disabled = true;   // لازم يراجع التغييرات من جديد قبل الحفظ
+    if (btn) btn.disabled = false;   // الزرار شغال دايمًا؛ المراجعة بتحصل وقت الحفظ
+    var box = $('save-msg');
+    if (box && !state.busy) msg(box, 'note', 'فيه تعديلات لسه متحفظتش. دوس «احفظ التغييرات».');
   }
 
   function setStatus(kind, text) {
@@ -661,20 +664,17 @@
     if (errs.length) {
       msg(box, 'err', '<b>فيه حاجات لازم تتظبط قبل الحفظ:</b><ul>' + errs.map(function (e) { return '<li>' + e + '</li>'; }).join('') + '</ul>');
       $('diff-box').hidden = true;
-      $('save-btn').disabled = true;
       return false;
     }
     var lines = diffList(state.orig, state.draft);
     if (!lines.length) {
-      msg(box, 'note', 'مفيش أي تغيير عن النسخة المنشورة.');
+      msg(box, 'note', 'مفيش أي تغيير عن النسخة المنشورة. عدّل حاجة الأول وبعدين احفظ.');
       $('diff-box').hidden = true;
-      $('save-btn').disabled = true;
       return false;
     }
     $('diff-list').innerHTML = lines.map(function (l) { return '<li>' + l + '</li>'; }).join('');
     $('diff-box').hidden = false;
     msg(box, 'note', 'كل حاجة سليمة. راجع التغييرات تحت وبعدين دوس «احفظ التغييرات».');
-    $('save-btn').disabled = false;
     return true;
   }
 
@@ -695,14 +695,35 @@
     var d = new Date();
     var stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' +
       ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    putContent(state.draft, 'تحديث محتوى الموقع — ' + stamp).then(function () {
-      msg(box, 'ok', 'اتحفظ ✓ التغييرات بقت في GitHub. الموقع نفسه بياخد دقيقة تقريبًا يظهر عليها. ' +
-        '<a href="index.html?t=' + Date.now() + '" target="_blank" rel="noopener">افتح الموقع</a>');
+    var message = 'تحديث محتوى الموقع — ' + stamp;
+    state.busy = true;
+    function refreshSha() {
+      return api('/repos/' + OWNER + '/' + REPO + '/contents/' + PATH + '?ref=' + BRANCH + '&t=' + Date.now())
+        .then(function (f) { state.sha = f.sha; });
+    }
+    putContent(state.draft, message).catch(function (e) {
+      // لو النسخة اللي في اللوحة بقت قديمة، بنجيب آخر نسخة ونجرب تاني مرة واحدة
+      if (e.status === 409 || e.status === 422) {
+        return refreshSha().then(function () { return putContent(state.draft, message); });
+      }
+      throw e;
+    }).then(function (res) {
+      var sha = (res && res.commit && res.commit.sha) ? res.commit.sha.slice(0, 7) : '';
+      var link = 'index.html?t=' + Date.now();
+      try { localStorage.setItem(LASTKEY, JSON.stringify({ sha: sha, at: Date.now() })); } catch (e) {}
+      msg(box, 'ok',
+        '<b>اتحفظ ✓</b> التغييرات بقت في GitHub' + (sha ? ' — كوميت <bdi>' + h(sha) + '</bdi>' : '') + '.' +
+        '<br>الموقع بياخد دقيقة تقريبًا يظهر عليه التغيير.' +
+        '<div class="ctl-actions" style="margin-top:10px">' +
+        '<a class="mbtn primary" href="' + link + '" target="_blank" rel="noopener">افتح الموقع</a>' +
+        '</div>');
       $('diff-box').hidden = true;
       renderSections();
+      showLastSave();
     }).catch(function (e) {
-      msg(box, 'err', 'الحفظ فشل: ' + e.message + '<br>التغييرات لسه في اللوحة، جرّب تاني.');
+      msg(box, 'err', '<b>الحفظ فشل.</b> ' + h(e.message) + '<br>التغييرات لسه في اللوحة، جرّب تاني.');
     }).then(function () {
+      state.busy = false;
       btn.textContent = 'احفظ التغييرات';
       btn.disabled = false;
     });
@@ -757,9 +778,24 @@
     renderMain();
     renderSections();
     renderStation();
-    markDirty();
+    var btn = $('save-btn');
+    if (btn) btn.disabled = false;
     $('diff-box').hidden = true;
-    msg($('save-msg'), 'note', 'اعمل «راجع التغييرات» الأول.');
+    msg($('save-msg'), 'note', 'لما تخلص التعديلات دوس «احفظ التغييرات» — اللوحة بتراجعها الأول وبتوريك ملخصها قبل ما تتحفظ.');
+    showLastSave();
+  }
+
+  function showLastSave() {
+    var box = $('last-save');
+    if (!box) return;
+    var raw = null;
+    try { raw = localStorage.getItem(LASTKEY); } catch (e) {}
+    var v = null;
+    if (raw) { try { v = JSON.parse(raw); } catch (e) {} }
+    if (!v || !v.at) { box.hidden = true; box.textContent = ''; return; }
+    box.hidden = false;
+    box.innerHTML = 'آخر حفظ ناجح من اللوحة: <bdi>' + new Date(v.at).toLocaleString('ar-EG') + '</bdi>' +
+      (v.sha ? ' — كوميت <bdi>' + h(v.sha) + '</bdi>' : '');
   }
 
   function tabs() {
