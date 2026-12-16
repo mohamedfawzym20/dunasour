@@ -32,6 +32,18 @@
     return v.length > n ? v.slice(0, n) + '…' : v;
   }
   function esc(s) { return String(s == null ? '' : s); }
+  /* نفس القاعدة في اللوحة: أي نص جاي من content.json بيتحط كـ textContent،
+     وأي رابط بيتفلتر قبل ما يتحط في src. */
+  function safeSrc(u) {
+    var v = String(u == null ? '' : u).trim();
+    if (!v) return '';
+    var m = /^([a-z][a-z0-9+.\-]*):/i.exec(v);
+    if (!m) return v;
+    var sch = m[1].toLowerCase();
+    if (sch === 'http' || sch === 'https') return v;
+    if (sch === 'data' && /^data:image\//i.test(v)) return v;
+    return '';
+  }
   function h(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
@@ -460,9 +472,10 @@
     f4.appendChild(el('b', null, 'صورة القسم'));
     var ph = el('div', 'small', sec.photo ? 'الصورة الحالية: ' + sec.photo : 'مفيش صورة للقسم ده.');
     f4.appendChild(ph);
-    if (sec.photo) {
+    var prev = safeSrc(sec.photo);
+    if (prev) {
       var img = el('img', 'photoprev');
-      img.src = sec.photo;
+      img.src = prev;
       img.alt = '';
       f4.appendChild(img);
     }
@@ -599,7 +612,7 @@
         var info = el('div', 'small', stg.photo ? 'الصورة الحالية: ' + stg.photo : 'مفيش صورة للمرحلة دي.');
         f3.appendChild(info);
         if (stg.photo) {
-          var im = el('img', 'photoprev'); im.src = stg.photo; im.alt = '';
+          var im = el('img', 'photoprev'); im.src = safeSrc(stg.photo); im.alt = '';
           f3.appendChild(im);
         }
         var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.className = 'field';
@@ -757,7 +770,7 @@
     var box = $('save-msg');
     var errs = validate(state.draft);
     if (errs.length) {
-      msg(box, 'err', '<b>فيه حاجات لازم تتظبط قبل الحفظ:</b><ul>' + errs.map(function (e) { return '<li>' + e + '</li>'; }).join('') + '</ul>');
+      msg(box, 'err', '<b>فيه حاجات لازم تتظبط قبل الحفظ:</b><ul>' + errs.map(function (e) { return '<li>' + h(e) + '</li>'; }).join('') + '</ul>');
       $('diff-box').hidden = true;
       return false;
     }
@@ -855,7 +868,7 @@
             }).catch(function (e) {
               b.disabled = false;
               b.textContent = 'رجّع النسخة دي';
-              msg($('save-msg'), 'err', 'الاستعادة فشلت: ' + e.message);
+              msg($('save-msg'), 'err', 'الاستعادة فشلت: ' + h(e.message));
             });
           });
           acts.appendChild(b);
@@ -864,7 +877,7 @@
         box.appendChild(item);
       });
     }).catch(function (e) {
-      msg(box, 'err', 'مش قادر أجيب النسخ: ' + e.message);
+      msg(box, 'err', 'مش قادر أجيب النسخ: ' + h(e.message));
     });
   }
 
@@ -971,7 +984,7 @@
       else setStatus('bad', 'مش متصل — محتاج توكن');
     }).catch(function (e) {
       setStatus('bad', 'مشكلة في التحميل');
-      msg($('save-msg'), 'err', 'مش قادر أقرأ content.json: ' + e.message);
+      msg($('save-msg'), 'err', 'مش قادر أقرأ content.json: ' + h(e.message));
     });
     return p;
   }
