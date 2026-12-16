@@ -237,3 +237,32 @@ input[type=file]{font-size:.82rem;color:var(--muted);padding:6px 0}
 .photoprev{max-width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:8px 0}
 .small{font-size:.78rem;color:var(--muted)}
 .steps-edit textarea{min-height:150px;font-family:inherit}
+
+/* ---------- مراحل المعالجة: أزرار تفتح وتقفل ---------- */
+.acc{display:flex;flex-direction:column;gap:10px;margin:4px 0 0}
+.acc__item{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;
+  transition:border-color .25s ease,background .25s ease}
+.acc__item.on{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.07)}
+.acc__btn{width:100%;display:flex;align-items:center;gap:10px;padding:14px 14px;font-family:inherit;
+  font-size:1rem;font-weight:700;color:var(--white);background:none;border:0;cursor:pointer;text-align:start}
+.acc__btn:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.acc__num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-size:.85rem;font-weight:800;color:#04202c;background:var(--cyan)}
+.acc__item.on .acc__num{box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+.acc__ttl{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.acc__chev{flex:none;width:22px;height:22px;color:var(--cyan-soft);transition:transform .28s ease}
+.acc__chev svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;display:block}
+.acc__item.on .acc__chev{transform:rotate(180deg)}
+.acc__panel{height:0;overflow:hidden;transition:height .28s ease}
+.acc__inner{padding:0 14px 16px 14px;border-top:1px solid rgba(120,214,255,.12);
+  padding-top:14px;font-size:.95rem;color:#dcebf9}
+.acc__inner p{margin:0 0 10px}
+.acc__inner p:last-child{margin-bottom:0}
+.acc__photo{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);
+  margin:0 0 12px;background:rgba(255,255,255,.04)}
+.acc__inner .ph{margin:0}
+@media (prefers-reduced-motion:reduce){
+  .acc__panel{transition:none}
+  .acc__chev{transition:none}
+}
