@@ -173,7 +173,7 @@
         if (s.photo && !/^(https?:\/\/|\/|images\/)/.test(s.photo)) errs.push('رابط صورة القسم رقم ' + n + ' مش مفهوم.');
         (s.blocks || []).forEach(function (b, j) {
           var bn = 'القسم ' + n + ' / بلوك ' + (j + 1);
-          if (['text', 'placeholder', 'table', 'steps'].indexOf(b.type) < 0) errs.push(bn + ': نوع غير معروف.');
+          if (['text', 'placeholder', 'table', 'steps', 'stages'].indexOf(b.type) < 0) errs.push(bn + ': نوع غير معروف.');
           if (String(b.title || '').length > 80) errs.push(bn + ': العنوان أطول من ٨٠ حرف.');
           if (b.type === 'table') {
             if (!Array.isArray(b.rows) || !b.rows.length) errs.push(bn + ': الجدول فاضي.');
@@ -187,6 +187,17 @@
           if (b.type === 'steps') {
             if (!Array.isArray(b.items) || !b.items.length) errs.push(bn + ': الخطوات فاضية.');
             else b.items.forEach(function (it) { if (String(it).length > 160) errs.push(bn + ': خطوة أطول من ١٦٠ حرف.'); });
+          }
+          if (b.type === 'stages') {
+            if (!Array.isArray(b.items) || !b.items.length) errs.push(bn + ': مفيش مراحل.');
+            else if (b.items.length > 20) errs.push(bn + ': المراحل أكتر من ٢٠.');
+            else b.items.forEach(function (it, k) {
+              var sn = bn + ' / مرحلة ' + (k + 1);
+              if (!String(it.title || '').trim()) errs.push(sn + ': من غير اسم.');
+              if (String(it.title || '').length > 60) errs.push(sn + ': الاسم أطول من ٦٠ حرف.');
+              if (String(it.text || '').length > 1500) errs.push(sn + ': الشرح أطول من ١٥٠٠ حرف.');
+              if (it.photo && !/^(https?:\/\/|\/|images\/)/.test(it.photo)) errs.push(sn + ': رابط الصورة مش مفهوم.');
+            });
           }
           if ((b.type === 'text' || b.type === 'placeholder') && String(b.text || '').length > 1200) errs.push(bn + ': النص أطول من ١٢٠٠ حرف.');
         });
@@ -488,13 +499,14 @@
     });
 
     var addWrap = el('div', 'ctl-actions');
-    [['text', '+ نص'], ['table', '+ جدول'], ['steps', '+ خطوات'], ['placeholder', '+ ملاحظة «يُضاف لاحقًا»']].forEach(function (pair) {
+    [['text', '+ نص'], ['table', '+ جدول'], ['steps', '+ خطوات'], ['stages', '+ مراحل بأزرار'], ['placeholder', '+ ملاحظة «يُضاف لاحقًا»']].forEach(function (pair) {
       var b = el('button', 'mbtn', pair[1]);
       b.type = 'button';
       b.addEventListener('click', function () {
         var nb = { type: pair[0], title: '' };
         if (pair[0] === 'table') { nb.rows = [['', '']]; nb.note = ''; }
         if (pair[0] === 'steps') { nb.items = ['']; }
+        if (pair[0] === 'stages') { nb.items = [{ id: 'st1', title: '', text: '', photo: '' }]; }
         if (pair[0] === 'text' || pair[0] === 'placeholder') { nb.text = ''; }
         sec.blocks.push(nb);
         renderSheet();
@@ -511,7 +523,7 @@
     item.appendChild(head);
 
     var typeRow = el('div', 'chips');
-    [['text', 'نص'], ['table', 'جدول'], ['steps', 'خطوات'], ['placeholder', 'يُضاف لاحقًا']].forEach(function (pair) {
+    [['text', 'نص'], ['table', 'جدول'], ['steps', 'خطوات'], ['stages', 'مراحل بأزرار'], ['placeholder', 'يُضاف لاحقًا']].forEach(function (pair) {
       var b = el('button', null, pair[1]);
       b.type = 'button';
       b.setAttribute('aria-pressed', block.type === pair[0] ? 'true' : 'false');
@@ -520,6 +532,10 @@
         block.type = pair[0];
         if (pair[0] === 'table' && !block.rows) { block.rows = [['', '']]; block.note = block.note || ''; }
         if (pair[0] === 'steps' && !block.items) block.items = [''];
+        if (pair[0] === 'stages' && !Array.isArray(block.items)) {
+          block.items = (block.items || []).map(function (x, k) { return { id: 'st' + (k + 1), title: String(x), text: '', photo: '' }; });
+          if (!block.items.length) block.items = [{ id: 'st1', title: '', text: '', photo: '' }];
+        }
         if ((pair[0] === 'text' || pair[0] === 'placeholder') && block.text == null) block.text = '';
         renderSheet();
       });
@@ -551,6 +567,85 @@
       });
       f2.appendChild(ta2);
       item.appendChild(f2);
+    } else if (block.type === 'stages') {
+      item.appendChild(el('p', 'small', 'كل مرحلة بتظهر زرار في الموقع، ولما الزائر يدوس عليه بيفتح الشرح والصورة تحته.'));
+      block.items = block.items || [];
+      block.items.forEach(function (stg, k) {
+        var box = el('div', 'item');
+        var hd = el('div', 'item__head');
+        hd.appendChild(el('b', null, 'مرحلة ' + (k + 1)));
+        var delS = el('button', 'mbtn danger', 'احذف المرحلة');
+        delS.type = 'button';
+        delS.addEventListener('click', function () { block.items.splice(k, 1); renderSheet(); markDirty(); });
+        hd.appendChild(delS);
+        box.appendChild(hd);
+
+        var f1 = el('label', 'field');
+        f1.appendChild(el('span', null, 'اسم المرحلة'));
+        var ti = el('input'); ti.type = 'text'; ti.value = esc(stg.title); ti.placeholder = 'مثال: المدخل';
+        ti.addEventListener('input', function () { stg.title = ti.value; markDirty(); });
+        f1.appendChild(ti);
+        box.appendChild(f1);
+
+        var f2 = el('label', 'field');
+        f2.appendChild(el('span', null, 'شرح المرحلة'));
+        var ta = el('textarea'); ta.value = esc(stg.text); ta.placeholder = 'اكتب شرح المرحلة هنا (سيب سطر فاضي بين الفقرات)';
+        ta.addEventListener('input', function () { stg.text = ta.value; markDirty(); });
+        f2.appendChild(ta);
+        box.appendChild(f2);
+
+        var f3 = el('div', 'field');
+        f3.appendChild(el('span', null, 'صورة المرحلة'));
+        var info = el('div', 'small', stg.photo ? 'الصورة الحالية: ' + stg.photo : 'مفيش صورة للمرحلة دي.');
+        f3.appendChild(info);
+        if (stg.photo) {
+          var im = el('img', 'photoprev'); im.src = stg.photo; im.alt = '';
+          f3.appendChild(im);
+        }
+        var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.className = 'field';
+        file.addEventListener('change', function () {
+          var f = file.files && file.files[0];
+          if (!f) return;
+          info.textContent = 'بترفع الصورة…';
+          uploadImage(f, sec.id + '-stage' + (k + 1)).then(function (path) {
+            stg.photo = path; renderSheet(); markDirty();
+          }).catch(function (e) { info.textContent = 'مشكلة في رفع الصورة: ' + e.message; });
+        });
+        f3.appendChild(file);
+        if (stg.photo) {
+          var rp = el('button', 'mbtn danger', 'شيل الصورة');
+          rp.type = 'button';
+          rp.addEventListener('click', function () { stg.photo = ''; renderSheet(); markDirty(); });
+          f3.appendChild(rp);
+        }
+        box.appendChild(f3);
+
+        var mv = el('div', 'ctl-actions');
+        if (k > 0) {
+          var up = el('button', 'mbtn', '↑ فوق'); up.type = 'button';
+          up.addEventListener('click', function () {
+            var a = block.items; var t = a[k - 1]; a[k - 1] = a[k]; a[k] = t; renderSheet(); markDirty();
+          });
+          mv.appendChild(up);
+        }
+        if (k < block.items.length - 1) {
+          var dn = el('button', 'mbtn', '↓ تحت'); dn.type = 'button';
+          dn.addEventListener('click', function () {
+            var a = block.items; var t = a[k + 1]; a[k + 1] = a[k]; a[k] = t; renderSheet(); markDirty();
+          });
+          mv.appendChild(dn);
+        }
+        if (mv.childElementCount) box.appendChild(mv);
+
+        item.appendChild(box);
+      });
+      var addS = el('button', 'mbtn primary', '+ مرحلة');
+      addS.type = 'button';
+      addS.addEventListener('click', function () {
+        block.items.push({ id: 'st' + Date.now(), title: '', text: '', photo: '' });
+        renderSheet(); markDirty();
+      });
+      item.appendChild(addS);
     } else if (block.type === 'table') {
       (block.rows || []).forEach(function (row, k) {
         var r = el('div', 'row2');
@@ -604,7 +699,7 @@
   }
 
   function blockTypeLabel(t) {
-    return { text: 'نص', table: 'جدول', steps: 'خطوات', placeholder: 'يُضاف لاحقًا' }[t] || t;
+    return { text: 'نص', table: 'جدول', steps: 'خطوات', stages: 'مراحل بأزرار', placeholder: 'يُضاف لاحقًا' }[t] || t;
   }
 
   /* ---------------- station pane ---------------- */
