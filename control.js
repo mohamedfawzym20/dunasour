@@ -31,6 +31,11 @@
     return v.length > n ? v.slice(0, n) + '…' : v;
   }
   function esc(s) { return String(s == null ? '' : s); }
+  function h(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
+    });
+  }
 
   /* ---------------- GitHub API ---------------- */
   function api(path, opts) {
@@ -206,7 +211,11 @@
       ['owner', 'الاسم في الفوتر'], ['plant', 'اسم المحطة في الفوتر'], ['qrCaption', 'كلام كود QR']];
     siteKeys.forEach(function (k) {
       var av = (a.site || {})[k[0]] || '', bv = (b.site || {})[k[0]] || '';
-      if (av !== bv) out.push('غيّرت ' + k[1] + ': من «' + short(av, 30) + '» إلى «' + short(bv, 30) + '»');
+      if (av !== bv) {
+        out.push('<b>غيّرت ' + k[1] + '</b>' +
+          '<span class="dv">من: <bdi>' + h(short(av, 60)) + '</bdi></span>' +
+          '<span class="dv">إلى: <bdi>' + h(short(bv, 60)) + '</bdi></span>');
+      }
     });
     if (JSON.stringify(a.facts) !== JSON.stringify(b.facts)) out.push('عدّلت الأرقام السريعة (بقت ' + (b.facts || []).length + ' رقم)');
     if (JSON.stringify(a.stats) !== JSON.stringify(b.stats)) out.push('عدّلت بطاقات بيانات المحطة (بقت ' + (b.stats || []).length + ' بطاقة)');
@@ -216,14 +225,14 @@
     var aIds = aS.map(function (s) { return s.id; });
     var bIds = bS.map(function (s) { return s.id; });
     bS.forEach(function (s) {
-      if (aIds.indexOf(s.id) < 0) out.push('ضفت قسم «' + s.title + '»');
+      if (aIds.indexOf(s.id) < 0) out.push('<b>ضفت قسم</b><span class="dv"><bdi>' + h(s.title) + '</bdi></span>');
       else {
         var old = aS.filter(function (x) { return x.id === s.id; })[0];
-        if (JSON.stringify(old) !== JSON.stringify(s)) out.push('عدّلت قسم «' + s.title + '»');
+        if (JSON.stringify(old) !== JSON.stringify(s)) out.push('<b>عدّلت قسم</b><span class="dv"><bdi>' + h(s.title) + '</bdi></span>');
       }
     });
     aS.forEach(function (s) {
-      if (bIds.indexOf(s.id) < 0) out.push('حذفت قسم «' + s.title + '»');
+      if (bIds.indexOf(s.id) < 0) out.push('<b>حذفت قسم</b><span class="dv"><bdi>' + h(s.title) + '</bdi></span>');
     });
     if (aIds.slice().sort().join() === bIds.slice().sort().join() && aIds.join() !== bIds.join()) {
       out.push('غيّرت ترتيب الأقسام');
