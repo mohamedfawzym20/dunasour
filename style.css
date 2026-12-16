@@ -159,6 +159,8 @@ footer{padding:clamp(28px,6vw,46px) 0 clamp(26px,5vw,38px);text-align:center}
 footer .name{font-weight:800;font-size:.98rem;color:var(--white);margin:0}
 footer .plant{font-size:.82rem;color:var(--muted);margin:4px 0 0}
 
+@media (max-width:520px){.topbar__title{display:none}}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{animation:none!important;transition:none!important}
@@ -192,8 +194,9 @@ body[data-page="control"]{padding-bottom:96px}
 .tabpane.on{display:block}
 .field{display:block;margin:0 0 12px}
 .field>span{display:block;font-size:.8rem;color:var(--muted);font-weight:700;margin:0 0 5px}
-.field input,.field textarea,.field select{width:100%;font-family:inherit;font-size:.95rem;color:var(--white);
+.field input,.field textarea,.field select,.row2 input{width:100%;font-family:inherit;font-size:.95rem;color:var(--white);
   background:rgba(255,255,255,.06);border:1px solid rgba(120,214,255,.24);border-radius:12px;padding:10px 12px}
+input[type=file]{font-size:.82rem;color:var(--muted);padding:6px 0}
 .field textarea{min-height:88px;resize:vertical;line-height:1.6}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:rgba(34,211,238,.7);
   background:rgba(34,211,238,.08)}
