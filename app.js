@@ -1,42 +1,312 @@
+/* Shared renderer for the Dunasour plant site.
+   Every page loads content.json and renders from it, so the control panel
+   can change the site without touching any code. */
+(function () {
+  'use strict';
 
-(function(){
-  var KEY='dunasour-sound';
-  var btn=document.getElementById('snd');
-  var on=false;
-  try{ on = localStorage.getItem(KEY)==='1'; }catch(e){}
-  var ctx=null;
-  function label(){
-    if(!btn) return;
-    btn.setAttribute('aria-pressed', on?'true':'false');
-    btn.innerHTML = on
-      ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg><span>الصوت شغّال</span>'
-      : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>شغّل الصوت</span>';
+  var ICONS = {
+    stages: '<path d="M4 20V6a2 2 0 0 1 2-2h5"/><path d="M14 12h6"/><path d="M17 9l3 3-3 3"/>',
+    security: '<path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/>',
+    admin: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    store: '<path d="M3 9l1.6-4.2A1 1 0 0 1 5.5 4h13a1 1 0 0 1 .9.8L21 9"/><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9z"/><path d="M9 13h6"/>',
+    workshop: '<path d="M14.5 6.5a3.5 3.5 0 0 1 4.8 4.8L11 19.6l-4.6 1 1-4.6 7.1-9.5z"/><path d="M4 4l4 4"/>',
+    power: '<path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/>',
+    diesel: '<rect x="4" y="7" width="12" height="10" rx="2"/><path d="M16 11h2.5a1.5 1.5 0 0 1 1.5 1.5V17"/><path d="M7 4h6"/><path d="M7 17v3M13 17v3"/>',
+    blowers: '<circle cx="12" cy="12" r="3"/><path d="M12 9c0-3 1.5-5 4-5s3.5 2 3 4-2.5 3-4.5 3"/><path d="M12 15c0 3-1.5 5-4 5s-3.5-2-3-4 2.5-3 4.5-3"/><path d="M9 12c-3 0-5-1.5-5-4s2-3.5 4-3 3 2.5 3 4.5"/>',
+    chlorine: '<path d="M9 3h6"/><path d="M10 3v5.2l-4.4 8A2 2 0 0 0 7.4 19h9.2a2 2 0 0 0 1.8-2.8L14 8.2V3"/><path d="M7.6 14.5h8.8"/>',
+    doc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'
+  };
+
+  var PH_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
   }
-  function tone(freq, dur, gain){
-    if(!on) return;
-    try{
-      if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
-      if(ctx.state==='suspended') ctx.resume();
-      var o=ctx.createOscillator(), g=ctx.createGain();
-      o.type='sine'; o.frequency.value=freq;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(gain, ctx.currentTime+0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime+dur+0.02);
-    }catch(e){}
+
+  function iconSvg(name) {
+    var body = ICONS[name] || ICONS.doc;
+    var span = el('span', 'ico');
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = '<svg viewBox="0 0 24 24">' + body + '</svg>';
+    return span;
   }
-  function click(){ tone(660,0.09,0.045); setTimeout(function(){ tone(990,0.07,0.03); },45); }
-  label();
-  if(btn) btn.addEventListener('click', function(){
-    on=!on;
-    try{ localStorage.setItem(KEY, on?'1':'0'); }catch(e){}
+
+  function loadContent() {
+    return fetch('content.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+  }
+
+  function fail(msg) {
+    var box = el('div', 'loaderr');
+    box.innerHTML = '<b>تعذر تحميل محتوى الموقع.</b><p>' + (msg || '') + '</p>';
+    var b = el('button', 'btn', 'حاول تاني');
+    b.type = 'button';
+    b.addEventListener('click', function () { location.reload(); });
+    box.appendChild(b);
+    document.body.appendChild(box);
+  }
+
+  /* ---------- blocks ---------- */
+  function renderBlock(block) {
+    var wrap = el('section', 'panel');
+    var h = el('h2', null, block.title || '');
+    if (block.title) wrap.appendChild(h);
+
+    if (block.type === 'table') {
+      var t = el('table', 'datatable');
+      var tb = el('tbody');
+      (block.rows || []).forEach(function (row) {
+        var tr = el('tr');
+        var th = el('th', null, row[0] || '');
+        th.setAttribute('scope', 'row');
+        var td = el('td', null, row[1] || '');
+        tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      if (block.foot && block.foot.length) {
+        var tf = el('tfoot');
+        var ftr = el('tr');
+        var fth = el('th', null, block.foot[0] || '');
+        fth.setAttribute('scope', 'row');
+        ftr.appendChild(fth);
+        ftr.appendChild(el('td', null, block.foot[1] || ''));
+        tf.appendChild(ftr); t.appendChild(tf);
+      }
+      wrap.appendChild(t);
+      if (block.note) wrap.appendChild(el('p', 'src', block.note));
+    } else if (block.type === 'steps') {
+      var ol = el('ol', 'steps');
+      (block.items || []).forEach(function (it) {
+        ol.appendChild(el('li', null, it));
+      });
+      wrap.appendChild(ol);
+    } else if (block.type === 'text') {
+      if (block.text) wrap.appendChild(el('p', null, block.text));
+      else wrap.appendChild(placeholder('يُضاف لاحقًا.'));
+    } else {
+      wrap.appendChild(placeholder(block.text || 'يُضاف لاحقًا.'));
+    }
+    return wrap;
+  }
+
+  function placeholder(text) {
+    var p = el('p', 'ph');
+    p.innerHTML = PH_ICON;
+    p.appendChild(document.createTextNode(text));
+    return p;
+  }
+
+  function setFooter(data) {
+    var s = data.site || {};
+    var o = document.getElementById('owner');
+    if (o) o.textContent = s.owner || '';
+    var pl = document.getElementById('plant');
+    if (pl) pl.textContent = s.plant || '';
+  }
+
+  /* ---------- pages ---------- */
+  function renderHome(data) {
+    var s = data.site || {};
+    var h1 = document.getElementById('site-title');
+    if (h1) h1.innerHTML = '';
+    if (h1) {
+      h1.appendChild(document.createTextNode(s.title || ''));
+      var sub = el('span', null, s.subtitle || '');
+      h1.appendChild(sub);
+    }
+    var tag = document.getElementById('site-tagline');
+    if (tag) tag.textContent = s.tagline || '';
+
+    var cards = document.getElementById('cards');
+    cards.innerHTML = '';
+    (data.sections || []).forEach(function (sec, i) {
+      var a = el('a', 'card');
+      a.href = 'section.html?id=' + encodeURIComponent(sec.id);
+      var top = el('span', 'top');
+      top.appendChild(iconSvg(sec.icon));
+      top.appendChild(el('span', 'num', String(i + 1).padStart(2, '0')));
+      a.appendChild(top);
+      a.appendChild(el('span', 'lbl', sec.title || ''));
+      cards.appendChild(a);
+    });
+
+    var facts = document.getElementById('facts');
+    facts.innerHTML = '';
+    (data.facts || []).forEach(function (f) {
+      var d = el('div', 'fact');
+      d.appendChild(el('dt', null, f.label || ''));
+      d.appendChild(el('dd', null, f.value || ''));
+      facts.appendChild(d);
+    });
+
+    var stats = document.getElementById('stats');
+    stats.innerHTML = '';
+    (data.stats || []).forEach(function (st) {
+      var d = el('div', 'stat');
+      d.appendChild(el('b', null, st.value || ''));
+      d.appendChild(el('span', null, st.label || ''));
+      stats.appendChild(d);
+    });
+
+    var note = document.getElementById('stats-note');
+    if (note) note.textContent = data.statsNote || '';
+
+    var qr = document.getElementById('qr-caption');
+    if (qr) qr.textContent = s.qrCaption || '';
+
+    setFooter(data);
+    if (s.plant) document.title = s.plant;
+  }
+
+  function renderSection(data) {
+    var id = new URLSearchParams(location.search).get('id');
+    var list = data.sections || [];
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { idx = i; break; } }
+    if (idx < 0) {
+      document.getElementById('sec-title').textContent = 'القسم غير موجود';
+      document.getElementById('sec-lead').textContent = 'يمكن القسم ده اتشال أو اللينك قديم.';
+      var body0 = document.getElementById('sec-body');
+      body0.innerHTML = '';
+      var back = el('a', 'btn btn--ghost', 'رجوع لأقسام المحطة');
+      back.href = 'index.html';
+      body0.appendChild(back);
+      return;
+    }
+    var sec = list[idx];
+    setFooter(data);
+    document.getElementById('sec-title').textContent = sec.title || '';
+    document.getElementById('sec-lead').textContent = sec.lead || '';
+    document.title = (sec.title || '') + ' — ' + ((data.site && data.site.plant) || '');
+    var topbarTitle = document.getElementById('topbar-title');
+    if (topbarTitle) topbarTitle.textContent = sec.title || '';
+
+    var body = document.getElementById('sec-body');
+    body.innerHTML = '';
+    if (sec.photo) {
+      var img = el('img', 'secphoto');
+      img.src = sec.photo;
+      img.alt = sec.title || '';
+      img.loading = 'lazy';
+      body.appendChild(img);
+    }
+    (sec.blocks || []).forEach(function (b) { body.appendChild(renderBlock(b)); });
+
+    var pager = document.getElementById('pager');
+    pager.innerHTML = '';
+    if (idx > 0) {
+      var prev = el('a');
+      prev.href = 'section.html?id=' + encodeURIComponent(list[idx - 1].id);
+      prev.appendChild(el('span', 'lbl', 'السابق: '));
+      prev.appendChild(document.createTextNode(list[idx - 1].title || ''));
+      pager.appendChild(prev);
+    }
+    if (idx < list.length - 1) {
+      var next = el('a');
+      next.href = 'section.html?id=' + encodeURIComponent(list[idx + 1].id);
+      next.appendChild(el('span', 'lbl', 'التالي: '));
+      next.appendChild(document.createTextNode(list[idx + 1].title || ''));
+      pager.appendChild(next);
+    }
+    var all = el('a');
+    all.href = 'index.html';
+    all.appendChild(el('span', 'lbl', 'كل الأقسام'));
+    pager.appendChild(all);
+    var st = el('a');
+    st.href = 'station.html';
+    st.appendChild(el('span', 'lbl', 'بيانات المحطة'));
+    pager.appendChild(st);
+  }
+
+  function renderStation(data) {
+    var st = data.station || {};
+    var body = document.getElementById('station-body');
+    body.innerHTML = '';
+    (st.tables || []).forEach(function (tbl) {
+      var wrap = el('section', 'panel');
+      if (tbl.title) wrap.appendChild(el('h2', null, tbl.title));
+      var t = el('table', 'datatable');
+      var tb = el('tbody');
+      (tbl.rows || []).forEach(function (row) {
+        var tr = el('tr');
+        var th = el('th', null, row[0] || '');
+        th.setAttribute('scope', 'row');
+        tr.appendChild(th);
+        tr.appendChild(el('td', null, row[1] || ''));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      wrap.appendChild(t);
+      if (tbl.note) wrap.appendChild(el('p', 'src', tbl.note));
+      body.appendChild(wrap);
+    });
+    if (st.authority) {
+      var a = el('section', 'panel');
+      a.appendChild(el('h2', null, 'الجهة التابعة'));
+      a.appendChild(el('p', null, st.authority));
+      body.appendChild(a);
+    }
+    if (st.source) body.appendChild(el('p', 'src', st.source));
+    setFooter(data);
+    if (data.site && data.site.plant) document.title = 'بيانات المحطة — ' + data.site.plant;
+  }
+
+  /* ---------- sound ---------- */
+  function initSound() {
+    var KEY = 'dunasour-sound';
+    var btn = document.getElementById('snd');
+    var on = false;
+    try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    var ctx = null;
+    function label() {
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.innerHTML = on
+        ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg><span>الصوت شغّال</span>'
+        : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>شغّل الصوت</span>';
+    }
+    function tone(freq, dur, gain) {
+      if (!on) return;
+      try {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(gain, ctx.currentTime + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur + 0.02);
+      } catch (e) {}
+    }
+    function click() { tone(660, 0.09, 0.045); setTimeout(function () { tone(990, 0.07, 0.03); }, 45); }
     label();
-    if(on) click();
+    if (btn) btn.addEventListener('click', function () {
+      on = !on;
+      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+      label();
+      if (on) click();
+    });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a.card,a.btn,.pager a,.back');
+      if (a) click();
+    }, true);
+  }
+
+  /* ---------- boot ---------- */
+  var page = document.body.getAttribute('data-page');
+  initSound();
+  loadContent().then(function (data) {
+    if (page === 'home') renderHome(data);
+    else if (page === 'section') renderSection(data);
+    else if (page === 'station') renderStation(data);
+  }).catch(function (e) {
+    fail(String(e && e.message ? e.message : e));
   });
-  document.addEventListener('click', function(e){
-    var a=e.target.closest('a.card,a.btn,.pager a,.back');
-    if(a) click();
-  }, true);
-  window.__tick = click;
 })();

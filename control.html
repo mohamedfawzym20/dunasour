@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a2f">
+<title>لوحة تحكم الموقع</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="control">
+
+<header class="ctl-head">
+  <div class="wrap ctl-head__in">
+    <h1>لوحة تحكم الموقع</h1>
+    <span class="ctl-status" id="status">جارٍ التحميل…</span>
+  </div>
+  <div class="wrap">
+    <div class="ctl-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="setup" aria-selected="true">الإعداد</button>
+      <button type="button" role="tab" data-tab="main" aria-selected="false">الرئيسية</button>
+      <button type="button" role="tab" data-tab="sections" aria-selected="false">الأقسام</button>
+      <button type="button" role="tab" data-tab="station" aria-selected="false">بيانات المحطة</button>
+      <button type="button" role="tab" data-tab="save" aria-selected="false">الحفظ</button>
+      <button type="button" role="tab" data-tab="history" aria-selected="false">السجل</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap ctl-body">
+
+  <section class="tabpane on" id="pane-setup" role="tabpanel">
+    <p class="note">اللوحة دي بتعدّل ملف واحد اسمه <b>content.json</b> في حساب GitHub بتاعك، والموقع بيقرأ منه. مفيش أي حاجة بتتحفظ غير لما تدوس «احفظ التغييرات».</p>
+
+    <div class="item">
+      <div class="item__head"><b>١) اعمل مفتاح دخول (مرة واحدة بس)</b></div>
+      <p class="note">المفتاح ده اسمه «توكن» وبيسمح للوحة تكتب في مستودع الموقع بس. بيتخزن في متصفحك انت، ومحدش تاني بيشوفه.</p>
+      <ol class="note" style="padding-inline-start:18px">
+        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--cyan-soft)">github.com/settings/personal-access-tokens/new</a></li>
+        <li>الاسم: <b>dunasour-admin</b> — ومدة الصلاحية اختار اللي يريحك (90 يوم مثلًا).</li>
+        <li>Repository access: اختار <b>Only select repositories</b> وبعدين <b>mohamedfawzym20/dunasour</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents</b> → اختار <b>Read and write</b>.</li>
+        <li>دوس <b>Generate token</b> وانسخ التوكن (بيبدأ بـ github_pat_…) والصقه تحت.</li>
+      </ol>
+    </div>
+
+    <div class="item">
+      <div class="item__head"><b>٢) الصق التوكن هنا</b></div>
+      <div class="field">
+        <span>التوكن</span>
+        <input type="password" id="token-input" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      </div>
+      <div class="ctl-actions">
+        <button type="button" class="mbtn primary" id="token-save">اتصال</button>
+        <button type="button" class="mbtn danger" id="token-clear">امسح التوكن من المتصفح</button>
+      </div>
+      <div id="setup-msg"></div>
+    </div>
+
+    <div class="item">
+      <div class="item__head"><b>إيه اللي بيحمي الموقع؟</b></div>
+      <p class="note">الحماية الحقيقية هي التوكن: أي حد يفتح الرابط ده من غير توكن مايقدرش يحفظ أي تغيير، والتوكن بيقدر يكتب في مستودع الموقع ده بس. متبعتش التوكن لحد، ولو حسيت إنه اتكشف امسحه من GitHub واعمل واحد جديد.</p>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pane-main" role="tabpanel">
+    <div class="item">
+      <div class="item__head"><b>عنوان الموقع</b></div>
+      <div class="field"><span>العنوان</span><input type="text" id="f-title"></div>
+      <div class="field"><span>السطر اللي تحته</span><input type="text" id="f-subtitle"></div>
+      <div class="field"><span>الجملة التعريفية</span><input type="text" id="f-tagline"></div>
+      <div class="row2">
+        <div class="field"><span>الاسم في الفوتر</span><input type="text" id="f-owner"></div>
+        <div class="field"><span>اسم المحطة في الفوتر</span><input type="text" id="f-plant"></div>
+      </div>
+      <div class="field"><span>كلام تحت كود QR</span><input type="text" id="f-qr"></div>
+    </div>
+
+    <div class="item">
+      <div class="item__head"><b>الأرقام السريعة (شريط الرئيسية)</b><button type="button" class="mbtn" id="facts-add">+ رقم</button></div>
+      <div id="facts-list"></div>
+    </div>
+
+    <div class="item">
+      <div class="item__head"><b>بطاقات «بيانات المحطة»</b><button type="button" class="mbtn" id="stats-add">+ بطاقة</button></div>
+      <div id="stats-list"></div>
+      <div class="field"><span>سطر التوضيح تحت البطاقات</span><textarea id="f-statsnote"></textarea></div>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pane-sections" role="tabpanel">
+    <p class="note">الأقسام اللي بتظهر في الرئيسية، وبنفس الترتيب ده. تقدر تضيف قسم جديد أو تحذف قسم أو تغيّر ترتيبه.</p>
+    <div id="sections-list"></div>
+    <div class="ctl-actions"><button type="button" class="mbtn primary" id="section-add">+ قسم جديد</button></div>
+  </section>
+
+  <section class="tabpane" id="pane-station" role="tabpanel">
+    <p class="note">جداول صفحة «بيانات المحطة».</p>
+    <div id="station-list"></div>
+    <div class="ctl-actions"><button type="button" class="mbtn" id="station-add">+ جدول جديد</button></div>
+    <div class="item">
+      <div class="item__head"><b>الجهة التابعة والمصدر</b></div>
+      <div class="field"><span>الجهة التابعة</span><textarea id="f-authority"></textarea></div>
+      <div class="field"><span>سطر المصدر</span><input type="text" id="f-source"></div>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pane-save" role="tabpanel">
+    <p class="note">قبل الحفظ بيتأكد إن كل حاجة سليمة، وبيوريك ملخص التغييرات بالعربي. مفيش حاجة بتوصل للموقع غير لما تدوس «احفظ».</p>
+    <div class="ctl-actions">
+      <button type="button" class="mbtn" id="check-btn">راجع التغييرات</button>
+      <button type="button" class="mbtn primary" id="save-btn" disabled>احفظ التغييرات</button>
+      <button type="button" class="mbtn danger" id="revert-btn">رجّع كل حاجة زي ما كانت</button>
+    </div>
+    <div id="save-msg"></div>
+    <div class="item" id="diff-box" hidden>
+      <div class="item__head"><b>ملخص التغييرات</b></div>
+      <ul class="diff" id="diff-list"></ul>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pane-history" role="tabpanel">
+    <p class="note">كل حفظ بيسجل نسخة. من هنا تقدر ترجّع أي نسخة قديمة.</p>
+    <div class="ctl-actions"><button type="button" class="mbtn" id="hist-load">هات النسخ</button></div>
+    <div id="hist-list"></div>
+  </section>
+
+</main>
+
+<div class="sheet" id="sheet"><div class="sheet__in" id="sheet-in"></div></div>
+
+<script src="control.js"></script>
+</body>
+</html>

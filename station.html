@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071a2f">
-<title>بيانات المحطة — محطة معالجة دناصور لمعالجة مياه الصرف الصحي</title>
+<title>بيانات المحطة — محطة معالجة دناصور</title>
 <meta name="description" content="بيانات ومعلومات محطة معالجة دناصور">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="station">
 
 <header class="topbar">
   <div class="wrap topbar__in">
@@ -19,6 +19,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
       أقسام المحطة
     </a>
+    <span class="topbar__title">بيانات المحطة</span>
     <button class="snd snd--bar" id="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>شغّل الصوت</span></button>
   </div>
 </header>
@@ -26,20 +27,22 @@
 <main class="page">
   <div class="wrap">
     <h1 class="ptitle">بيانات المحطة</h1>
-    <p class="plead">الأرقام والمعلومات الرسمية عن المحطة في مكان واحد.</p><section class="panel"><h2>التوصيف العام</h2><table class="datatable"><tbody><tr><th scope="row">نوع المعالجة</th><td>الحمأة المنشطة SBR</td></tr><tr><th scope="row">درجة المعالجة</th><td>ثانوية</td></tr><tr><th scope="row">الطاقة التصميمية</th><td>15,000 م³/يوم</td></tr><tr><th scope="row">الطاقة الفعلية (أقصى طاقة إنتاجية)</th><td>6,500 م³/يوم</td></tr><tr><th scope="row">تاريخ إنشاء المحطة</th><td>2018</td></tr><tr><th scope="row">سنة التشغيل</th><td>2020</td></tr><tr><th scope="row">مساحة المحطة</th><td>5 أفدنة</td></tr><tr><th scope="row">تكلفة الإنشاء الإجمالية</th><td>تُطلب من الإدارة المختصة</td></tr><tr><th scope="row">توصيف التحديثات التي تمت بالمحطة</th><td>لا يوجد</td></tr></tbody></table></section><section class="panel"><h2>الموقع والبيئة المحيطة</h2><table class="datatable"><tbody><tr><th scope="row">إحداثيات المحطة</th><td>30.83117017 – 30.618295388</td></tr><tr><th scope="row">أقرب كتلة سكنية</th><td>700 م</td></tr><tr><th scope="row">اتجاه الرياح</th><td>بحري – قبلي</td></tr></tbody></table></section><section class="panel"><h2>الخدمة ومحطات الرفع</h2><table class="datatable"><tbody><tr><th scope="row">عدد السكان المشمولين بالخدمة</th><td>127,612 نسمة</td></tr><tr><th scope="row">محطات الرفع</th><td><ul><li>أبوكلس (دنشواي)</li><li>عمروس</li><li>إشبادي (كفر الشبغ – كفر السوالمية)</li><li>دناصور (بشتامي – زاوية البقلي)</li></ul></td></tr></tbody></table></section><section class="panel"><h2>مصرف الصرف ومسار المياه المعالجة</h2><table class="datatable"><tbody><tr><th scope="row">المصرف</th><td>دنشواي</td></tr><tr><th scope="row">نقطة الصرف</th><td>كفر الزيات</td></tr><tr><th scope="row">مسار المياه المعالجة إلى النيل</th><td>من مصرف دنشواي إلى مصرف كفر الزيات</td></tr></tbody></table></section><section class="panel"><h2>الجهة التابعة</h2><p>شركة مياه الشرب والصرف الصحي بالمنوفية، إحدى شركات الشركة القابضة لمياه الشرب والصرف الصحي.</p></section><p class="src">المصدر: التوصيف العام للمنشأة.</p>
+    <p class="plead">الأرقام والمعلومات الرسمية عن المحطة في مكان واحد.</p>
+    <div id="station-body"></div>
     <nav class="pager" aria-label="تنقل">
       <a href="index.html"><span class="lbl">كل الأقسام</span></a>
-      <a href="stages.html"><span class="lbl">مراحل المعالجة</span></a>
+      <a href="section.html?id=stages"><span class="lbl">مراحل المعالجة</span></a>
     </nav>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <p class="name">محمد فوزي السيسي</p>
-    <p class="plant">محطة معالجة دناصور لمعالجة مياه الصرف الصحي</p>
+    <p class="name" id="owner"></p>
+    <p class="plant" id="plant"></p>
   </div>
 </footer>
+
 <script src="app.js"></script>
 </body>
 </html>
