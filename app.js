@@ -26,6 +26,21 @@
     return n;
   }
 
+  /* Content values may come from content.json, which is edited outside this
+     code. Nothing from it is ever parsed as HTML: text always goes through
+     textContent, and URLs are only allowed to be relative, http(s) or an
+     inline image. */
+  function safeUrl(u) {
+    var v = String(u == null ? '' : u).trim();
+    if (!v) return '';
+    var m = /^([a-z][a-z0-9+.\-]*):/i.exec(v);
+    if (!m) return v;                                  /* relative path */
+    var sch = m[1].toLowerCase();
+    if (sch === 'http' || sch === 'https') return v;
+    if (sch === 'data' && /^data:image\//i.test(v)) return v;
+    return '';
+  }
+
   function iconSvg(name) {
     var body = ICONS[name] || ICONS.doc;
     var span = el('span', 'ico');
@@ -44,7 +59,8 @@
 
   function fail(msg) {
     var box = el('div', 'loaderr');
-    box.innerHTML = '<b>تعذر تحميل محتوى الموقع.</b><p>' + (msg || '') + '</p>';
+    box.appendChild(el('b', null, 'تعذر تحميل محتوى الموقع.'));
+    box.appendChild(el('p', null, msg || ''));
     var b = el('button', 'btn', 'حاول تاني');
     b.type = 'button';
     b.addEventListener('click', function () { location.reload(); });
@@ -117,9 +133,10 @@
       var panel = el('div', 'acc__panel');
       panel.style.height = '0px';
       var inner = el('div', 'acc__inner');
-      if (it.photo) {
+      var photo = safeUrl(it.photo);
+      if (photo) {
         var img = el('img', 'acc__photo');
-        img.src = it.photo;
+        img.src = photo;
         img.alt = it.title || '';
         img.loading = 'lazy';
         inner.appendChild(img);
@@ -128,7 +145,7 @@
         String(it.text).split(/\n{2,}/).forEach(function (para) {
           if (para.trim()) inner.appendChild(el('p', null, para));
         });
-      } else if (!it.photo) {
+      } else if (!photo) {
         inner.appendChild(placeholder('الشرح والصورة يُضافان لاحقًا.'));
       } else {
         inner.appendChild(placeholder('الشرح يُضاف لاحقًا.'));
@@ -265,9 +282,10 @@
 
     var body = document.getElementById('sec-body');
     body.innerHTML = '';
-    if (sec.photo) {
+    var secPhoto = safeUrl(sec.photo);
+    if (secPhoto) {
       var img = el('img', 'secphoto');
-      img.src = sec.photo;
+      img.src = secPhoto;
       img.alt = sec.title || '';
       img.loading = 'lazy';
       body.appendChild(img);
