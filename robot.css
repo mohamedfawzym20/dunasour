@@ -5,13 +5,13 @@
 
 .rb-root{
   position:fixed; left:0; top:0; z-index:900;
-  width:var(--rb-w,128px);
+  width:var(--rb-w,112px);
   pointer-events:none;
   will-change:transform;
 }
-@media (max-width:679px){ .rb-root{ --rb-w:108px } }
+@media (max-width:679px){ .rb-root{ --rb-w:96px } }
 body[data-page="section"] .rb-root,
-body[data-page="station"] .rb-root{ --rb-w:100px }
+body[data-page="station"] .rb-root{ --rb-w:88px }
 /* room at the bottom so the character and the tour button never sit on content */
 body.rb-on{ padding-bottom:86px }
 @media (max-width:679px){ body.rb-on{ padding-bottom:96px } }
@@ -27,6 +27,7 @@ body.rb-on{ padding-bottom:86px }
   animation:rbFloat 4.8s ease-in-out infinite;
   filter:drop-shadow(0 12px 20px rgba(0,0,0,.38));
 }
+.rb-stage.rb-talk .rb-img{ animation-duration:2.6s }
 @keyframes rbFloat{
   0%,100%{ transform:translateY(0) rotate(-1.2deg) }
   50%    { transform:translateY(-9px) rotate(1.2deg) }
@@ -79,6 +80,16 @@ body.rb-on{ padding-bottom:86px }
   background:linear-gradient(135deg,#22d3ee,#7ff0ff); box-shadow:0 0 8px rgba(34,211,238,.9);
 }
 .rb-text{ margin:0; min-height:1.6em; word-break:break-word }
+.rb-waves{ display:none; gap:3px; align-items:flex-end; height:13px; margin-top:6px }
+.rb-bubble.is-talk .rb-waves{ display:flex }
+.rb-waves i{
+  display:block; width:3px; height:100%; border-radius:2px; background:#7ff0ff; opacity:.85;
+  transform-origin:bottom; animation:rbWave .9s ease-in-out infinite;
+}
+.rb-waves i:nth-child(2){ animation-delay:.15s }
+.rb-waves i:nth-child(3){ animation-delay:.3s }
+.rb-waves i:nth-child(4){ animation-delay:.45s }
+@keyframes rbWave{ 0%,100%{ transform:scaleY(.28) } 50%{ transform:scaleY(1) } }
 
 .rb-row{ display:flex; flex-wrap:wrap; gap:7px; margin-top:10px }
 .rb-row--tools{ margin-top:8px; flex-wrap:nowrap; align-items:center }
@@ -177,6 +188,6 @@ body.rb-on{ padding-bottom:86px }
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
-  .rb-img,.rb-shadow,.rb-spot::after,.rb-spark{ animation:none !important }
+  .rb-img,.rb-shadow,.rb-waves i,.rb-spot::after,.rb-spark{ animation:none !important }
   .rb-bubble,.rb-menu,.rb-spot,.rb-stage{ transition:none !important }
 }
