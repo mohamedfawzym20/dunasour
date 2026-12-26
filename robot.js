@@ -2,8 +2,9 @@
    الروبوت المرشد — robot.js
    The guide character of the Dunasour plant site: flies in, welcomes
    the visitor, tours the sections on the home page, then docks as a
-   small assistant with a quick menu. Voice: Web Speech (ar-EG).
-   Text and voice lines live at the top of this file.
+   small assistant with a quick menu. Voice: recorded mp3 per station
+   (voice/), Web Speech (ar-EG) as fallback. Text and voice lines live
+   at the top of this file.
    ============================================================ */
 (function () {
   'use strict';
@@ -59,10 +60,43 @@
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   /* ---------------- voice ---------------- */
+  /* Recorded voice: one mp3 per station in voice/. If a file is missing
+     or the browser refuses it, Web Speech (ar-EG) takes over. Nothing is
+     spoken before the visitor's first tap. */
+  var VOICE_DIR = 'voice/';
+  var VOICE_FILES = {
+    welcome: 'robot_welcome.mp3',
+    home: 'robot_home.mp3',
+    stages: 'robot_stages.mp3',
+    security: 'robot_security.mp3',
+    admin: 'robot_admin.mp3',
+    store: 'robot_store.mp3',
+    workshop: 'robot_workshop.mp3',
+    power: 'robot_power.mp3',
+    diesel: 'robot_diesel.mp3',
+    blowers: 'robot_blowers.mp3',
+    chlorine: 'robot_chlorine.mp3',
+    outro: 'robot_outro.mp3'
+  };
   var synth = window.speechSynthesis;
   var voices = [];
   var muted = read(LS_MUTE) === '1';
   var speaking = false;
+  var activated = false;
+  var audioEl = null;
+  var audioDead = {};
+  var preloaded = {};
+  var preloadPool = [];
+
+  function markActivated() {
+    if (activated) return;
+    activated = true;
+    preloadVoice('welcome');
+    preloadVoice('home');
+  }
+  ['pointerdown', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+    document.addEventListener(ev, markActivated, true);
+  });
 
   function loadVoices() {
     try { voices = synth ? synth.getVoices() || [] : []; } catch (e) { voices = []; }
@@ -100,7 +134,65 @@
     u.onerror = function () { speaking = false; talk(false); waves(false); done(); };
     setTimeout(function () { try { synth.speak(u); } catch (e) { done(); } }, 60);
   }
+
+  function player() {
+    if (!audioEl) {
+      audioEl = new Audio();
+      audioEl.preload = 'auto';
+      audioEl.setAttribute('playsinline', '');
+    }
+    return audioEl;
+  }
+  function preloadVoice(key) {
+    var f = VOICE_FILES[key];
+    if (!f || preloaded[key] || audioDead[key] || typeof Audio === 'undefined') return;
+    preloaded[key] = true;
+    try {
+      var a = new Audio();
+      a.preload = 'auto';
+      a.src = VOICE_DIR + f;
+      preloadPool.push(a);
+    } catch (e) {}
+  }
+  function clearPlayer(a) {
+    a.onplaying = null; a.onended = null; a.onerror = null;
+  }
+  /* narrate: play the recorded line, or fall back to the spoken text. */
+  function narrate(key, text, lang, done) {
+    done = done || function () {};
+    if (muted) { done(); return; }
+    if (!activated) { done(); return; }
+    var file = VOICE_FILES[key];
+    if (!file || audioDead[key] || typeof Audio === 'undefined') { speak(text, lang, done); return; }
+    var a = player(), settled = false;
+    clearPlayer(a);
+    function ended() {
+      if (settled) return; settled = true;
+      speaking = false; talk(false); waves(false); done();
+    }
+    function fallback() {
+      if (settled) return; settled = true;
+      audioDead[key] = true;
+      clearPlayer(a);
+      try { a.pause(); } catch (e) {}
+      speaking = false; talk(false); waves(false);
+      speak(text, lang, done);
+    }
+    a.onplaying = function () { speaking = true; talk(true); waves(true); };
+    a.onended = ended;
+    a.onerror = fallback;
+    try {
+      a.src = VOICE_DIR + file;
+      try { a.currentTime = 0; } catch (e) {}
+      var p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(fallback);
+    } catch (e) { fallback(); }
+  }
   function stopSpeech() {
+    if (audioEl) {
+      clearPlayer(audioEl);
+      try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {}
+    }
     try { if (synth) synth.cancel(); } catch (e) {}
     speaking = false; talk(false); waves(false);
   }
@@ -455,7 +547,7 @@
     addIconBtn(rowTools, muteIcon(), muted ? 'تشغيل الصوت' : 'كتم الصوت', toggleMute, muted);
     addIconBtn(rowTools, '<path d="M7 7h10v10H7z"/>', 'إيقاف الكلام', function () { stopSpeech(); });
     addIconBtn(rowTools, '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>', 'إعادة الجملة', function () {
-      speak(st.text, 'ar-EG');
+      narrate(st.key, st.text, 'ar-EG');
       typeText(st.text);
     });
     setProgress(i, n);
@@ -477,7 +569,7 @@
       btn.innerHTML = '';
       btn.appendChild(svg(muteIcon()));
     }
-    if (!muted && state.mode === 'tour' && stations[state.i]) speak(stations[state.i].text, 'ar-EG');
+    if (!muted && state.mode === 'tour' && stations[state.i]) narrate(stations[state.i].key, stations[state.i].text, 'ar-EG');
   }
 
   var stations = [];
@@ -526,8 +618,9 @@
         bubble.classList.add('is-on');
         placeBubble(state.pos, st.el);
         typeText(st.text);
-        if (deferSpeak) state.pending = st.text;
-        else if (!state.silent) speak(st.text, 'ar-EG');
+        preloadVoice(stations[i + 1] ? stations[i + 1].key : 'outro');
+        if (deferSpeak) state.pending = st;
+        else if (!state.silent) narrate(st.key, st.text, 'ar-EG');
         state.silent = false;
       }, reduce ? 80 : 800);
     });
@@ -564,11 +657,11 @@
     if (!stations.length) return;
     if (from === 0) {
       state.pending = null;
-      if (!state.silent) speak(WELCOME_VOICE, 'en-US', function () {
+      if (!state.silent) narrate('welcome', WELCOME_VOICE, 'en-US', function () {
         if (state.pending) {
           var t = state.pending;
           state.pending = null;
-          speak(t, 'ar-EG');
+          narrate(t.key, t.text, 'ar-EG');
         }
       });
       goTo(0, true);
@@ -602,7 +695,7 @@
       textNode.textContent = '';
       typeText(CLOSING_TEXT);
       placeDockedBubble();
-      speak(CLOSING_TEXT, 'ar-EG');
+      narrate('outro', CLOSING_TEXT, 'ar-EG');
       sparkle();
       state.timer = setTimeout(function () {
         if (state.mode === 'done') {
@@ -649,7 +742,7 @@
       flyTo(d.x, d.y, 700);
     });
     addIconBtn(rowMain, '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>', 'اسمع الترحيب', function () {
-      speak(WELCOME_VOICE, 'en-US');
+      narrate('welcome', WELCOME_VOICE, 'en-US');
     }, false);
     placeDockedBubble();
   }
