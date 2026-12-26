@@ -1,0 +1,193 @@
+/* ============================================================
+   الروبوت المرشد — robot.css
+   Character: robot.png (محمد فوزي السيسي). Loaded by robot.js.
+   ============================================================ */
+
+.rb-root{
+  position:fixed; left:0; top:0; z-index:900;
+  width:var(--rb-w,112px);
+  pointer-events:none;
+  will-change:transform;
+}
+@media (max-width:679px){ .rb-root{ --rb-w:96px } }
+body[data-page="section"] .rb-root,
+body[data-page="station"] .rb-root{ --rb-w:88px }
+/* room at the bottom so the character and the tour button never sit on content */
+body.rb-on{ padding-bottom:86px }
+@media (max-width:679px){ body.rb-on{ padding-bottom:96px } }
+
+.rb-stage{
+  position:relative; transform-origin:50% 100%;
+  transform:rotate(var(--rb-tilt,0deg)) scale(var(--rb-scale,1));
+  transition:transform .45s cubic-bezier(.34,1.28,.64,1);
+}
+.rb-img{
+  display:block; width:100%; height:auto; cursor:pointer; pointer-events:auto;
+  -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-drag:none;
+  animation:rbFloat 4.8s ease-in-out infinite;
+  filter:drop-shadow(0 12px 20px rgba(0,0,0,.38));
+}
+.rb-stage.rb-talk .rb-img{ animation-duration:2.6s }
+@keyframes rbFloat{
+  0%,100%{ transform:translateY(0) rotate(-1.2deg) }
+  50%    { transform:translateY(-9px) rotate(1.2deg) }
+}
+.rb-shadow{
+  position:absolute; left:50%; bottom:-2px; width:64%; height:11px;
+  transform:translateX(-50%); pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, rgba(2,10,20,.6), rgba(2,10,20,.24) 46%, transparent 72%);
+  animation:rbShad 4.8s ease-in-out infinite;
+}
+@keyframes rbShad{
+  0%,100%{ transform:translateX(-50%) scale(1); opacity:.85 }
+  50%    { transform:translateX(-50%) scale(.84); opacity:.55 }
+}
+
+/* ---------- bubble ---------- */
+.rb-bubble{
+  position:fixed; left:0; top:0; z-index:960;
+  width:min(340px,calc(100vw - 28px));
+  pointer-events:none;
+  transition:transform .42s cubic-bezier(.3,.9,.2,1);
+}
+.rb-card{
+  position:relative; pointer-events:auto;
+  background:linear-gradient(155deg,#0d2b4e,#081d36 72%);
+  border:1px solid rgba(34,211,238,.42);
+  border-radius:16px; padding:12px 14px;
+  box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(127,240,255,.06) inset;
+  color:var(--white,#f7fbff);
+  font-family:inherit; font-size:.88rem; line-height:1.72; text-align:start;
+  opacity:0; transform:translateY(10px) scale(.97);
+  transition:opacity .3s ease, transform .34s cubic-bezier(.3,.9,.2,1);
+}
+.rb-bubble.is-on .rb-card{ opacity:1; transform:none }
+.rb-bubble:not(.is-on) .rb-card,
+.rb-menu:not(.is-on) .rb-card{ pointer-events:none }
+.rb-row:empty{ display:none }
+.rb-tail{
+  position:absolute; width:12px; height:12px; background:#0a2140;
+  border:1px solid rgba(34,211,238,.42); transform:rotate(45deg);
+  pointer-events:none; display:none;
+}
+.rb-tail.is-on{ display:block }
+.rb-head{
+  font-size:.76rem; font-weight:800; color:#7ff0ff; letter-spacing:.2px;
+  margin:0 0 4px; display:flex; align-items:center; gap:6px;
+}
+.rb-head::before{
+  content:""; width:6px; height:6px; border-radius:50%;
+  background:linear-gradient(135deg,#22d3ee,#7ff0ff); box-shadow:0 0 8px rgba(34,211,238,.9);
+}
+.rb-text{ margin:0; min-height:1.6em; word-break:break-word }
+.rb-waves{ display:none; gap:3px; align-items:flex-end; height:13px; margin-top:6px }
+.rb-bubble.is-talk .rb-waves{ display:flex }
+.rb-waves i{
+  display:block; width:3px; height:100%; border-radius:2px; background:#7ff0ff; opacity:.85;
+  transform-origin:bottom; animation:rbWave .9s ease-in-out infinite;
+}
+.rb-waves i:nth-child(2){ animation-delay:.15s }
+.rb-waves i:nth-child(3){ animation-delay:.3s }
+.rb-waves i:nth-child(4){ animation-delay:.45s }
+@keyframes rbWave{ 0%,100%{ transform:scaleY(.28) } 50%{ transform:scaleY(1) } }
+
+.rb-row{ display:flex; flex-wrap:wrap; gap:7px; margin-top:10px }
+.rb-row--tools{ margin-top:8px; flex-wrap:nowrap; align-items:center }
+.rb-sp{ flex:1 1 auto }
+.rb-btn--sm{ font-size:.75rem; padding:8px 11px }
+@media (max-width:340px){ .rb-row--tools{ flex-wrap:wrap } }
+.rb-btn{
+  font-family:inherit; font-size:.8rem; font-weight:700; line-height:1;
+  padding:9px 13px; border-radius:999px; cursor:pointer;
+  border:1px solid rgba(127,240,255,.3);
+  background:rgba(127,240,255,.08); color:var(--white,#f7fbff);
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.rb-btn:hover{ background:rgba(127,240,255,.16) }
+.rb-btn:active{ transform:scale(.96) }
+.rb-btn:focus-visible{ outline:2px solid #7ff0ff; outline-offset:2px }
+.rb-btn--pri{
+  background:linear-gradient(135deg,#22d3ee,#0ea5c6); color:#04202c;
+  border-color:transparent; box-shadow:0 8px 20px rgba(34,211,238,.3);
+}
+.rb-btn--pri:hover{ filter:brightness(1.05); background:linear-gradient(135deg,#22d3ee,#0ea5c6) }
+.rb-btn--ico{ width:32px; height:32px; padding:0; display:grid; place-items:center; border-radius:50% }
+.rb-btn--ico svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.rb-btn[aria-pressed="true"]{ background:rgba(34,211,238,.28); border-color:rgba(34,211,238,.75); color:#04202c }
+.rb-btn--sec{ flex:1 1 calc(50% - 7px); min-width:0; text-align:center; font-size:.78rem; padding:9px 8px }
+
+.rb-prog{ display:flex; align-items:center; gap:8px; margin-top:10px }
+.rb-bar{ flex:1; height:5px; border-radius:4px; background:rgba(255,255,255,.14); overflow:hidden }
+.rb-bar i{ display:block; height:100%; width:0; border-radius:4px;
+  background:linear-gradient(90deg,#22d3ee,#7ff0ff); transition:width .4s ease }
+.rb-count{ font-size:.72rem; color:var(--muted,#a9c3dc); white-space:nowrap }
+
+/* ---------- spotlight ---------- */
+.rb-spot{
+  position:fixed; left:0; top:0; z-index:870; border-radius:18px;
+  pointer-events:none; opacity:0; will-change:transform;
+  box-shadow:0 0 0 9999px rgba(4,14,26,.66),
+             0 0 0 2px rgba(34,211,238,.9),
+             0 0 30px rgba(34,211,238,.45);
+  transition:opacity .35s ease, transform .5s cubic-bezier(.3,.9,.2,1),
+             width .5s cubic-bezier(.3,.9,.2,1), height .5s cubic-bezier(.3,.9,.2,1);
+}
+.rb-spot.is-on{ opacity:1 }
+.rb-spot::after{
+  content:""; position:absolute; inset:-7px; border-radius:24px;
+  border:2px solid rgba(34,211,238,.55);
+  animation:rbPulse 2s ease-out infinite;
+}
+@keyframes rbPulse{
+  0%  { transform:scale(.985); opacity:.9 }
+  70% { transform:scale(1.04);  opacity:0 }
+  100%{ transform:scale(1.04);  opacity:0 }
+}
+
+/* ---------- quick menu ---------- */
+.rb-menu{
+  position:fixed; left:0; top:0; z-index:965;
+  width:min(320px,calc(100vw - 24px));
+  pointer-events:none;
+  transition:transform .38s cubic-bezier(.3,.9,.2,1);
+}
+.rb-menu .rb-card{ opacity:0; transform:translateY(12px) scale(.96) }
+.rb-menu.is-on{ pointer-events:auto }
+.rb-menu.is-on .rb-card{ opacity:1; transform:none }
+.rb-grid{ display:flex; flex-wrap:wrap; gap:7px; margin-top:8px }
+
+/* ---------- fixed tour button ---------- */
+.rb-pill{
+  position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+  z-index:890; display:inline-flex; align-items:center; gap:7px;
+  font-family:inherit; font-size:.8rem; font-weight:800; line-height:1;
+  padding:10px 16px; border-radius:999px; cursor:pointer;
+  color:#04202c; background:linear-gradient(135deg,#22d3ee,#0ea5c6);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 10px 26px rgba(34,211,238,.32);
+  -webkit-tap-highlight-color:transparent;
+  transition:opacity .3s ease, transform .25s ease;
+}
+.rb-pill svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
+.rb-pill:hover{ transform:translateX(-50%) translateY(-2px) }
+.rb-pill:active{ transform:translateX(-50%) scale(.97) }
+.rb-pill.is-hide{ opacity:0; pointer-events:none; transform:translateX(-50%) translateY(10px) }
+
+/* ---------- sparkles ---------- */
+.rb-spark{
+  position:fixed; z-index:955; width:8px; height:8px; border-radius:50%;
+  pointer-events:none; background:radial-gradient(circle,#fff,#7ff0ff 45%,rgba(34,211,238,0) 72%);
+  animation:rbSpark 1.2s ease-out forwards;
+}
+@keyframes rbSpark{
+  0%  { transform:scale(.2) translateY(0); opacity:0 }
+  25% { opacity:1 }
+  100%{ transform:scale(1.05) translateY(-22px); opacity:0 }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .rb-img,.rb-shadow,.rb-waves i,.rb-spot::after,.rb-spark{ animation:none !important }
+  .rb-bubble,.rb-menu,.rb-spot,.rb-stage{ transition:none !important }
+}
