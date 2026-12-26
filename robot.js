@@ -2,9 +2,8 @@
    الروبوت المرشد — robot.js
    The guide character of the Dunasour plant site: flies in, welcomes
    the visitor, tours the sections on the home page, then docks as a
-   small assistant with a quick menu. Voice: recorded mp3 per station
-   (voice/), Web Speech (ar-EG) as fallback. Text and voice lines live
-   at the top of this file.
+   small assistant with a quick menu. No sound at all: every line the
+   robot says is written text in the bubble.
    ============================================================ */
 (function () {
   'use strict';
@@ -14,12 +13,10 @@
   var page = document.body.getAttribute('data-page') || 'home';
   var isHome = page === 'home';
   var LS_SEEN = 'dunasour-robot-tour';
-  var LS_MUTE = 'dunasour-robot-mute';
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------------- words ---------------- */
   var WELCOME_TEXT = 'أهلا بيك في محطتنا، أنا مساعدك الذكي، تحب آخدك في جولة سريعة؟';
-  var WELCOME_VOICE = "Hello and welcome! Let's explore together.";
   var CLOSING_TEXT = 'كده خلصنا الجولة، لو احتجت أي حاجة اضغط عليا وأنا اساعدك';
   var MENU_TITLE = 'تحب نروح فين؟';
 
@@ -59,151 +56,13 @@
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-  /* ---------------- voice ---------------- */
-  /* Recorded voice: one mp3 per station in voice/. If a file is missing
-     or the browser refuses it, Web Speech (ar-EG) takes over. Nothing is
-     spoken before the visitor's first tap. */
-  var VOICE_DIR = 'voice/';
-  var VOICE_FILES = {
-    welcome: 'robot_welcome.mp3',
-    home: 'robot_home.mp3',
-    stages: 'robot_stages.mp3',
-    security: 'robot_security.mp3',
-    admin: 'robot_admin.mp3',
-    store: 'robot_store.mp3',
-    workshop: 'robot_workshop.mp3',
-    power: 'robot_power.mp3',
-    diesel: 'robot_diesel.mp3',
-    blowers: 'robot_blowers.mp3',
-    chlorine: 'robot_chlorine.mp3',
-    outro: 'robot_outro.mp3'
-  };
-  var synth = window.speechSynthesis;
-  var voices = [];
-  var muted = read(LS_MUTE) === '1';
-  var speaking = false;
-  var activated = false;
-  var audioEl = null;
-  var audioDead = {};
-  var preloaded = {};
-  var preloadPool = [];
-
-  function markActivated() {
-    if (activated) return;
-    activated = true;
-    preloadVoice('welcome');
-    preloadVoice('home');
-  }
-  ['pointerdown', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
-    document.addEventListener(ev, markActivated, true);
-  });
-
-  function loadVoices() {
-    try { voices = synth ? synth.getVoices() || [] : []; } catch (e) { voices = []; }
-  }
-  if (synth) {
-    loadVoices();
-    if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
-    else synth.onvoiceschanged = loadVoices;
-  }
-  function pickVoice(lang) {
-    var want = String(lang).toLowerCase().replace('_', '-');
-    var base = want.split('-')[0], i, v, vl;
-    for (i = 0; i < voices.length; i++) {
-      v = voices[i]; vl = String(v.lang || '').toLowerCase().replace('_', '-');
-      if (vl === want) return v;
-    }
-    for (i = 0; i < voices.length; i++) {
-      v = voices[i]; vl = String(v.lang || '').toLowerCase();
-      if (vl.indexOf(base) === 0) return v;
-    }
-    return null;
-  }
-
-  function speak(text, lang, done) {
-    done = done || function () {};
-    if (!synth || muted || !text) { done(); return; }
-    try { synth.cancel(); } catch (e) {}
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    var v = pickVoice(lang);
-    if (v) u.voice = v;
-    u.rate = 0.97; u.pitch = 1.02; u.volume = 1;
-    u.onstart = function () { speaking = true; talk(true); waves(true); };
-    u.onend = function () { speaking = false; talk(false); waves(false); done(); };
-    u.onerror = function () { speaking = false; talk(false); waves(false); done(); };
-    setTimeout(function () { try { synth.speak(u); } catch (e) { done(); } }, 60);
-  }
-
-  function player() {
-    if (!audioEl) {
-      audioEl = new Audio();
-      audioEl.preload = 'auto';
-      audioEl.setAttribute('playsinline', '');
-    }
-    return audioEl;
-  }
-  function preloadVoice(key) {
-    var f = VOICE_FILES[key];
-    if (!f || preloaded[key] || audioDead[key] || typeof Audio === 'undefined') return;
-    preloaded[key] = true;
-    try {
-      var a = new Audio();
-      a.preload = 'auto';
-      a.src = VOICE_DIR + f;
-      preloadPool.push(a);
-    } catch (e) {}
-  }
-  function clearPlayer(a) {
-    a.onplaying = null; a.onended = null; a.onerror = null;
-  }
-  /* narrate: play the recorded line, or fall back to the spoken text. */
-  function narrate(key, text, lang, done) {
-    done = done || function () {};
-    if (muted) { done(); return; }
-    if (!activated) { done(); return; }
-    var file = VOICE_FILES[key];
-    if (!file || audioDead[key] || typeof Audio === 'undefined') { speak(text, lang, done); return; }
-    var a = player(), settled = false;
-    clearPlayer(a);
-    function ended() {
-      if (settled) return; settled = true;
-      speaking = false; talk(false); waves(false); done();
-    }
-    function fallback() {
-      if (settled) return; settled = true;
-      audioDead[key] = true;
-      clearPlayer(a);
-      try { a.pause(); } catch (e) {}
-      speaking = false; talk(false); waves(false);
-      speak(text, lang, done);
-    }
-    a.onplaying = function () { speaking = true; talk(true); waves(true); };
-    a.onended = ended;
-    a.onerror = fallback;
-    try {
-      a.src = VOICE_DIR + file;
-      try { a.currentTime = 0; } catch (e) {}
-      var p = a.play();
-      if (p && typeof p.catch === 'function') p.catch(fallback);
-    } catch (e) { fallback(); }
-  }
-  function stopSpeech() {
-    if (audioEl) {
-      clearPlayer(audioEl);
-      try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {}
-    }
-    try { if (synth) synth.cancel(); } catch (e) {}
-    speaking = false; talk(false); waves(false);
-  }
-
   /* ---------------- DOM ---------------- */
   var root = el('div', 'rb-root');
   var stage = el('div', 'rb-stage');
   var img = el('img', 'rb-img');
-  img.src = 'robot%20(2).png';
+  img.src = 'robot-guide.png';
   img.alt = 'الروبوت المرشد لمحطة دناصور';
-  img.width = 760; img.height = 1095;
+  img.width = 867; img.height = 1000;
   img.setAttribute('role', 'button');
   img.setAttribute('tabindex', '0');
   img.setAttribute('aria-label', 'مساعد المحطة');
@@ -217,8 +76,6 @@
   var tail = el('div', 'rb-tail');
   var head = el('div', 'rb-head');
   var textNode = el('p', 'rb-text');
-  var wavesBox = el('div', 'rb-waves');
-  for (var wi = 0; wi < 4; wi++) wavesBox.appendChild(el('i'));
   var rowMain = el('div', 'rb-row');
   var rowTools = el('div', 'rb-row rb-row--tools');
   var prog = el('div', 'rb-prog');
@@ -231,7 +88,6 @@
   card.appendChild(tail);
   card.appendChild(head);
   card.appendChild(textNode);
-  card.appendChild(wavesBox);
   card.appendChild(rowMain);
   card.appendChild(rowTools);
   card.appendChild(prog);
@@ -259,12 +115,9 @@
     targetEl: null,
     typer: 0,
     timer: 0,
-    pending: null,
     sections: []
   };
 
-  function talk(on) { stage.classList.toggle('rb-talk', !!on); }
-  function waves(on) { bubble.classList.toggle('is-talk', !!on); }
   function viewport() { return { w: window.innerWidth, h: window.innerHeight }; }
   function robotW() { return root.offsetWidth || 112; }
   function robotH() { return root.offsetHeight || 160; }
@@ -312,17 +165,6 @@
     b.type = 'button';
     b.textContent = label;
     if (aria) b.setAttribute('aria-label', aria);
-    b.addEventListener('click', fn);
-    row.appendChild(b);
-    return b;
-  }
-  function addIconBtn(row, path, aria, fn, pressed) {
-    var b = el('button', 'rb-btn rb-btn--ico');
-    b.type = 'button';
-    b.setAttribute('aria-label', aria);
-    b.title = aria;
-    if (pressed != null) b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
-    b.appendChild(svg(path));
     b.addEventListener('click', fn);
     row.appendChild(b);
     return b;
@@ -543,33 +385,7 @@
     if (i === 0) { back.disabled = true; back.style.opacity = '.45'; back.style.cursor = 'default'; }
     addBtn(rowTools, 'تخطي الجولة', 'rb-btn--sm', function () { finish('skip'); });
     addBtn(rowTools, 'إنهاء', 'rb-btn--sm', function () { finish('end'); });
-    rowTools.appendChild(el('span', 'rb-sp'));
-    addIconBtn(rowTools, muteIcon(), muted ? 'تشغيل الصوت' : 'كتم الصوت', toggleMute, muted);
-    addIconBtn(rowTools, '<path d="M7 7h10v10H7z"/>', 'إيقاف الكلام', function () { stopSpeech(); });
-    addIconBtn(rowTools, '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>', 'إعادة الجملة', function () {
-      narrate(st.key, st.text, 'ar-EG');
-      typeText(st.text);
-    });
     setProgress(i, n);
-  }
-
-  function muteIcon() {
-    return muted
-      ? '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/>'
-      : '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a9 9 0 0 1 0 12"/>';
-  }
-  function toggleMute() {
-    muted = !muted;
-    store(LS_MUTE, muted ? '1' : '0');
-    if (muted) stopSpeech();
-    var btn = rowTools.querySelector('[aria-label="كتم الصوت"],[aria-label="تشغيل الصوت"]');
-    if (btn) {
-      btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-      btn.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
-      btn.innerHTML = '';
-      btn.appendChild(svg(muteIcon()));
-    }
-    if (!muted && state.mode === 'tour' && stations[state.i]) narrate(stations[state.i].key, stations[state.i].text, 'ar-EG');
   }
 
   var stations = [];
@@ -618,10 +434,6 @@
         bubble.classList.add('is-on');
         placeBubble(state.pos, st.el);
         typeText(st.text);
-        preloadVoice(stations[i + 1] ? stations[i + 1].key : 'outro');
-        if (deferSpeak) state.pending = st;
-        else if (!state.silent) narrate(st.key, st.text, 'ar-EG');
-        state.silent = false;
       }, reduce ? 80 : 800);
     });
   }
@@ -643,37 +455,22 @@
     if (state.i > 0) goTo(state.i - 1);
   }
 
-  function startTour(from, silent) {
+  function startTour(from) {
     from = from || 0;
-    state.silent = !!silent;
     saveSeen();
     stations = buildStations();
     state.mode = 'tour';
     state.i = -1;
-    stopSpeech();
     clearInterval(state.typer);
     menu.classList.remove('is-on');
     hideBubble();
     if (!stations.length) return;
-    if (from === 0) {
-      state.pending = null;
-      if (!state.silent) narrate('welcome', WELCOME_VOICE, 'en-US', function () {
-        if (state.pending) {
-          var t = state.pending;
-          state.pending = null;
-          narrate(t.key, t.text, 'ar-EG');
-        }
-      });
-      goTo(0, true);
-    } else {
-      goTo(from, false);
-    }
+    goTo(from, false);
   }
 
   function finish(kind) {
     clearInterval(state.timer);
     clearInterval(state.typer);
-    stopSpeech();
     spot.classList.remove('is-on');
     state.targetEl = null;
     state.mode = kind === 'end' ? 'idle' : 'done';
@@ -695,7 +492,6 @@
       textNode.textContent = '';
       typeText(CLOSING_TEXT);
       placeDockedBubble();
-      narrate('outro', CLOSING_TEXT, 'ar-EG');
       sparkle();
       state.timer = setTimeout(function () {
         if (state.mode === 'done') {
@@ -741,9 +537,6 @@
       var d = dockPos();
       flyTo(d.x, d.y, 700);
     });
-    addIconBtn(rowMain, '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>', 'اسمع الترحيب', function () {
-      narrate('welcome', WELCOME_VOICE, 'en-US');
-    }, false);
     placeDockedBubble();
   }
 
