@@ -353,80 +353,45 @@
 
   /* ---------- sound ---------- */
   function initSound() {
-    var KEY = 'dunasour-sound';
-    var btn = document.getElementById('snd');
-    var on = false;
-    try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
-    var ctx = null;
-
-    function label() {
-      if (!btn) return;
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var KEY='dunasour-sound';
+    var btn=document.getElementById('snd');
+    var on=false;
+    try{ on = localStorage.getItem(KEY)==='1'; }catch(e){}
+    var ctx=null;
+    function label(){
+      if(!btn) return;
+      btn.setAttribute('aria-pressed', on?'true':'false');
       btn.innerHTML = on
         ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg><span>الصوت شغّال</span>'
         : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>شغّل الصوت</span>';
     }
-    /* Build the audio context inside a real gesture so the very first tone
-       is heard, and keep it running for the rest of the visit. */
-    function ensureCtx() {
-      try {
-        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
-      } catch (e) { ctx = null; }
-      return ctx;
+    function tone(freq, dur, gain){
+      if(!on) return;
+      try{
+        if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
+        if(ctx.state==='suspended') ctx.resume();
+        var o=ctx.createOscillator(), g=ctx.createGain();
+        o.type='sine'; o.frequency.value=freq;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(gain, ctx.currentTime+0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime+dur+0.02);
+      }catch(e){}
     }
-    function tone(freq, dur, gain) {
-      if (!on) return;
-      var c = ensureCtx();
-      if (!c) return;
-      try {
-        var t = c.currentTime;
-        var o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine'; o.frequency.value = freq;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(c.destination);
-        o.start(t); o.stop(t + dur + 0.02);
-      } catch (e) {}
-    }
-    /* Short enough to finish before a tap turns into a page load. */
-    function click() { tone(680, 0.07, 0.05); setTimeout(function () { tone(1020, 0.05, 0.035); }, 40); }
-
-    function isNavTarget(el) {
-      return !!(el && el.closest && el.closest('a.card,a.btn,.pager a,.back,.card,.pager'));
-    }
-    function onPress(e) {
-      var t = e.target;
-      if (t && t.nodeType === 3) t = t.parentNode;
-      if (!isNavTarget(t)) return;
-      click();
-    }
+    function click(){ tone(660,0.09,0.045); setTimeout(function(){ tone(990,0.07,0.03); },45); }
     label();
-    /* Unlock audio on the very first touch/click anywhere. */
-    var unlock = function () {
-      ensureCtx();
-      document.removeEventListener('pointerdown', unlock, true);
-      document.removeEventListener('touchstart', unlock, true);
-      document.removeEventListener('mousedown', unlock, true);
-    };
-    document.addEventListener('pointerdown', unlock, true);
-    document.addEventListener('touchstart', unlock, true);
-    document.addEventListener('mousedown', unlock, true);
-
-    if (btn) btn.addEventListener('click', function () {
-      on = !on;
-      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+    if(btn) btn.addEventListener('click', function(){
+      on=!on;
+      try{ localStorage.setItem(KEY, on?'1':'0'); }catch(e){}
       label();
-      if (on) click();
+      if(on) click();
     });
-    /* Fire the tone at the press itself, not after the next page loads. */
-    if (window.PointerEvent) {
-      document.addEventListener('pointerdown', onPress, true);
-    } else {
-      document.addEventListener('touchstart', onPress, true);
-      document.addEventListener('mousedown', onPress, true);
-    }
+    document.addEventListener('click', function(e){
+      var a=e.target.closest('a.card,a.btn,.pager a,.back');
+      if(a) click();
+    }, true);
+    window.__tick = click;
   }
 
   /* ---------- boot ---------- */
