@@ -221,6 +221,19 @@
     (data.sections || []).forEach(function (sec, i) {
       var a = el('a', 'card');
       a.href = 'section.html?id=' + encodeURIComponent(sec.id);
+      /* the tick lives on the section icons only */
+      a.addEventListener('pointerdown', function () {
+        var snd = window.__tickSound;
+        if (snd) snd.play();
+      });
+      a.addEventListener('click', function (e) {
+        var snd = window.__tickSound;
+        if (!snd || !snd.on()) return;
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var href = a.href;
+        setTimeout(function () { location.href = href; }, 100);
+      });
       var top = el('span', 'top');
       top.appendChild(iconSvg(sec.icon));
       top.appendChild(el('span', 'num', String(i + 1).padStart(2, '0')));
@@ -355,8 +368,8 @@
   function initSound() {
     var KEY = 'dunasour-sound';
     var btn = document.getElementById('snd');
-    /* Sound is on by default: the first touch unlocks audio, and every press
-       on a card, button or badge plays the tick. The button only mutes. */
+    /* On by default. Only the section cards play the tick; everything else
+       on the page stays silent. The button just mutes. */
     var on = true;
     try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
     var ctx = null;
@@ -391,8 +404,10 @@
         o.start(t); o.stop(t + dur + 0.03);
       } catch (e) {}
     }
-    function click() { tone(660, 0.15, 0.30); setTimeout(function () { tone(990, 0.10, 0.24); }, 55); }
+    /* Short tick: about 113 ms end to end. */
+    function click() { tone(660, 0.11, 0.30); setTimeout(function () { tone(990, 0.075, 0.24); }, 38); }
 
+    /* Open the audio device on the first touch, silently. */
     function unlock() {
       ensureCtx();
       document.removeEventListener('pointerdown', unlock, true);
@@ -405,27 +420,14 @@
     document.addEventListener('mousedown', unlock, true);
     document.addEventListener('keydown', unlock, true);
 
-    function onPress(e) {
-      var t = e.target;
-      if (t && t.nodeType === 3) t = t.parentNode;
-      if (!t || !t.closest) return;
-      if (t.closest('#snd')) return;
-      if (t.closest('a.card,a.btn,.pager a,.back,.card,.pager,.pill,.badge,button')) click();
-    }
-    if (window.PointerEvent) {
-      document.addEventListener('pointerdown', onPress, true);
-    } else {
-      document.addEventListener('touchstart', onPress, true);
-      document.addEventListener('mousedown', onPress, true);
-    }
-
     label();
     if (btn) btn.addEventListener('click', function () {
       on = !on;
       try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
       label();
-      if (on) click();
     });
+
+    window.__tickSound = { play: click, on: function () { return on; } };
     window.__tick = click;
   }
 
