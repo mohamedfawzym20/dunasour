@@ -221,19 +221,6 @@
     (data.sections || []).forEach(function (sec, i) {
       var a = el('a', 'card');
       a.href = 'section.html?id=' + encodeURIComponent(sec.id);
-      /* the tick lives on the section icons only */
-      a.addEventListener('pointerdown', function () {
-        var snd = window.__tickSound;
-        if (snd) snd.play();
-      });
-      a.addEventListener('click', function (e) {
-        var snd = window.__tickSound;
-        if (!snd || !snd.on()) return;
-        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        var href = a.href;
-        setTimeout(function () { location.href = href; }, 100);
-      });
       var top = el('span', 'top');
       top.appendChild(iconSvg(sec.icon));
       top.appendChild(el('span', 'num', String(i + 1).padStart(2, '0')));
@@ -364,76 +351,8 @@
     if (data.site && data.site.plant) document.title = 'بيانات المحطة — ' + data.site.plant;
   }
 
-  /* ---------- sound ---------- */
-  function initSound() {
-    var KEY = 'dunasour-sound';
-    var btn = document.getElementById('snd');
-    /* On by default. Only the section cards play the tick; everything else
-       on the page stays silent. The button just mutes. */
-    var on = true;
-    try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
-    var ctx = null;
-
-    function label() {
-      if (!btn) return;
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.innerHTML = on
-        ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg><span>الصوت شغّال</span>'
-        : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>شغّل الصوت</span>';
-    }
-    function ensureCtx() {
-      try {
-        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
-      } catch (e) { ctx = null; }
-      return ctx;
-    }
-    function tone(freq, dur, gain) {
-      if (!on) return;
-      var c = ensureCtx();
-      if (!c) return;
-      try {
-        var t = c.currentTime;
-        var o = c.createOscillator(), g = c.createGain();
-        o.type = 'sine'; o.frequency.value = freq;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
-        g.gain.setValueAtTime(gain, t + dur * 0.45);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(c.destination);
-        o.start(t); o.stop(t + dur + 0.03);
-      } catch (e) {}
-    }
-    /* Short tick: about 113 ms end to end. */
-    function click() { tone(660, 0.11, 0.30); setTimeout(function () { tone(990, 0.075, 0.24); }, 38); }
-
-    /* Open the audio device on the first touch, silently. */
-    function unlock() {
-      ensureCtx();
-      document.removeEventListener('pointerdown', unlock, true);
-      document.removeEventListener('touchstart', unlock, true);
-      document.removeEventListener('mousedown', unlock, true);
-      document.removeEventListener('keydown', unlock, true);
-    }
-    document.addEventListener('pointerdown', unlock, true);
-    document.addEventListener('touchstart', unlock, true);
-    document.addEventListener('mousedown', unlock, true);
-    document.addEventListener('keydown', unlock, true);
-
-    label();
-    if (btn) btn.addEventListener('click', function () {
-      on = !on;
-      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
-      label();
-    });
-
-    window.__tickSound = { play: click, on: function () { return on; } };
-    window.__tick = click;
-  }
-
   /* ---------- boot ---------- */
   var page = document.body.getAttribute('data-page');
-  initSound();
   loadContent().then(function (data) {
     if (page === 'home') renderHome(data);
     else if (page === 'section') renderSection(data);
