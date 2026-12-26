@@ -353,44 +353,79 @@
 
   /* ---------- sound ---------- */
   function initSound() {
-    var KEY='dunasour-sound';
-    var btn=document.getElementById('snd');
-    var on=false;
-    try{ on = localStorage.getItem(KEY)==='1'; }catch(e){}
-    var ctx=null;
-    function label(){
-      if(!btn) return;
-      btn.setAttribute('aria-pressed', on?'true':'false');
+    var KEY = 'dunasour-sound';
+    var btn = document.getElementById('snd');
+    /* Sound is on by default: the first touch unlocks audio, and every press
+       on a card, button or badge plays the tick. The button only mutes. */
+    var on = true;
+    try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+    var ctx = null;
+
+    function label() {
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.innerHTML = on
         ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg><span>الصوت شغّال</span>'
         : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg><span>شغّل الصوت</span>';
     }
-    function tone(freq, dur, gain){
-      if(!on) return;
-      try{
-        if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
-        if(ctx.state==='suspended') ctx.resume();
-        var o=ctx.createOscillator(), g=ctx.createGain();
-        o.type='sine'; o.frequency.value=freq;
-        g.gain.setValueAtTime(0.0001, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(gain, ctx.currentTime+0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+dur);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime+dur+0.02);
-      }catch(e){}
+    function ensureCtx() {
+      try {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      } catch (e) { ctx = null; }
+      return ctx;
     }
-    function click(){ tone(660,0.09,0.045); setTimeout(function(){ tone(990,0.07,0.03); },45); }
+    function tone(freq, dur, gain) {
+      if (!on) return;
+      var c = ensureCtx();
+      if (!c) return;
+      try {
+        var t = c.currentTime;
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+        g.gain.setValueAtTime(gain, t + dur * 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.03);
+      } catch (e) {}
+    }
+    function click() { tone(660, 0.15, 0.30); setTimeout(function () { tone(990, 0.10, 0.24); }, 55); }
+
+    function unlock() {
+      ensureCtx();
+      document.removeEventListener('pointerdown', unlock, true);
+      document.removeEventListener('touchstart', unlock, true);
+      document.removeEventListener('mousedown', unlock, true);
+      document.removeEventListener('keydown', unlock, true);
+    }
+    document.addEventListener('pointerdown', unlock, true);
+    document.addEventListener('touchstart', unlock, true);
+    document.addEventListener('mousedown', unlock, true);
+    document.addEventListener('keydown', unlock, true);
+
+    function onPress(e) {
+      var t = e.target;
+      if (t && t.nodeType === 3) t = t.parentNode;
+      if (!t || !t.closest) return;
+      if (t.closest('#snd')) return;
+      if (t.closest('a.card,a.btn,.pager a,.back,.card,.pager,.pill,.badge,button')) click();
+    }
+    if (window.PointerEvent) {
+      document.addEventListener('pointerdown', onPress, true);
+    } else {
+      document.addEventListener('touchstart', onPress, true);
+      document.addEventListener('mousedown', onPress, true);
+    }
+
     label();
-    if(btn) btn.addEventListener('click', function(){
-      on=!on;
-      try{ localStorage.setItem(KEY, on?'1':'0'); }catch(e){}
+    if (btn) btn.addEventListener('click', function () {
+      on = !on;
+      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
       label();
-      if(on) click();
+      if (on) click();
     });
-    document.addEventListener('click', function(e){
-      var a=e.target.closest('a.card,a.btn,.pager a,.back');
-      if(a) click();
-    }, true);
     window.__tick = click;
   }
 
