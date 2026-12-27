@@ -10,11 +10,12 @@
   will-change:transform;
 }
 @media (max-width:679px){ .rb-root{ --rb-w:96px } }
-body[data-page="section"] .rb-root,
 body[data-page="station"] .rb-root{ --rb-w:88px }
+/* section pages: a smaller character so it never covers the card text */
+body[data-page="section"] .rb-root{ --rb-w:68px }
 /* room at the bottom so the character and the tour button never sit on content */
-body.rb-on{ padding-bottom:86px }
-@media (max-width:679px){ body.rb-on{ padding-bottom:96px } }
+body.rb-on{ padding-bottom:132px }
+@media (max-width:679px){ body.rb-on{ padding-bottom:168px } }
 
 .rb-stage{
   position:relative; transform-origin:50% 100%;
@@ -159,20 +160,26 @@ body.rb-on{ padding-bottom:86px }
 
 /* ---------- fixed tour button ---------- */
 .rb-pill{
-  position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
-  z-index:890; display:inline-flex; align-items:center; gap:7px;
-  font-family:inherit; font-size:.8rem; font-weight:800; line-height:1;
-  padding:10px 16px; border-radius:999px; cursor:pointer;
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+  z-index:890; display:inline-flex; align-items:center; gap:6px;
+  font-family:inherit; font-size:.75rem; font-weight:800; line-height:1;
+  padding:8px 13px; border-radius:999px; cursor:pointer;
   color:#04202c; background:linear-gradient(135deg,#22d3ee,#0ea5c6);
   border:1px solid rgba(255,255,255,.28);
   box-shadow:0 10px 26px rgba(34,211,238,.32);
   -webkit-tap-highlight-color:transparent;
   transition:opacity .3s ease, transform .25s ease;
 }
-.rb-pill svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
+.rb-pill svg{ width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
 .rb-pill:hover{ transform:translateX(-50%) translateY(-2px) }
 .rb-pill:active{ transform:translateX(-50%) scale(.97) }
 .rb-pill.is-hide{ opacity:0; pointer-events:none; transform:translateX(-50%) translateY(10px) }
+/* section pages: the tour button docks at the corner above the character,
+   so it never crosses a stage title in the middle of the card list */
+body[data-page="section"] .rb-pill{ left:14px; right:auto; bottom:113px; transform:none }
+body[data-page="section"] .rb-pill:hover{ transform:translateY(-2px) }
+body[data-page="section"] .rb-pill:active{ transform:scale(.97) }
+body[data-page="section"] .rb-pill.is-hide{ transform:translateY(10px) }
 
 /* ---------- sparkles ---------- */
 .rb-spark{
