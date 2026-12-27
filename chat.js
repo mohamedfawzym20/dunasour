@@ -123,6 +123,9 @@
   }
 
   /* ---------------- panel ---------------- */
+  var scrim = el('div', 'dq-scrim');
+  document.body.appendChild(scrim);
+
   var panel = el('div', 'dq-panel');
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'مساعد المحطة');
@@ -218,6 +221,7 @@
     setScale(1.25);
     flyTo(top.x, top.y, 820);
     panel.classList.add('is-on');
+    scrim.classList.add('is-on');
     if (!body.childNodes.length) {
       loadQA(function (d) {
         addMsg('bot', d.intro || 'اختر سؤال.');
@@ -231,6 +235,7 @@
     if (!open) return;
     open = false;
     panel.classList.remove('is-on');
+    scrim.classList.remove('is-on');
     var r = robotRoot();
     if (r) r.classList.remove('is-dq-fly');
     setScale(1);

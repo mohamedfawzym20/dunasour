@@ -30,6 +30,15 @@
 }
 @keyframes dqPulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(34,211,238,.16) } 50%{ box-shadow:0 0 0 7px rgba(34,211,238,.06) } }
 
+/* ---------- ستارة خفيفة تحت الدردشة ---------- */
+.dq-scrim{
+  position:fixed; inset:0; z-index:890; pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 0%, rgba(4,16,29,.42), rgba(3,10,20,.72));
+  -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  opacity:0; transition:opacity .3s ease;
+}
+.dq-scrim.is-on{ opacity:1 }
+
 /* ---------- لوحة الدردشة ---------- */
 .dq-panel{
   position:fixed; z-index:1200; left:10px; right:10px; top:186px; bottom:10px;
