@@ -10,10 +10,11 @@
   var TKEY = 'dunasour.gh-token';
   var LASTKEY = 'dunasour.last-save';
 
-  var ICON_NAMES = ['stages', 'security', 'admin', 'store', 'workshop', 'power', 'diesel', 'blowers', 'chlorine', 'doc'];
+  var ICON_NAMES = ['stages', 'security', 'admin', 'store', 'workshop', 'power', 'diesel', 'blowers', 'chlorine', 'scada', 'lab', 'maint', 'safety', 'hr', 'doc'];
   var ICON_LABELS = {
     photos: 'صور', stages: 'مراحل', security: 'أمن', admin: 'إداري', store: 'مخزن', workshop: 'ورشة',
-    power: 'كهرباء', diesel: 'ديزل', blowers: 'بلاورات', chlorine: 'كلور', doc: 'عام'
+    power: 'كهرباء', diesel: 'ديزل', blowers: 'بلاورات', chlorine: 'كلور',
+    scada: 'مكتب/SCADA', lab: 'معمل', maint: 'صيانة', safety: 'سلامة', hr: 'موارد بشرية', doc: 'عام'
   };
 
   var state = { token: null, sha: null, orig: null, draft: null, canWrite: false, user: null, busy: false };
@@ -185,7 +186,7 @@
         if (s.photo && !/^(https?:\/\/|\/|images\/)/.test(s.photo)) errs.push('رابط صورة القسم رقم ' + n + ' مش مفهوم.');
         (s.blocks || []).forEach(function (b, j) {
           var bn = 'القسم ' + n + ' / بلوك ' + (j + 1);
-          if (['text', 'placeholder', 'table', 'steps', 'stages', 'photos'].indexOf(b.type) < 0) errs.push(bn + ': نوع غير معروف.');
+          if (['text', 'placeholder', 'table', 'steps', 'stages', 'photos', 'icons'].indexOf(b.type) < 0) errs.push(bn + ': نوع غير معروف.');
           if (String(b.title || '').length > 80) errs.push(bn + ': العنوان أطول من ٨٠ حرف.');
           if (b.type === 'table') {
             if (!Array.isArray(b.rows) || !b.rows.length) errs.push(bn + ': الجدول فاضي.');
@@ -512,7 +513,7 @@
     });
 
     var addWrap = el('div', 'ctl-actions');
-    [['text', '+ نص'], ['table', '+ جدول'], ['steps', '+ خطوات'], ['stages', '+ مراحل بأزرار'], ['photos', '+ صور'], ['placeholder', '+ ملاحظة «يُضاف لاحقًا»']].forEach(function (pair) {
+    [['text', '+ نص'], ['table', '+ جدول'], ['steps', '+ خطوات'], ['stages', '+ مراحل بأزرار'], ['photos', '+ صور'], ['icons', '+ أيقونات'], ['placeholder', '+ ملاحظة «يُضاف لاحقًا»']].forEach(function (pair) {
       var b = el('button', 'mbtn', pair[1]);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -522,6 +523,7 @@
         if (pair[0] === 'stages') { nb.items = [{ id: 'st1', title: '', text: '', photo: '' }]; }
         if (pair[0] === 'text' || pair[0] === 'placeholder') { nb.text = ''; }
         if (pair[0] === 'photos') { nb.photos = []; nb.note = ''; }
+        if (pair[0] === 'icons') { nb.items = [{ icon: 'doc', title: '', text: '' }]; }
         sec.blocks.push(nb);
         renderSheet();
       });
@@ -537,7 +539,7 @@
     item.appendChild(head);
 
     var typeRow = el('div', 'chips');
-    [['text', 'نص'], ['table', 'جدول'], ['steps', 'خطوات'], ['stages', 'مراحل بأزرار'], ['photos', 'صور'], ['placeholder', 'يُضاف لاحقًا']].forEach(function (pair) {
+    [['text', 'نص'], ['table', 'جدول'], ['steps', 'خطوات'], ['stages', 'مراحل بأزرار'], ['photos', 'صور'], ['icons', 'أيقونات'], ['placeholder', 'يُضاف لاحقًا']].forEach(function (pair) {
       var b = el('button', null, pair[1]);
       b.type = 'button';
       b.setAttribute('aria-pressed', block.type === pair[0] ? 'true' : 'false');
@@ -551,6 +553,7 @@
           if (!block.items.length) block.items = [{ id: 'st1', title: '', text: '', photo: '' }];
         }
         if ((pair[0] === 'text' || pair[0] === 'placeholder') && block.text == null) block.text = '';
+        if (pair[0] === 'icons' && !Array.isArray(block.items)) block.items = [{ icon: 'doc', title: '', text: '' }];
         renderSheet();
       });
       typeRow.appendChild(b);
@@ -678,6 +681,62 @@
       note2.addEventListener('input', function () { block.note = note2.value; });
       fnote2.appendChild(note2);
       item.appendChild(fnote2);
+    } else if (block.type === 'icons') {
+      block.items = block.items || [];
+      block.items.forEach(function (it, k) {
+        var box = el('div', 'item');
+        var fic = el('label', 'field');
+        fic.appendChild(el('span', null, 'أيقونة الوحدة'));
+        var sel = el('select');
+        [['scada', 'مكتب / SCADA'], ['lab', 'معمل'], ['maint', 'صيانة'], ['safety', 'سلامة'], ['hr', 'موارد بشرية'], ['admin', 'مبنى إداري'], ['doc', 'عام']].forEach(function (o) {
+          var op = el('option', null, o[1]);
+          op.value = o[0];
+          if ((it.icon || 'doc') === o[0]) op.selected = true;
+          sel.appendChild(op);
+        });
+        sel.addEventListener('change', function () { it.icon = sel.value; });
+        fic.appendChild(sel);
+        box.appendChild(fic);
+
+        var fti = el('label', 'field');
+        fti.appendChild(el('span', null, 'اسم الوحدة'));
+        var ti = el('input'); ti.type = 'text'; ti.value = esc(it.title || '');
+        ti.addEventListener('input', function () { it.title = ti.value; });
+        fti.appendChild(ti);
+        box.appendChild(fti);
+
+        var ftx = el('label', 'field');
+        ftx.appendChild(el('span', null, 'وصف مختصر'));
+        var tx = el('input'); tx.type = 'text'; tx.value = esc(it.text || '');
+        tx.addEventListener('input', function () { it.text = tx.value; });
+        ftx.appendChild(tx);
+        box.appendChild(ftx);
+
+        var fph2 = el('label', 'field');
+        fph2.appendChild(el('span', null, 'صور الوحدة (مسار الصورة في سطر، اختياري)'));
+        var ta2 = el('textarea');
+        ta2.rows = 2;
+        ta2.value = (it.photos || []).join('\n');
+        ta2.addEventListener('input', function () {
+          it.photos = ta2.value.split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+        });
+        fph2.appendChild(ta2);
+        box.appendChild(fph2);
+
+        var rmi = el('button', 'mbtn danger', 'احذف الوحدة');
+        rmi.type = 'button';
+        rmi.addEventListener('click', function () { block.items.splice(k, 1); renderSheet(); });
+        box.appendChild(rmi);
+        item.appendChild(box);
+      });
+      var addI = el('button', 'mbtn', '+ وحدة');
+      addI.type = 'button';
+      addI.addEventListener('click', function () {
+        block.items = block.items || [];
+        block.items.push({ icon: 'doc', title: '', text: '' });
+        renderSheet(); markDirty();
+      });
+      item.appendChild(addI);
     } else if (block.type === 'table') {
       (block.rows || []).forEach(function (row, k) {
         var r = el('div', 'row2');
@@ -731,7 +790,7 @@
   }
 
   function blockTypeLabel(t) {
-    return { text: 'نص', table: 'جدول', steps: 'خطوات', stages: 'مراحل بأزرار', placeholder: 'يُضاف لاحقًا' }[t] || t;
+    return { text: 'نص', table: 'جدول', steps: 'خطوات', stages: 'مراحل بأزرار', photos: 'صور', icons: 'أيقونات', placeholder: 'يُضاف لاحقًا' }[t] || t;
   }
 
   /* ---------------- station pane ---------------- */

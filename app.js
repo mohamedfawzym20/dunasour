@@ -17,7 +17,12 @@
     doc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     tsm: '<circle cx="12" cy="9" r="5"/><path d="M9.2 13.4L8 21l4-2 4 2-1.2-7.6"/><path d="M10.4 9.2l1.1 1.1 2.1-2.2"/>',
     pump: '<circle cx="9" cy="14" r="4"/><path d="M9 10V5h6"/><path d="M15 5l3 3"/><path d="M3 20h18"/><path d="M13 14h6"/>',
-    station: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 13v-3M11 13V8M15 13v-2"/><path d="M12 17v3M9 20h6"/>'
+    station: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 13v-3M11 13V8M15 13v-2"/><path d="M12 17v3M9 20h6"/>',
+    scada: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M6 13l3-3 2.5 2.5L15 8l3 3"/><path d="M9 20h6"/>',
+    lab: '<path d="M8 3v10a2 2 0 0 0 4 0V3"/><path d="M8 8h4"/><path d="M15 6v8a2 2 0 0 0 4 0V6"/><path d="M14 3h6"/>',
+    maint: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
+    safety: '<path d="M4 16v-2a8 8 0 0 1 16 0v2"/><path d="M2.5 16.5h19"/><path d="M10 6.6V4.2h4v2.4"/>',
+    hr: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.2 16.2c.7-1.5 1.6-2.2 2.8-2.2s2.1.7 2.8 2.2"/><path d="M15 10.5h3M15 13.5h3"/>'
   };
 
   var PH_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>';
@@ -145,6 +150,9 @@
       var purls = (block.photos || []).map(safeUrl).filter(function (u) { return !!u; });
       if (purls.length) wrap.appendChild(photoGrid(purls, block.title || ''));
       else wrap.appendChild(placeholder('الصور تُضاف لاحقًا.'));
+      if (block.note) wrap.appendChild(el('p', 'src', block.note));
+    } else if (block.type === 'icons') {
+      wrap.appendChild(iconGrid(block.items || []));
       if (block.note) wrap.appendChild(el('p', 'src', block.note));
     } else if (block.type === 'text') {
       if (block.text) wrap.appendChild(el('p', null, block.text));
@@ -277,6 +285,28 @@
     var urls = (sb.photos || []).map(safeUrl).filter(function (u) { return !!u; });
     if (urls.length) card.appendChild(photoGrid(urls, sb.title || ''));
     return card;
+  }
+
+  /* a grid of small icon cards: an SVG, a name and one line about what it does.
+     No photo needed, and a photo can be swapped in later through the same item. */
+  function iconGrid(items) {
+    var grid = el('div', 'icongrid');
+    items.forEach(function (it) {
+      if (!it) return;
+      var urls = (it.photos || []).map(safeUrl).filter(function (u) { return !!u; });
+      var card = el('div', 'iconcard' + (urls.length ? ' iconcard--wide' : ''));
+      var head = el('div', 'iconcard__h');
+      head.appendChild(iconSvg(it.icon || 'doc'));
+      var box = el('div', 'iconcard__b');
+      if (it.title) box.appendChild(el('b', null, String(it.title)));
+      if (it.text) box.appendChild(el('p', null, String(it.text)));
+      head.appendChild(box);
+      card.appendChild(head);
+      if (urls.length) card.appendChild(photoGrid(urls, it.title || ''));
+      grid.appendChild(card);
+    });
+    if (!grid.children.length) grid.appendChild(placeholder('يُضاف لاحقًا.'));
+    return grid;
   }
 
   function stagesList(items) {

@@ -349,3 +349,18 @@ footer .fbico svg{width:13px;height:13px;fill:currentColor;stroke:none}
   vertical-align:-5px;border-radius:8px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.3)}
 .panel h2 .ico svg{width:15px;height:15px;stroke:var(--cyan-soft);stroke-width:1.8;fill:none;
   stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- ICON CARDS (small units inside a section) ---------- */
+.icongrid{display:grid;grid-template-columns:1fr;gap:10px;margin:2px 0 0}
+@media (min-width:620px){.icongrid{grid-template-columns:1fr 1fr}}
+.iconcard{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035)}
+.iconcard--wide{grid-column:1/-1}
+.iconcard__h{display:flex;align-items:flex-start;gap:11px}
+.iconcard .secgal{margin-top:10px}
+.iconcard .ico{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.26)}
+.iconcard .ico svg{width:19px;height:19px;stroke:var(--cyan-soft);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.iconcard__b{min-width:0}
+.iconcard__b b{display:block;font-size:.94rem;font-weight:800;color:var(--white);margin:0 0 3px}
+.iconcard__b p{margin:0;font-size:.87rem;line-height:1.65;color:var(--muted)}
