@@ -12,7 +12,7 @@
 
   var ICON_NAMES = ['stages', 'security', 'admin', 'store', 'workshop', 'power', 'diesel', 'blowers', 'chlorine', 'doc'];
   var ICON_LABELS = {
-    stages: 'مراحل', security: 'أمن', admin: 'إداري', store: 'مخزن', workshop: 'ورشة',
+    photos: 'صور', stages: 'مراحل', security: 'أمن', admin: 'إداري', store: 'مخزن', workshop: 'ورشة',
     power: 'كهرباء', diesel: 'ديزل', blowers: 'بلاورات', chlorine: 'كلور', doc: 'عام'
   };
 
@@ -185,7 +185,7 @@
         if (s.photo && !/^(https?:\/\/|\/|images\/)/.test(s.photo)) errs.push('رابط صورة القسم رقم ' + n + ' مش مفهوم.');
         (s.blocks || []).forEach(function (b, j) {
           var bn = 'القسم ' + n + ' / بلوك ' + (j + 1);
-          if (['text', 'placeholder', 'table', 'steps', 'stages'].indexOf(b.type) < 0) errs.push(bn + ': نوع غير معروف.');
+          if (['text', 'placeholder', 'table', 'steps', 'stages', 'photos'].indexOf(b.type) < 0) errs.push(bn + ': نوع غير معروف.');
           if (String(b.title || '').length > 80) errs.push(bn + ': العنوان أطول من ٨٠ حرف.');
           if (b.type === 'table') {
             if (!Array.isArray(b.rows) || !b.rows.length) errs.push(bn + ': الجدول فاضي.');
@@ -512,7 +512,7 @@
     });
 
     var addWrap = el('div', 'ctl-actions');
-    [['text', '+ نص'], ['table', '+ جدول'], ['steps', '+ خطوات'], ['stages', '+ مراحل بأزرار'], ['placeholder', '+ ملاحظة «يُضاف لاحقًا»']].forEach(function (pair) {
+    [['text', '+ نص'], ['table', '+ جدول'], ['steps', '+ خطوات'], ['stages', '+ مراحل بأزرار'], ['photos', '+ صور'], ['placeholder', '+ ملاحظة «يُضاف لاحقًا»']].forEach(function (pair) {
       var b = el('button', 'mbtn', pair[1]);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -521,6 +521,7 @@
         if (pair[0] === 'steps') { nb.items = ['']; }
         if (pair[0] === 'stages') { nb.items = [{ id: 'st1', title: '', text: '', photo: '' }]; }
         if (pair[0] === 'text' || pair[0] === 'placeholder') { nb.text = ''; }
+        if (pair[0] === 'photos') { nb.photos = []; nb.note = ''; }
         sec.blocks.push(nb);
         renderSheet();
       });
@@ -536,7 +537,7 @@
     item.appendChild(head);
 
     var typeRow = el('div', 'chips');
-    [['text', 'نص'], ['table', 'جدول'], ['steps', 'خطوات'], ['stages', 'مراحل بأزرار'], ['placeholder', 'يُضاف لاحقًا']].forEach(function (pair) {
+    [['text', 'نص'], ['table', 'جدول'], ['steps', 'خطوات'], ['stages', 'مراحل بأزرار'], ['photos', 'صور'], ['placeholder', 'يُضاف لاحقًا']].forEach(function (pair) {
       var b = el('button', null, pair[1]);
       b.type = 'button';
       b.setAttribute('aria-pressed', block.type === pair[0] ? 'true' : 'false');
@@ -659,6 +660,24 @@
         renderSheet(); markDirty();
       });
       item.appendChild(addS);
+    } else if (block.type === 'photos') {
+      var fph = el('label', 'field');
+      fph.appendChild(el('span', null, 'صور البلوك — مسار الصورة في سطر (مثال: images/photo.webp)'));
+      var ta3 = el('textarea');
+      ta3.rows = 4;
+      ta3.value = (block.photos || []).join('\n');
+      ta3.addEventListener('input', function () {
+        block.photos = ta3.value.split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+      });
+      fph.appendChild(ta3);
+      item.appendChild(fph);
+
+      var fnote2 = el('label', 'field');
+      fnote2.appendChild(el('span', null, 'ملاحظة تحت الصور (اختياري)'));
+      var note2 = el('input'); note2.type = 'text'; note2.value = esc(block.note || '');
+      note2.addEventListener('input', function () { block.note = note2.value; });
+      fnote2.appendChild(note2);
+      item.appendChild(fnote2);
     } else if (block.type === 'table') {
       (block.rows || []).forEach(function (row, k) {
         var r = el('div', 'row2');
