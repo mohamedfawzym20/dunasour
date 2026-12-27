@@ -1,0 +1,112 @@
+/* ============================================================
+   رحلة نقطة المياه — journey.css
+   جولة تفاعلية مع الروبوت: نقطة مياه بتتحرك بين مراحل المحطة
+   لحد ما تخرج نظيفة. من غير أي صوت.
+   ============================================================ */
+
+.journey{padding:clamp(26px,6vh,52px) 0 clamp(22px,5vh,44px)}
+.j-lead{margin:-6px 0 16px;color:var(--muted);font-size:.9rem;line-height:1.8;max-width:56ch}
+
+.j-card{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(34,211,238,.07),rgba(255,255,255,.03));
+  box-shadow:0 18px 40px rgba(0,0,0,.32);
+}
+
+/* ---------- شريط التقدم ---------- */
+.j-progress{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.j-count{font-size:.78rem;font-weight:800;color:var(--cyan-soft);white-space:nowrap}
+.j-bars{display:flex;gap:5px;flex:1}
+.j-bar{height:5px;flex:1;border-radius:99px;background:rgba(255,255,255,.14);transition:background .45s ease,box-shadow .45s ease}
+.j-bar.is-on{background:linear-gradient(90deg,var(--cyan),var(--cyan-soft));box-shadow:0 0 10px rgba(34,211,238,.5)}
+
+/* ---------- المشهد ---------- */
+.j-scene{position:relative;aspect-ratio:4/3;margin:10px 12px 0;border-radius:14px;overflow:hidden;background:#08203a;isolation:isolate}
+@media (min-width:680px){.j-scene{aspect-ratio:16/9}}
+.j-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transform:scale(1.03);transition:opacity .55s ease,transform .9s ease}
+.j-img.is-in{opacity:1;transform:scale(1)}
+.j-svg{position:absolute;inset:0;width:100%;height:100%}
+.j-veil{position:absolute;inset:0;background:
+  radial-gradient(70% 60% at 30% 70%,rgba(4,16,29,.15),rgba(4,16,29,.62)),
+  linear-gradient(180deg,rgba(4,16,29,.05),rgba(4,16,29,.55));pointer-events:none}
+
+/* ---------- نقطة المياه ---------- */
+.j-drop{
+  position:absolute;z-index:4;width:26px;height:26px;margin:-13px 0 0 -13px;
+  left:26%;top:62%;
+  transition:left .75s cubic-bezier(.34,.02,.2,1), top .75s cubic-bezier(.34,.02,.2,1);
+}
+.j-drop i{
+  display:block;width:100%;height:100%;
+  border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),var(--w,#6d5b3a) 62%);
+  box-shadow:0 0 0 3px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.45),0 0 22px var(--w,#6d5b3a);
+  transition:background .75s ease,box-shadow .75s ease;
+}
+.j-drop::after{
+  content:"";position:absolute;inset:-9px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);opacity:0;
+  animation:jPulse 2.4s ease-out infinite;
+}
+@keyframes jPulse{0%{opacity:.5;transform:scale(.7)}70%{opacity:0;transform:scale(1.5)}100%{opacity:0}}
+
+/* ---------- الروبوت ---------- */
+.j-robot{
+  position:absolute;z-index:5;width:56px;bottom:8%;left:calc(26% - 62px);
+  transition:left .75s cubic-bezier(.34,.02,.2,1), transform .4s ease;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));
+}
+@media (min-width:680px){.j-robot{width:76px;left:calc(26% - 84px)}}
+.j-robot img{width:100%;height:auto;display:block;animation:jBob 3.2s ease-in-out infinite}
+@keyframes jBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.j-robot.is-happy img{animation:jJump .7s ease both}
+@keyframes jJump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-16px) scale(1.06)}70%{transform:translateY(0) scale(.98)}100%{transform:translateY(0) scale(1)}}
+
+/* ---------- فقاعات التهوية ---------- */
+.j-bubbles{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.j-bubbles.is-on{opacity:1}
+.j-bubbles i{
+  position:absolute;bottom:-10px;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(127,240,255,.35));
+  animation:jBub 3.4s linear infinite;
+}
+@keyframes jBub{0%{transform:translateY(0) scale(.6);opacity:0}
+  15%{opacity:.85}80%{opacity:.55}100%{transform:translateY(-150px) scale(1.15);opacity:0}}
+
+/* ---------- كلام الروبوت ---------- */
+.j-say{
+  position:absolute;z-index:6;right:10px;top:10px;max-width:min(78%,300px);
+  padding:10px 13px;border-radius:14px 14px 4px 14px;
+  background:linear-gradient(150deg,#0d2b4e,#08243f 70%);
+  border:1px solid rgba(34,211,238,.5);color:var(--white);
+  font-size:.82rem;font-weight:700;line-height:1.6;
+  box-shadow:0 12px 26px rgba(0,0,0,.4);
+  opacity:0;transform:translateY(-6px);transition:opacity .35s ease,transform .35s ease;
+}
+.j-say.is-on{opacity:1;transform:none}
+
+/* ---------- النصوص والأزرار ---------- */
+.j-body{padding:14px 16px 4px}
+.j-name{margin:0 0 6px;font-size:1rem;font-weight:800;color:var(--white)}
+.j-name::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);margin-left:8px;vertical-align:middle;box-shadow:0 0 10px var(--cyan)}
+.j-text{margin:0;color:var(--muted);font-size:.9rem;line-height:1.85;min-height:3.4em}
+
+.j-actions{display:flex;gap:10px;padding:14px 16px 16px}
+.j-btn{
+  flex:1;font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer;
+  padding:13px 16px;border-radius:14px;color:#04202c;border:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(135deg,var(--cyan),#0ea5c6);
+  transition:transform .16s ease,opacity .2s ease;
+}
+.j-btn:active{transform:scale(.98)}
+.j-btn--ghost{background:rgba(255,255,255,.06);color:var(--white);border-color:var(--line)}
+.j-btn[disabled]{opacity:.4;pointer-events:none}
+.j-btn--start{flex:1}
+
+@media (prefers-reduced-motion:reduce){
+  .j-drop,.j-robot,.j-img{transition-duration:.2s}
+  .j-robot img,.j-bubbles i,.j-drop::after{animation:none}
+}

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="robot.css">
 <link rel="stylesheet" href="chat.css?v=3">
+<link rel="stylesheet" href="journey.css?v=1">
 <link rel="stylesheet" href="splash.css?v=3">
 </head>
 <body data-page="home">
@@ -43,6 +44,37 @@
     </a>
   </div>
 </header>
+
+<section class="journey" id="journey" aria-label="رحلة نقطة المياه">
+  <div class="wrap">
+    <h2 class="sec-title">رحلة نقطة المياه</h2>
+    <p class="j-lead" id="j-lead"></p>
+    <div class="j-card" id="j-card">
+      <div class="j-progress" id="j-progress" hidden>
+        <span class="j-count" id="j-count"></span>
+        <div class="j-bars" id="j-bars"></div>
+      </div>
+      <div class="j-scene" id="j-scene">
+        <img class="j-img" id="j-img" alt="" decoding="async">
+        <svg class="j-svg" id="j-svg" viewBox="0 0 400 240" aria-hidden="true" hidden></svg>
+        <span class="j-bubbles" id="j-bubbles" aria-hidden="true"></span>
+        <span class="j-veil" aria-hidden="true"></span>
+        <span class="j-drop" id="j-drop" aria-hidden="true"><i></i></span>
+        <span class="j-robot" id="j-robot" aria-hidden="true"><img src="images/robot-splash.webp" alt="" decoding="async"></span>
+        <div class="j-say" id="j-say"></div>
+      </div>
+      <div class="j-body">
+        <p class="j-name" id="j-name">رحلة نقطة المياه</p>
+        <p class="j-text" id="j-text"></p>
+      </div>
+      <div class="j-actions">
+        <button class="j-btn j-btn--start" id="j-start" type="button">ابدأ الرحلة</button>
+        <button class="j-btn j-btn--ghost" id="j-prev" type="button" hidden>السابق</button>
+        <button class="j-btn" id="j-next" type="button" hidden>التالي</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="sections" id="sections">
   <div class="wrap">
@@ -77,5 +109,6 @@
 <script src="splash.js?v=3"></script>
 <script src="robot.js"></script>
 <script src="chat.js?v=4"></script>
+<script src="journey.js?v=1"></script>
 </body>
 </html>
