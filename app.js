@@ -116,6 +116,32 @@
 
   function stagesList(items) {
     var box = el('div', 'acc');
+
+    /* one stage open at a time: opening a card closes the one already open */
+    function openCard(node, btn, panel, inner) {
+      panel.style.height = inner.offsetHeight + 'px';
+      btn.setAttribute('aria-expanded', 'true');
+      node.classList.add('on');
+    }
+    function closeCard(node, btn, panel, inner) {
+      panel.style.height = inner.offsetHeight + 'px';
+      void panel.offsetHeight;
+      panel.style.height = '0px';
+      btn.setAttribute('aria-expanded', 'false');
+      node.classList.remove('on');
+    }
+    function closeOthers(current) {
+      [].forEach.call(box.children, function (node) {
+        if (node === current) return;
+        var b = node.querySelector('.acc__btn');
+        var p = node.querySelector('.acc__panel');
+        var inn = node.querySelector('.acc__inner');
+        if (!b || !p || !inn) return;
+        if (b.getAttribute('aria-expanded') !== 'true') return;
+        closeCard(node, b, p, inn);
+      });
+    }
+
     items.forEach(function (it, i) {
       var item = el('div', 'acc__item');
       var btn = el('button', 'acc__btn');
@@ -155,15 +181,10 @@
       btn.addEventListener('click', function () {
         var open = btn.getAttribute('aria-expanded') === 'true';
         if (open) {
-          panel.style.height = inner.offsetHeight + 'px';
-          void panel.offsetHeight;
-          panel.style.height = '0px';
-          btn.setAttribute('aria-expanded', 'false');
-          item.classList.remove('on');
+          closeCard(item, btn, panel, inner);
         } else {
-          panel.style.height = inner.offsetHeight + 'px';
-          btn.setAttribute('aria-expanded', 'true');
-          item.classList.add('on');
+          closeOthers(item);
+          openCard(item, btn, panel, inner);
         }
       });
       panel.addEventListener('transitionend', function (e) {
@@ -175,16 +196,6 @@
       item.appendChild(panel);
       box.appendChild(item);
     });
-    if (items.length) {
-      var first = box.firstChild;
-      var b0 = first.querySelector('.acc__btn');
-      var p0 = first.querySelector('.acc__panel');
-      if (b0 && p0) {
-        b0.setAttribute('aria-expanded', 'true');
-        p0.style.height = 'auto';
-        first.classList.add('on');
-      }
-    }
     return box;
   }
 
