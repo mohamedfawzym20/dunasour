@@ -114,6 +114,85 @@
     return wrap;
   }
 
+  /* a stage may hold one photo or several, separated by commas */
+  function photoList(raw) {
+    return String(raw == null ? '' : raw)
+      .split(',')
+      .map(function (p) { return safeUrl(p); })
+      .filter(function (p) { return !!p; });
+  }
+
+  /* full-size viewer: opens the photo the visitor tapped, and can step through the rest */
+  function openLightbox(urls, start, title) {
+    if (!urls || !urls.length) return;
+    var at = Math.max(0, Math.min(start || 0, urls.length - 1));
+    var prevFocus = document.activeElement;
+
+    var box = el('div', 'lb');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', title || 'صورة');
+
+    var fig = el('figure', 'lb__fig');
+    var img = el('img', 'lb__img');
+    img.alt = title || '';
+    fig.appendChild(img);
+
+    var cap = el('figcaption', 'lb__cap');
+    fig.appendChild(cap);
+    box.appendChild(fig);
+
+    var close = el('button', 'lb__close');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'قفل الصورة');
+    close.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    box.appendChild(close);
+
+    var prev = null, next = null;
+    if (urls.length > 1) {
+      prev = el('button', 'lb__nav lb__nav--prev');
+      prev.type = 'button';
+      prev.setAttribute('aria-label', 'الصورة السابقة');
+      prev.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+      next = el('button', 'lb__nav lb__nav--next');
+      next.type = 'button';
+      next.setAttribute('aria-label', 'الصورة التالية');
+      next.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+      box.appendChild(prev);
+      box.appendChild(next);
+    }
+
+    function show(k) {
+      at = (k + urls.length) % urls.length;
+      img.src = urls[at];
+      cap.textContent = (title ? title + ' — ' : '') + (at + 1) + ' / ' + urls.length;
+    }
+
+    function shut() {
+      document.removeEventListener('keydown', onKey);
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.documentElement.classList.remove('lb-open');
+      if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} }
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape') { shut(); }
+      else if (e.key === 'ArrowLeft' && urls.length > 1) { show(at + 1); }
+      else if (e.key === 'ArrowRight' && urls.length > 1) { show(at - 1); }
+    }
+
+    close.addEventListener('click', shut);
+    box.addEventListener('click', function (e) { if (e.target === box) shut(); });
+    if (prev) prev.addEventListener('click', function () { show(at - 1); });
+    if (next) next.addEventListener('click', function () { show(at + 1); });
+    document.addEventListener('keydown', onKey);
+
+    show(at);
+    document.documentElement.classList.add('lb-open');
+    document.body.appendChild(box);
+    close.focus();
+  }
+
   function stagesList(items) {
     var box = el('div', 'acc');
 
@@ -159,19 +238,41 @@
       var panel = el('div', 'acc__panel');
       panel.style.height = '0px';
       var inner = el('div', 'acc__inner');
-      var photo = safeUrl(it.photo);
-      if (photo) {
+      var photos = photoList(it.photo);
+      if (photos.length === 1) {
         var img = el('img', 'acc__photo');
-        img.src = photo;
+        img.src = photos[0];
         img.alt = it.title || '';
         img.loading = 'lazy';
+        img.setAttribute('role', 'button');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('aria-label', 'تكبير الصورة');
+        img.addEventListener('click', function () { openLightbox(photos, 0, it.title); });
+        img.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(photos, 0, it.title); }
+        });
         inner.appendChild(img);
+      } else if (photos.length > 1) {
+        var gal = el('div', 'acc__gal');
+        photos.forEach(function (src, k) {
+          var th = el('button', 'acc__thumb');
+          th.type = 'button';
+          th.setAttribute('aria-label', 'تكبير صورة ' + (k + 1) + ' من ' + photos.length);
+          var timg = el('img');
+          timg.src = src;
+          timg.alt = '';
+          timg.loading = 'lazy';
+          th.appendChild(timg);
+          th.addEventListener('click', function () { openLightbox(photos, k, it.title); });
+          gal.appendChild(th);
+        });
+        inner.appendChild(gal);
       }
       if (it.text) {
         String(it.text).split(/\n{2,}/).forEach(function (para) {
           if (para.trim()) inner.appendChild(el('p', null, para));
         });
-      } else if (!photo) {
+      } else if (!photos.length) {
         inner.appendChild(placeholder('الشرح والصورة يُضافان لاحقًا.'));
       } else {
         inner.appendChild(placeholder('الشرح يُضاف لاحقًا.'));
