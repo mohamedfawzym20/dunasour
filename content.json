@@ -375,7 +375,8 @@
       "galleryTitle": "صور الشهادات",
       "gallery": [],
       "gallerySlots": 4,
-      "blocks": []
+      "blocks": [],
+      "extra": true
     }
   ],
   "station": {
