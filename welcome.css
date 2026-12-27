@@ -1,6 +1,6 @@
 /* مشهد ترحيب الروبوت — welcome.css */
 #wc-intro{
-  position:fixed; inset:0; z-index:1200; overflow:hidden;
+  position:fixed; inset:0; z-index:100000; overflow:hidden;
   display:flex; align-items:center; justify-content:center;
   background:
     radial-gradient(120% 80% at 50% 10%, rgba(34,211,238,.18), transparent 62%),
@@ -89,3 +89,6 @@
   #wc-intro,.wc-bubble,.wc-bot{transition:none}
   .wc-on .wc-bubble,.wc-on .wc-bot{animation:none;opacity:1;transform:none}
 }
+
+/* بوابة الدخول بتستنى لحد ما مشهد الترحيب يخلص، عشان حركتها تبدأ في وقتها */
+html.wc-active .gi{animation:none!important; visibility:hidden}
