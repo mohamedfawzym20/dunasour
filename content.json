@@ -6,7 +6,8 @@
     "tagline": "مياه أنظف تعود للبيئة كل يوم.",
     "owner": "Directed by: Mohamed Fawzy ",
     "plant": "محطة معالجة دناصور لمعالجة مياه الصرف الصحي",
-    "qrCaption": "امسح الكود بكاميرا الموبايل وهيفتح على نفس الصفحة."
+    "qrCaption": "امسح الكود بكاميرا الموبايل وهيفتح على نفس الصفحة.",
+    "facebook": "https://www.facebook.com/mohamedfawzyelsisy1"
   },
   "facts": [
     {
@@ -364,6 +365,17 @@
           "text": "الأرقام والتجهيزات تُضاف لاحقًا."
         }
       ]
+    },
+    {
+      "id": "tsm",
+      "title": "شهادات TSM",
+      "icon": "tsm",
+      "lead": "قسم خاص بشهادات TSM، وصور الشهادات بتتحط هنا.",
+      "photo": "",
+      "galleryTitle": "صور الشهادات",
+      "gallery": [],
+      "gallerySlots": 4,
+      "blocks": []
     }
   ],
   "station": {
