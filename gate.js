@@ -1,14 +1,16 @@
 /* ============================================================
    افتتاحية بوابة المحطة — gate.js
    تتشغّل مرة واحدة لكل زائر (localStorage). لو الزائر شافها قبل
-   كده، أو طالب تقليل الحركة، ما بتظهرش خالص والموقع بيفتح عادي.
+   كده، ما بتظهرش خالص والموقع بيفتح عادي.
+   لو المتصفح طالب تقليل الحركة، بتظهر نسخة ساكنة بسيطة (البوابة
+   مقفولة والروبوت واقف) وبتتلاشى بعد ثانية ونص — من غير أي 3D.
    الحركة كلها في gate.css — الملف ده بس بيشغّلها وبيشيلها.
    بدون أي صوت.
    ============================================================ */
 (function () {
   'use strict';
 
-  var KEY = 'duna_gate_v1';
+  var KEY = 'duna_gate_v2';
   var docEl = document.documentElement;
 
   var seen = false;
@@ -19,15 +21,12 @@
     reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   } catch (e) { reduce = false; }
 
-  if (seen || reduce) {
+  if (seen) {
     docEl.className += ' gate-off';
     return;
   }
 
-  /* بنسجّلها فورًا: لو الزائر عمل refresh في نص الافتتاحية ما تتكررش */
-  try { localStorage.setItem(KEY, '1'); } catch (e) {}
-
-  docEl.className += ' gate-on';
+  docEl.className += reduce ? ' gate-on gi-static' : ' gate-on';
 
   var root = null;
   var started = false;
@@ -35,21 +34,30 @@
   var endTimer = 0;
   var goTimer = 0;
   var goOnce = false;
+  var staticMode = reduce;
+
+  function unlock() {
+    docEl.className = docEl.className
+      .replace(/\s*gate-on\b/g, '')
+      .replace(/\s*gi-go\b/g, '')
+      .replace(/\s*gi-skip\b/g, '')
+      .replace(/\s*gi-static\b/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
 
   function finish() {
     if (done) return;
     done = true;
     clearTimeout(endTimer);
     clearTimeout(goTimer);
-    docEl.className = docEl.className
-      .replace(/\s*gate-on\b/g, '')
-      .replace(/\s*gi-go\b/g, '')
-      .replace(/\s*gi-skip\b/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    unlock();
     if (root && root.parentNode) root.parentNode.removeChild(root);
     document.removeEventListener('pointerdown', skip, true);
     document.removeEventListener('keydown', onKey, true);
+    /* العلامة بتتسجّل بعد ما الافتتاحية تخلص أو الزائر يتخطاها،
+       مش أول ما الصفحة تفتح — كده أي خطأ في التحميل ما بيحرقش الفرصة. */
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
   }
 
   function skip() {
@@ -68,7 +76,7 @@
     goOnce = true;
     clearTimeout(goTimer);
     docEl.className += ' gi-go';
-    endTimer = setTimeout(finish, 3100);
+    endTimer = setTimeout(finish, staticMode ? 2100 : 3100);
   }
 
   function start() {
@@ -76,12 +84,17 @@
     if (!root) { finish(); return; }
     started = true;
 
-    var img = new Image();
-    img.onload = go;
-    img.onerror = go;
-    img.src = 'images/gate%20(3).webp';
-    if (img.complete) go();
-    goTimer = setTimeout(go, 900);
+    if (staticMode) {
+      /* نسخة ساكنة: مفيش انتظار لتحميل الصورة ولا حركة */
+      go();
+    } else {
+      var img = new Image();
+      img.onload = go;
+      img.onerror = go;          /* لو الصورة فشلت، بنكمل بالخلفية الكحلي */
+      img.src = 'images/gate%20(3).webp';
+      if (img.complete) go();
+      goTimer = setTimeout(go, 900);
+    }
 
     root.addEventListener('click', function (e) {
       e.preventDefault();
@@ -90,6 +103,9 @@
     document.addEventListener('pointerdown', skip, true);
     document.addEventListener('keydown', onKey, true);
   }
+
+  /* شبكة أمان: مهما حصل، الصفحة بترجع تفتح بعد 5 ثواني كحد أقصى */
+  setTimeout(finish, 5200);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);
