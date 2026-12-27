@@ -40,11 +40,20 @@
   transition:left .75s cubic-bezier(.34,.02,.2,1), top .75s cubic-bezier(.34,.02,.2,1);
 }
 .j-drop i{
-  display:block;width:100%;height:100%;
-  border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
-  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),var(--w,#6d5b3a) 62%);
+  position:absolute;left:0;bottom:0;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.9),var(--w,#6d5b3a) 62%);
   box-shadow:0 0 0 3px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.45),0 0 22px var(--w,#6d5b3a);
   transition:background .75s ease,box-shadow .75s ease;
+}
+.j-drop i::before{
+  content:"";position:absolute;left:50%;top:-8px;transform:translateX(-50%);
+  width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:11px solid var(--w,#6d5b3a);
+  transition:border-bottom-color .75s ease;
+}
+.j-drop i::after{
+  content:"";position:absolute;left:26%;top:24%;width:6px;height:6px;border-radius:50%;
+  background:rgba(255,255,255,.85);
 }
 .j-drop::after{
   content:"";position:absolute;inset:-9px;border-radius:50%;
@@ -105,6 +114,20 @@
 .j-btn:active{transform:scale(.98)}
 .j-btn--ghost{background:rgba(255,255,255,.06);color:var(--white);border-color:var(--line)}
 .j-btn[disabled]{opacity:.4;pointer-events:none}
+
+/* ---------- زرار الصوت ---------- */
+.j-mute{
+  flex:none;width:50px;border-radius:14px;cursor:pointer;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--white);
+  transition:color .2s ease,border-color .2s ease,transform .16s ease;
+}
+.j-mute:active{transform:scale(.96)}
+.j-mute svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.j-mute svg path:first-child{fill:currentColor;stroke:none}
+.j-mute__off{display:none}
+.j-mute.is-off .j-mute__on{display:none}
+.j-mute.is-off .j-mute__off{display:block}
+.j-mute.is-off{color:#f8a5a5;border-color:rgba(248,113,113,.55)}
 .j-btn--start{flex:1}
 
 @media (prefers-reduced-motion:reduce){

@@ -29,6 +29,50 @@
 
   var data = null, stages = [], i = 0, started = false;
 
+  /* ---------- صوت الشرح ---------- */
+  var audio = new Audio();
+  audio.preload = 'none';
+  var muted = false;
+  try { muted = localStorage.getItem('dunaJourneyMute') === '1'; } catch (e) {}
+
+  var actions = document.querySelector('.j-actions');
+  var muteBtn = document.createElement('button');
+  muteBtn.type = 'button';
+  muteBtn.className = 'j-mute';
+  muteBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M4 10v4h3l4 3V7L7 10H4z"/>' +
+    '<path class="j-mute__on" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="j-mute__on" d="M17.8 6.9a7 7 0 0 1 0 10.2"/>' +
+    '<path class="j-mute__off" d="M15.5 9.5l5 5"/><path class="j-mute__off" d="M20.5 9.5l-5 5"/>' +
+    '</svg>';
+  if (actions) actions.appendChild(muteBtn);
+
+  function paintMute() {
+    muteBtn.classList.toggle('is-off', muted);
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    muteBtn.setAttribute('aria-label', muted ? 'تشغيل صوت الشرح' : 'كتم صوت الشرح');
+  }
+  function playStage(k) {
+    var st = stages[k];
+    if (!st || !st.audio || muted) return;
+    try {
+      audio.pause();
+      audio.src = st.audio;
+      audio.load();
+      var pr = audio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+  paintMute();
+  muteBtn.addEventListener('click', function () {
+    muted = !muted;
+    try { localStorage.setItem('dunaJourneyMute', muted ? '1' : '0'); } catch (e) {}
+    paintMute();
+    if (muted) { try { audio.pause(); } catch (e) {} } else { playStage(i); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { try { audio.pause(); } catch (e) {} }
+  });
+
   var CLEAN_SVG =
     '<defs><linearGradient id="jSky" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="#0b2745"/><stop offset="1" stop-color="#061726"/></linearGradient>' +
@@ -96,6 +140,7 @@
     });
     prevBtn.disabled = k === 0;
     nextBtn.textContent = k === stages.length - 1 ? 'خلصت الرحلة' : 'التالي';
+    if (started) playStage(k);
     if (animate) {
       robot.classList.remove('is-happy');
       void robot.offsetWidth;
