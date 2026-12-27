@@ -14,10 +14,13 @@
     diesel: '<rect x="4" y="7" width="12" height="10" rx="2"/><path d="M16 11h2.5a1.5 1.5 0 0 1 1.5 1.5V17"/><path d="M7 4h6"/><path d="M7 17v3M13 17v3"/>',
     blowers: '<circle cx="12" cy="12" r="3"/><path d="M12 9c0-3 1.5-5 4-5s3.5 2 3 4-2.5 3-4.5 3"/><path d="M12 15c0 3-1.5 5-4 5s-3.5-2-3-4 2.5-3 4.5-3"/><path d="M9 12c-3 0-5-1.5-5-4s2-3.5 4-3 3 2.5 3 4.5"/>',
     chlorine: '<path d="M9 3h6"/><path d="M10 3v5.2l-4.4 8A2 2 0 0 0 7.4 19h9.2a2 2 0 0 0 1.8-2.8L14 8.2V3"/><path d="M7.6 14.5h8.8"/>',
-    doc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'
+    doc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    tsm: '<circle cx="12" cy="9" r="5"/><path d="M9.2 13.4L8 21l4-2 4 2-1.2-7.6"/><path d="M10.4 9.2l1.1 1.1 2.1-2.2"/>'
   };
 
   var PH_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>';
+
+  var FB_PATH = '<path d="M13.6 21v-7.1h2.4l.4-2.9h-2.8V9.1c0-.8.2-1.4 1.4-1.4h1.5V5.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.2H8.1v2.9h2.5V21h3z"/>';
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -39,6 +42,33 @@
     if (sch === 'http' || sch === 'https') return v;
     if (sch === 'data' && /^data:image\//i.test(v)) return v;
     return '';
+  }
+
+  /* a photo that retries once with a fresh URL (a phone can keep a failed
+     image in its cache), and never leaves a broken-image icon on the page */
+  function loadImg(src, cls, onFail) {
+    var im = el('img', cls);
+    im.alt = '';
+    im.loading = 'lazy';
+    var tried = false;
+    im.addEventListener('error', function () {
+      if (!tried) {
+        tried = true;
+        im.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
+        return;
+      }
+      if (typeof onFail === 'function') onFail(im);
+      else im.style.display = 'none';
+    });
+    im.src = src;
+    return im;
+  }
+
+  /* when a thumb cannot load, drop the button and keep the grid tidy */
+  function dropThumb(im, grid, emptyText) {
+    var btn = im.parentNode;
+    if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+    if (grid && !grid.children.length) grid.appendChild(placeholder(emptyText || 'الصور تُضاف لاحقًا.'));
   }
 
   function iconSvg(name) {
@@ -240,10 +270,10 @@
       var inner = el('div', 'acc__inner');
       var photos = photoList(it.photo);
       if (photos.length === 1) {
-        var img = el('img', 'acc__photo');
-        img.src = photos[0];
+        var img = loadImg(photos[0], 'acc__photo', function (node) {
+          if (node.parentNode) node.parentNode.replaceChild(placeholder('الصورة تُضاف لاحقًا.'), node);
+        });
         img.alt = it.title || '';
-        img.loading = 'lazy';
         img.setAttribute('role', 'button');
         img.setAttribute('tabindex', '0');
         img.setAttribute('aria-label', 'تكبير الصورة');
@@ -258,10 +288,7 @@
           var th = el('button', 'acc__thumb');
           th.type = 'button';
           th.setAttribute('aria-label', 'تكبير صورة ' + (k + 1) + ' من ' + photos.length);
-          var timg = el('img');
-          timg.src = src;
-          timg.alt = '';
-          timg.loading = 'lazy';
+          var timg = loadImg(src, null, function (node) { dropThumb(node, gal); });
           th.appendChild(timg);
           th.addEventListener('click', function () { openLightbox(photos, k, it.title); });
           gal.appendChild(th);
@@ -307,10 +334,63 @@
     return p;
   }
 
+  /* a section may hold its own photo grid; with no photos yet it shows
+     ready empty frames so pictures can be added later */
+  function galleryPanel(sec) {
+    var wrap = el('section', 'panel');
+    wrap.appendChild(el('h2', null, sec.galleryTitle || 'صور الشهادات'));
+    var urls = (sec.gallery || []).map(safeUrl).filter(function (u) { return !!u; });
+    var grid = el('div', 'secgal');
+    if (urls.length) {
+      urls.forEach(function (src, k) {
+        var b = el('button', 'secgal__t');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'تكبير صورة ' + (k + 1) + ' من ' + urls.length);
+        var im = loadImg(src, null, function (node) { dropThumb(node, grid); });
+        b.appendChild(im);
+        b.addEventListener('click', function () { openLightbox(urls, k, sec.galleryTitle || 'صور الشهادات'); });
+        grid.appendChild(b);
+      });
+    } else {
+      var n = sec.gallerySlots == null ? 3 : Math.max(1, Math.min(9, sec.gallerySlots));
+      for (var i = 0; i < n; i++) {
+        var slot = el('div', 'secgal__s');
+        var ic = el('span', 'secgal__ico');
+        ic.setAttribute('aria-hidden', 'true');
+        ic.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.tsm + '</svg>';
+        slot.appendChild(ic);
+        slot.appendChild(document.createTextNode('تُضاف صورة الشهادة لاحقًا.'));
+        grid.appendChild(slot);
+      }
+    }
+    wrap.appendChild(grid);
+    if (sec.galleryNote) wrap.appendChild(el('p', 'src', sec.galleryNote));
+    return wrap;
+  }
+
   function setFooter(data) {
     var s = data.site || {};
     var o = document.getElementById('owner');
-    if (o) o.textContent = s.owner || '';
+    if (o) {
+      o.innerHTML = '';
+      var label = s.owner || '';
+      var fb = safeUrl(s.facebook);
+      if (fb) {
+        var a = el('a', 'owner-link');
+        a.href = fb;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', label + ' — Facebook');
+        a.appendChild(document.createTextNode(label));
+        var ic = el('span', 'fbico');
+        ic.setAttribute('aria-hidden', 'true');
+        ic.innerHTML = '<svg viewBox="0 0 24 24">' + FB_PATH + '</svg>';
+        a.appendChild(ic);
+        o.appendChild(a);
+      } else {
+        o.textContent = label;
+      }
+    }
     var pl = document.getElementById('plant');
     if (pl) pl.textContent = s.plant || '';
   }
@@ -396,12 +476,11 @@
     body.innerHTML = '';
     var secPhoto = safeUrl(sec.photo);
     if (secPhoto) {
-      var img = el('img', 'secphoto');
-      img.src = secPhoto;
+      var img = loadImg(secPhoto, 'secphoto');
       img.alt = sec.title || '';
-      img.loading = 'lazy';
       body.appendChild(img);
     }
+    if (Array.isArray(sec.gallery)) body.appendChild(galleryPanel(sec));
     (sec.blocks || []).forEach(function (b) { body.appendChild(renderBlock(b)); });
 
     var pager = document.getElementById('pager');
