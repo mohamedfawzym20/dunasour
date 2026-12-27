@@ -8,6 +8,9 @@
    ============================================================ */
 html.splash-on,html.splash-on body{overflow:hidden}
 
+/* الزائر اللي شاف الشاشة قبل كده في نفس الجلسة: تتشال فورًا من غير وميض */
+html.no-splash .splash{display:none!important}
+
 .splash{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:auto;
   padding:clamp(18px,3.6svh,34px) 18px;background:var(--navy);
   background-image:
