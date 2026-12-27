@@ -1,0 +1,91 @@
+/* مشهد ترحيب الروبوت — welcome.css */
+#wc-intro{
+  position:fixed; inset:0; z-index:1200; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(120% 80% at 50% 10%, rgba(34,211,238,.18), transparent 62%),
+    radial-gradient(90% 60% at 50% 100%, rgba(34,211,238,.12), transparent 70%),
+    #071a2f;
+  opacity:1; transition:opacity .45s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#wc-intro.wc-out{opacity:0}
+
+.wc-stage{
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  width:100%; max-width:520px; padding:0 22px;
+  transform:translateY(6vh);
+}
+
+/* مربع الكلام */
+.wc-bubble{
+  margin:0; position:relative;
+  max-width:min(86vw,420px);
+  padding:16px 20px;
+  border-radius:20px;
+  background:linear-gradient(160deg, rgba(34,211,238,.16), rgba(11,37,69,.92));
+  border:1px solid rgba(120,214,255,.42);
+  box-shadow:0 18px 44px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.12);
+  color:#f7fbff; font-size:clamp(1rem,4.6vw,1.22rem); font-weight:800; line-height:1.65;
+  text-align:center;
+  opacity:0; transform:translateY(10px) scale(.96);
+}
+.wc-bubble::after{
+  content:""; position:absolute; left:50%; bottom:-9px; width:18px; height:18px;
+  transform:translateX(-50%) rotate(45deg);
+  background:linear-gradient(160deg, rgba(34,211,238,.16), rgba(11,37,69,.92));
+  border-left:1px solid rgba(120,214,255,.42);
+  border-bottom:1px solid rgba(120,214,255,.42);
+  border-bottom-left-radius:4px;
+}
+.wc-on .wc-bubble{animation:wcBubble .55s ease-out .45s forwards}
+
+/* الروبوت: يدخل طاير من تحت ويكبر في النص */
+.wc-bot{
+  width:min(72vw,330px);
+  transform:translateY(78vh) scale(.55);
+  opacity:0;
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.5));
+  will-change:transform,opacity;
+}
+.wc-bot img{display:block;width:100%;height:auto}
+.wc-on .wc-bot{animation:wcRise .95s cubic-bezier(.2,.9,.22,1) forwards}
+.wc-on .wc-bot.wc-fly{animation:wcFly .75s cubic-bezier(.5,0,.75,.2) forwards}
+
+/* زر التخطي */
+.wc-skip{
+  position:absolute; z-index:3;
+  top:calc(14px + env(safe-area-inset-top)); left:14px;
+  padding:9px 16px; border-radius:12px;
+  font-family:inherit; font-size:.9rem; font-weight:800; color:#d8f6ff;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(120,214,255,.45);
+  box-shadow:0 6px 18px rgba(0,0,0,.28);
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.wc-skip:active{transform:scale(.96)}
+.wc-skip:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+
+@keyframes wcRise{
+  0%{transform:translateY(78vh) scale(.55);opacity:0}
+  60%{opacity:1}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes wcBubble{
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes wcFly{
+  0%{transform:translateY(0) scale(1);opacity:1}
+  100%{transform:translateY(52vh) scale(.34);opacity:0}
+}
+
+/* نسخة ساكنة لمن طلب تقليل الحركة */
+.wc-static .wc-bot{transform:none;opacity:1;animation:none}
+.wc-static .wc-bubble{opacity:1;transform:none;animation:none}
+.wc-static.wc-out{opacity:0}
+
+@media (prefers-reduced-motion: reduce){
+  #wc-intro,.wc-bubble,.wc-bot{transition:none}
+  .wc-on .wc-bubble,.wc-on .wc-bot{animation:none;opacity:1;transform:none}
+}
