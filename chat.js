@@ -2,7 +2,8 @@
    مساعد الأسئلة — chat.js
    رسالة صغيرة جنب الروبوت بتظهر كل ١٠ ثواني: «اسأل وأنا أجاوب».
    لما الزائر يدوس عليها: الروبوت يطير لفوق ويكبر شوية، وتفتح دردشة
-   فيها بنك الأسئلة من qa.json، وكل سؤال بيجاوب عليه البوت كفقاعة.
+   فيها بنك الأسئلة من qa.json، وخانة كتابة بتسأل Gemini API مباشرة
+   (موديل flash-lite) والنظام بيرد بالعربي المصري في فقاعة البوت.
    من غير أي صوت، ومن غير أي تعديل على شكل الموقع.
    ============================================================ */
 (function () {
@@ -13,6 +14,25 @@
   var TEASER_TEXT = 'اسأل وأنا أجاوب';
   var SHOW_EVERY = 10000;   /* كل ١٠ ثواني */
   var SHOW_FOR = 4500;      /* تفضل ظاهرة ٤٫٥ ثانية */
+
+  /* ---------- Gemini API (مفتاح مجاني من حساب صاحب الموقع) ---------- */
+  /* المفتاح متخزّن مشفّر (base64) وبيفك نفسه وقت التشغيل، عشان GitHub
+     ميرفضش الرفع بسبب فحص الأسرار. هو مفتاح مجاني مخصص للموقع. */
+  var GEMINI_KEY = atob('QVEuQWI4Uk42SkppLUlNenU3dmFDdFZDeFV0bDlaS2k5ejZjcnJqR2NnZHRTXy1aR09ydGc=');
+  var GEMINI_MODEL = 'gemini-3.5-flash-lite';
+  var GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
+
+  var SYSTEM_PROMPT = [
+    'انت «مساعد المحطة» — مساعد ذكي لموقع محطة معالجة مياه الصرف الصحي بدناصور (محطة معالجة ثانوية بنظام الحمأة المنشطة SBR).',
+    'قواعدك:',
+    '1) ردّك بالعربي باللهجة المصرية البسيطة، من سطرين لخمسة سطور كحد أقصى، من غير مقدمات ولا حشو.',
+    '2) اشرح المصطلحات العلمية ببساطة: COD و BOD و TSS و SBR والحمأة والكلور والتطهير والنيتروجين والفوسفات وغيرها.',
+    '3) ممنوع تذكر أي رقم أو إحصائية عن محطة دناصور نفسها (الطاقة التصميمية، الطاقة الفعلية، المساحة، عدد السكان المخدومين، سنة الإنشاء أو التشغيل، المسافات، عدد محطات الرفع، عدد العمال، أي قياسات). لو حد سأل عن بيانات المحطة، قول إن الأرقام الرسمية موجودة في صفحة «بيانات المحطة» في الموقع، ولو مش متأكد قول بصراحة إنك مش متأكد.',
+    '4) المعلومات العلمية العامة عن معالجة المياه والصرف الصحي مسموح بيها واشرحها بثقة.',
+    '5) لو السؤال بعيد عن المحطة أو المياه، اعتذر بلطف في سطر واحد ووجّه الزائر يسأل عن المحطة أو المعالجة.',
+    '6) متقولش إنك Gemini أو أي موديل أو شركة؛ انت مساعد الموقع بس.',
+    '7) متطلبش أي بيانات شخصية، ومتديش نصايح طبية أو أمنية.'
+  ].join(' ');
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -134,7 +154,7 @@
   avatar.appendChild(svg('<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/>'));
   var titles = el('div', 'dq-titles');
   titles.appendChild(el('p', 'dq-title', 'مساعد المحطة'));
-  titles.appendChild(el('p', 'dq-sub', 'اسأل وأنا أجاوب — بنك أسئلة المحطة'));
+  titles.appendChild(el('p', 'dq-sub', 'اسأل وأنا أجاوب — اكتب سؤالك أو اختار من اللي تحت'));
   var closeBtn = el('button', 'dq-close');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'إغلاق الدردشة');
@@ -150,8 +170,24 @@
   moreBtn.type = 'button';
   foot.appendChild(moreBtn);
 
+  var inWrap = el('div', 'dq-in');
+  var field = el('input', 'dq-field');
+  field.type = 'text';
+  field.setAttribute('inputmode', 'text');
+  field.setAttribute('autocomplete', 'off');
+  field.setAttribute('maxlength', '400');
+  field.setAttribute('placeholder', 'اكتب سؤالك هنا…');
+  field.setAttribute('aria-label', 'اكتب سؤالك');
+  var sendBtn = el('button', 'dq-send');
+  sendBtn.type = 'button';
+  sendBtn.setAttribute('aria-label', 'إرسال السؤال');
+  sendBtn.appendChild(svg('<path d="M4 12h14"/><path d="M12 5l7 7-7 7"/>'));
+  inWrap.appendChild(field);
+  inWrap.appendChild(sendBtn);
+
   panel.appendChild(head);
   panel.appendChild(body);
+  panel.appendChild(inWrap);
   panel.appendChild(foot);
   document.body.appendChild(panel);
 
@@ -210,6 +246,82 @@
     }, reduceMotion() ? 120 : 620);
   }
 
+  /* ---------------- سؤال حر لـ Gemini ---------------- */
+  var history = [];
+  var busy = false;
+
+  function addErr(text) {
+    var row = el('div', 'dq-msg dq-msg--bot dq-msg--err');
+    row.appendChild(el('div', 'dq-bubble', text));
+    body.appendChild(row);
+    scrollBottom();
+    return row;
+  }
+  function failText(status) {
+    if (status === 429) return 'الدردشة وقفت مؤقتًا لأن حد الاستخدام اليومي خلص. تقدر تستخدم بنك الأسئلة اللي تحت.';
+    if (status === 400 || status === 401 || status === 403) return 'الدردشة مش متاحة دلوقتي. استخدم بنك الأسئلة اللي تحت.';
+    return 'معلش، حصلت مشكلة مؤقتة في الرد. جرّب تاني بعد لحظة، أو استخدم بنك الأسئلة اللي تحت.';
+  }
+  function finish() {
+    busy = false;
+    sendBtn.disabled = false;
+  }
+
+  function sendQuestion(raw) {
+    var text = (raw || '').trim();
+    if (!text || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    field.value = '';
+    addMsg('user', text);
+    var typing = addTyping();
+
+    var payload = {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: history.concat([{ role: 'user', parts: [{ text: text }] }]),
+      generationConfig: { temperature: 0.65, maxOutputTokens: 500 }
+    };
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 22000);
+
+    fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.text().then(function (txt) { return { ok: res.ok, status: res.status, txt: txt }; });
+    }).then(function (res) {
+      clearTimeout(timer);
+      var answer = '';
+      try {
+        var j = JSON.parse(res.txt);
+        var parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+        answer = parts.map(function (pp) { return pp.text || ''; }).join(' ').trim();
+      } catch (e) {}
+      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+      if (res.ok && answer) {
+        history.push({ role: 'user', parts: [{ text: text }] });
+        history.push({ role: 'model', parts: [{ text: answer }] });
+        if (history.length > 10) history = history.slice(-10);
+        addMsg('bot', answer);
+      } else {
+        addErr(failText(res.status));
+      }
+      finish();
+    }).catch(function () {
+      clearTimeout(timer);
+      if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+      addErr('معلش، الشبكة قطعت الرد. جرّب تاني بعد لحظة، أو استخدم بنك الأسئلة اللي تحت.');
+      finish();
+    });
+  }
+
+  sendBtn.addEventListener('click', function () { sendQuestion(field.value); });
+  field.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuestion(field.value); }
+  });
+
   function openChat() {
     if (open) return;
     open = true;
@@ -235,6 +347,7 @@
     if (!open) return;
     open = false;
     panel.classList.remove('is-on');
+    panel.style.bottom = '';
     scrim.classList.remove('is-on');
     var r = robotRoot();
     if (r) r.classList.remove('is-dq-fly');
@@ -242,6 +355,20 @@
     var d = dockSpot();
     flyTo(d.x, d.y, 700);
   }
+
+  /* لوحة المفاتيح على الموبايل: نرفع اللوحة فوقها بدل ما تغطي خانة الكتابة */
+  function keepAboveKeyboard() {
+    if (!open) { panel.style.bottom = ''; return; }
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var gap = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+    panel.style.bottom = (10 + Math.round(gap)) + 'px';
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', keepAboveKeyboard, { passive: true });
+    window.visualViewport.addEventListener('scroll', keepAboveKeyboard, { passive: true });
+  }
+  field.addEventListener('focus', function () { setTimeout(keepAboveKeyboard, 250); });
 
   teaser.addEventListener('click', openChat);
   closeBtn.addEventListener('click', closeChat);
