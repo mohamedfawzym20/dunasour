@@ -16,6 +16,7 @@
     chlorine: '<path d="M9 3h6"/><path d="M10 3v5.2l-4.4 8A2 2 0 0 0 7.4 19h9.2a2 2 0 0 0 1.8-2.8L14 8.2V3"/><path d="M7.6 14.5h8.8"/>',
     doc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     tsm: '<circle cx="12" cy="9" r="5"/><path d="M9.2 13.4L8 21l4-2 4 2-1.2-7.6"/><path d="M10.4 9.2l1.1 1.1 2.1-2.2"/>',
+    pump: '<circle cx="9" cy="14" r="4"/><path d="M9 10V5h6"/><path d="M15 5l3 3"/><path d="M3 20h18"/><path d="M13 14h6"/>',
     station: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 13v-3M11 13V8M15 13v-2"/><path d="M12 17v3M9 20h6"/>'
   };
 
@@ -136,6 +137,15 @@
         ol.appendChild(el('li', null, it));
       });
       wrap.appendChild(ol);
+    } else if (block.type === 'photos') {
+      if (block.icon) {
+        var bh = wrap.querySelector('h2');
+        if (bh) bh.insertBefore(iconSvg(block.icon), bh.firstChild);
+      }
+      var purls = (block.photos || []).map(safeUrl).filter(function (u) { return !!u; });
+      if (purls.length) wrap.appendChild(photoGrid(purls, block.title || ''));
+      else wrap.appendChild(placeholder('الصور تُضاف لاحقًا.'));
+      if (block.note) wrap.appendChild(el('p', 'src', block.note));
     } else if (block.type === 'text') {
       if (block.text) wrap.appendChild(el('p', null, block.text));
       else wrap.appendChild(placeholder('يُضاف لاحقًا.'));
@@ -224,6 +234,51 @@
     close.focus();
   }
 
+  /* a small data table used inside a stage or a sub card */
+  function dataTable(rows) {
+    var t = el('table', 'datatable datatable--mini');
+    var tb = el('tbody');
+    rows.forEach(function (row) {
+      if (!Array.isArray(row)) return;
+      var tr = el('tr');
+      var th = el('th', null, row[0] == null ? '' : String(row[0]));
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      tr.appendChild(el('td', null, row[1] == null ? '' : String(row[1])));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    return t;
+  }
+
+  /* a grid of photos; tapping one opens the full-size viewer */
+  function photoGrid(urls, title) {
+    var grid = el('div', 'secgal');
+    urls.forEach(function (src, k) {
+      var b = el('button', 'secgal__t');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'تكبير صورة ' + (k + 1) + ' من ' + urls.length);
+      var im = loadImg(src, null, function (node) { dropThumb(node, grid); });
+      b.appendChild(im);
+      b.addEventListener('click', function () { openLightbox(urls, k, title || ''); });
+      grid.appendChild(b);
+    });
+    return grid;
+  }
+
+  /* a small icon card that sits inside a stage, for a unit that belongs to it */
+  function subCard(sb) {
+    var card = el('div', 'subcard');
+    var head = el('div', 'subcard__h');
+    head.appendChild(iconSvg(sb.icon || 'doc'));
+    head.appendChild(el('b', null, sb.title || ''));
+    card.appendChild(head);
+    if (sb.text) card.appendChild(el('p', 'subcard__p', String(sb.text)));
+    var urls = (sb.photos || []).map(safeUrl).filter(function (u) { return !!u; });
+    if (urls.length) card.appendChild(photoGrid(urls, sb.title || ''));
+    return card;
+  }
+
   function stagesList(items) {
     var box = el('div', 'acc');
 
@@ -297,13 +352,19 @@
         inner.appendChild(gal);
       }
       if (it.text) {
-        String(it.text).split(/\n{2,}/).forEach(function (para) {
+        String(it.text).split(/\n+/).forEach(function (para) {
           if (para.trim()) inner.appendChild(el('p', null, para));
         });
       } else if (!photos.length) {
         inner.appendChild(placeholder('الشرح والصورة يُضافان لاحقًا.'));
       } else {
         inner.appendChild(placeholder('الشرح يُضاف لاحقًا.'));
+      }
+      if (Array.isArray(it.rows) && it.rows.length) {
+        inner.appendChild(dataTable(it.rows));
+      }
+      if (Array.isArray(it.subs)) {
+        it.subs.forEach(function (sb) { inner.appendChild(subCard(sb)); });
       }
       panel.appendChild(inner);
 
