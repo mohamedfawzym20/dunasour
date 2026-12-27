@@ -18,7 +18,6 @@
   var endScreen = $('r-end');
   var startBtn = $('r-start');
   var startSub = $('r-start-sub');
-  var catEl = $('r-cat');
   var countEl = $('r-count');
   var fillEl = $('r-status-fill');
   var statusNum = $('r-status-num');
@@ -91,7 +90,6 @@
   function renderQuestion() {
     answered = false;
     var item = round[idx];
-    catEl.textContent = item.cat;
     countEl.textContent = 'السؤال ' + (idx + 1) + ' من ' + round.length;
     qEl.textContent = item.q.q || item.q.question || '';
     explainEl.hidden = true;

@@ -4,7 +4,7 @@
    بنك الأسئلة في questions.json. من غير أي صوت.
    ============================================================ */
 
-.rescue{padding:clamp(24px,6vh,50px) 0 clamp(22px,5vh,44px)}
+.rescue{padding:clamp(34px,8vh,64px) 0 clamp(40px,9vh,76px);margin-top:clamp(10px,3vh,26px);border-top:1px solid rgba(120,214,255,.10)}
 .r-lead{margin:-6px 0 16px;color:var(--muted);font-size:.9rem;line-height:1.8;max-width:56ch}
 
 .r-card{
@@ -48,7 +48,7 @@
 .r-btn--start{max-width:340px;margin:0 auto;display:block}
 
 /* ---------- شاشة السؤال ---------- */
-.r-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.r-top{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-bottom:10px}
 .r-cat{font-size:.74rem;font-weight:800;color:#04202c;background:linear-gradient(135deg,var(--cyan),#0ea5c6);
   padding:5px 11px;border-radius:999px}
 .r-count{font-size:.78rem;font-weight:800;color:var(--cyan-soft)}
