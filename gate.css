@@ -1,0 +1,169 @@
+/* ============================================================
+   افتتاحية بوابة المحطة — gate.css
+   أول ما الزائر يفتح الموقع: بوابة المحطة الحقيقية (نفس الصورة)
+   مقسومة مصراعين، الروبوت المرشد يتقدّم ناحيتها، والمصراعين
+   يتفتحوا للخارج بحركة 3D ويبان الموقع وراهم.
+   مرة واحدة لكل زائر · بدون أي صوت · تحترم prefers-reduced-motion
+   ============================================================ */
+
+.gi{display:none}
+
+html.gate-on{overflow:hidden}
+
+html.gate-on .gi{
+  display:flex;
+  position:fixed; inset:0; z-index:9990;
+  align-items:center; justify-content:center;
+  animation:giOut .5s ease-in 2.5s both;
+}
+html.gate-off .gi{display:none!important}
+
+@keyframes giOut{
+  0%{opacity:1; visibility:visible}
+  100%{opacity:0; visibility:hidden}
+}
+
+/* ---------- الستارة الكحلي اللي بتختفي أول ما البوابة تبدأ تفتح ---------- */
+.gi__veil{
+  position:absolute; inset:0;
+  background:radial-gradient(120% 80% at 50% 40%, #0e3557 0%, #071a2f 55%, #030d18 100%);
+}
+html.gi-go .gi__veil{animation:giVeil .55s ease-in 1.9s both}
+@keyframes giVeil{0%{opacity:1}100%{opacity:0}}
+
+/* ---------- المسرح: البوابة + الروبوت ---------- */
+.gi__stage{
+  position:relative;
+  width:min(94vw,540px);
+  height:calc(min(94vw,540px) * .75);
+  aspect-ratio:1280 / 960;
+  margin-top:-3vh;
+  perspective:1300px;
+  perspective-origin:50% 45%;
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.5));
+}
+html.gi-go .gi__stage{animation:giStageIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes giStageIn{
+  0%{opacity:0; transform:scale(.95)}
+  100%{opacity:1; transform:none}
+}
+
+/* نور من جوه المحطة بيبان في الفتحة */
+.gi__glow{
+  position:absolute; inset:-8% -3%; z-index:1; opacity:0; pointer-events:none;
+  background:radial-gradient(58% 68% at 50% 55%, rgba(126,206,255,.5), rgba(126,206,255,0) 70%);
+}
+html.gi-go .gi__glow{animation:giGlow 1.1s ease-out 1.22s both}
+@keyframes giGlow{
+  0%{opacity:0}
+  35%{opacity:1}
+  100%{opacity:0}
+}
+
+/* ---------- اسم الموقع فوق البوابة ---------- */
+.gi__brand{
+  position:absolute; left:0; right:0; bottom:calc(100% + 26px);
+  text-align:center; pointer-events:none;
+}
+.gi__brand span{
+  display:inline-block; opacity:0;
+  font:600 15px/1.7 "Cairo", system-ui, sans-serif;
+  color:#cfe8ff; letter-spacing:.6px;
+  text-shadow:0 2px 14px rgba(4,20,36,.9);
+}
+.gi__brand span::after{
+  content:""; display:block; width:46px; height:2px; margin:8px auto 0; border-radius:2px;
+  background:linear-gradient(90deg, rgba(126,206,255,0), #7eceff, rgba(126,206,255,0));
+}
+html.gi-go .gi__brand span{animation:giBrandIn .7s ease-out .3s both}
+html.gi-go .gi__brand{animation:giBrandOut .45s ease-in 1.75s both}
+@keyframes giBrandIn{0%{opacity:0; transform:translateY(7px)} 100%{opacity:1; transform:none}}
+@keyframes giBrandOut{0%{opacity:1} 100%{opacity:0}}
+
+/* ---------- المصراعين ---------- */
+.gi__leaf{
+  position:absolute; top:0; bottom:0; width:50%; z-index:2; overflow:hidden;
+  background:#0b2438 url("images/gate%20(3).webp") no-repeat;
+  background-size:200% 100%;
+  backface-visibility:hidden;
+  will-change:transform;
+}
+.gi__leaf--l{left:0;  transform-origin:left center;  background-position:left center}
+.gi__leaf--r{right:0; transform-origin:right center; background-position:right center}
+
+/* ظل عمق على حرف المصراع وهو بيفتح */
+.gi__leaf::after{content:""; position:absolute; inset:0; opacity:0; pointer-events:none}
+.gi__leaf--l::after{background:linear-gradient(to right, rgba(0,0,0,.6), rgba(0,0,0,0) 72%)}
+.gi__leaf--r::after{background:linear-gradient(to left,  rgba(0,0,0,.6), rgba(0,0,0,0) 72%)}
+
+html.gi-go .gi__leaf--l{animation:giLeafL .95s cubic-bezier(.55,.06,.25,1) 1.25s both}
+html.gi-go .gi__leaf--r{animation:giLeafR .95s cubic-bezier(.55,.06,.25,1) 1.25s both}
+html.gi-go .gi__leaf::after{animation:giShade .95s ease-in 1.25s both}
+
+@keyframes giLeafL{0%{transform:rotateY(0deg)} 100%{transform:rotateY(-97deg)}}
+@keyframes giLeafR{0%{transform:rotateY(0deg)} 100%{transform:rotateY(97deg)}}
+@keyframes giShade{0%{opacity:0} 55%{opacity:.55} 100%{opacity:.85}}
+
+/* ---------- الروبوت المرشد (نفس شخصية الموقع، بنفس حجمها) ---------- */
+.gi__robot{
+  position:absolute; left:50%; bottom:-13%; z-index:3;
+  width:104px; pointer-events:none;
+  transform:translate(-50%,0);
+}
+.gi__robot img{
+  display:block; width:100%; height:auto;
+  filter:drop-shadow(0 10px 16px rgba(0,0,0,.45));
+}
+html.gi-go .gi__robot{animation:giRobotIn 1.25s cubic-bezier(.25,.8,.3,1) .1s both,
+    giRobotOut .45s ease-in 2.25s both}
+html.gi-go .gi__robot img{animation:giBob .3s ease-in-out .15s 4 alternate}
+
+@keyframes giRobotIn{
+  0%  {opacity:0; transform:translate(-50%,56px) scale(.82)}
+  12% {opacity:1}
+  30% {transform:translate(-50%,38px) scale(.86)}
+  50% {transform:translate(-50%,26px) scale(.90)}
+  70% {transform:translate(-50%,12px) scale(.96)}
+  88% {transform:translate(-50%,-4px) scale(1.02)}
+  100%{opacity:1; transform:translate(-50%,0) scale(1)}
+}
+@keyframes giRobotOut{
+  0%  {opacity:1; transform:translate(-50%,0) scale(1)}
+  100%{opacity:0; transform:translate(-50%,-18px) scale(.96)}
+}
+@keyframes giBob{
+  0%  {transform:translateY(0) rotate(-2deg)}
+  100%{transform:translateY(-5px) rotate(2deg)}
+}
+
+/* ---------- زرار التخطي ---------- */
+.gi__skip{
+  position:absolute; left:50%; bottom:22px; transform:translateX(-50%); z-index:4;
+  font:600 13px/1 "Cairo", system-ui, sans-serif; color:#bfe3ff;
+  padding:9px 20px; border-radius:999px; cursor:pointer;
+  background:rgba(11,36,56,.55);
+  border:1px solid rgba(126,206,255,.35);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+.gi__skip:hover{color:#eaf6ff; border-color:rgba(126,206,255,.62)}
+
+/* ---------- تخطي فوري ---------- */
+html.gi-skip .gi{animation:none!important; opacity:0; transition:opacity .22s ease}
+html.gi-skip .gi *{animation:none!important}
+
+/* الروبوت الثابت في الصفحة يختفي طول الافتتاحية ويرجع بعدها */
+html.gate-on .rb-root,
+html.gate-on .rb-bubble{opacity:0!important}
+
+/* احترام تقليل الحركة */
+@media (prefers-reduced-motion: reduce){
+  .gi{display:none!important}
+}
+
+@media (min-width:680px){
+  .gi__stage{width:min(64vw,660px); height:calc(min(64vw,660px) * .75)}
+  .gi__robot{width:132px}
+  .gi__brand{bottom:calc(100% + 34px)}
+  .gi__brand span{font-size:17px}
+}
