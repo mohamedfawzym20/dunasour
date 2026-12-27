@@ -104,12 +104,27 @@
     document.addEventListener('keydown', onKey, true);
   }
 
-  /* شبكة أمان: مهما حصل، الصفحة بترجع تفتح بعد 5 ثواني كحد أقصى */
-  setTimeout(finish, 5200);
+  function begin() {
+    /* شبكة أمان: مهما حصل، الصفحة بترجع تفتح بعد 5 ثواني كحد أقصى */
+    setTimeout(finish, 5200);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start);
+  /* لو مشهد ترحيب الروبوت شغال، البوابة بتستنى لما يخلص */
+  if (window.__dunaWelcome) {
+    var began = false;
+    var kick = function () {
+      if (began) return;
+      began = true;
+      begin();
+    };
+    document.addEventListener('duna:welcome-done', kick);
+    setTimeout(kick, 6000);
   } else {
-    start();
+    begin();
   }
 })();
