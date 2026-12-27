@@ -18,6 +18,8 @@
 
   /* البوابة بتقرأ العلم ده عشان تستنى المشهد يخلص */
   window.__dunaWelcome = true;
+  /* وبنسيب بوابة الدخول مخفية لحد ما المشهد يخلص */
+  docEl.className = (docEl.className + ' wc-active').replace(/\s+/g, ' ').trim();
 
   var reduce = false;
   try {
@@ -34,6 +36,7 @@
     try { localStorage.setItem(KEY, '1'); } catch (e) {}
     document.removeEventListener('keydown', onKey, true);
     window.__dunaWelcome = false;
+    docEl.className = docEl.className.replace(/\s*wc-active\b/g, '').replace(/\s+/g, ' ').trim();
     var r = root;
     if (r) {
       r.className += ' wc-out';
