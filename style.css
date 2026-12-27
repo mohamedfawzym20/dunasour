@@ -325,3 +325,27 @@ footer .fbico svg{width:13px;height:13px;fill:currentColor;stroke:none}
 .xcard__arrow svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;
   stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:560px){.extras__list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- data table inside a stage ---------- */
+.datatable--mini{margin:12px 0 2px;font-size:.88rem;border-top:1px solid rgba(120,214,255,.14)}
+.datatable--mini th,.datatable--mini td{padding:8px 10px}
+.datatable--mini th{width:52%;font-size:.8rem}
+
+/* ---------- small icon card inside a stage (a unit that belongs to it) ---------- */
+.subcard{margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(34,211,238,.06)}
+.subcard__h{display:flex;align-items:center;gap:9px;margin:0 0 8px}
+.subcard__h .ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(34,211,238,.26),rgba(34,211,238,.07));
+  border:1px solid rgba(34,211,238,.32)}
+.subcard__h .ico svg{width:17px;height:17px;stroke:var(--cyan-soft);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.subcard__h b{font-size:.94rem;font-weight:800;color:var(--white)}
+.subcard__p{margin:0 0 10px;font-size:.9rem;color:var(--muted)}
+.subcard .secgal{margin-top:0}
+
+/* icon shown next to a panel title (e.g. a sub unit inside a section) */
+.panel h2 .ico{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:8px;
+  vertical-align:-5px;border-radius:8px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.3)}
+.panel h2 .ico svg{width:15px;height:15px;stroke:var(--cyan-soft);stroke-width:1.8;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
