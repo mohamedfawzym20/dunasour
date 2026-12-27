@@ -1,0 +1,89 @@
+/* ============================================================
+   شاشة افتتاح المحطة (Splash) — splash.css
+   خلفية تدرّج كحلي من هوية الموقع + توهج سماوي، صورة البوابة
+   كـ hero بحواف مدوّرة، الروبوت واقف قدامها وبيطفو ويلوّح بلطف،
+   فقاعة زجاجية برسالة الترحيب، وزر «ادخل» بتوهج ونبض خفيف.
+   الضغط على «ادخل» بيعمل فيد ناعم على الصفحة الرئيسية.
+   من غير أي صوت، ومن غير أي حركة على صورة البوابة نفسها.
+   ============================================================ */
+html.splash-on,html.splash-on body{overflow:hidden}
+
+.splash{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:auto;
+  padding:clamp(18px,3.6svh,34px) 18px;background:var(--navy);
+  background-image:
+    radial-gradient(72% 40% at 50% 30%, rgba(34,211,238,.20), transparent 64%),
+    radial-gradient(90% 55% at 50% 112%, rgba(14,165,198,.20), transparent 62%),
+    linear-gradient(180deg,#0c2b4f 0%, #071a2f 48%, #04101d 100%);
+  transition:opacity .55s ease, transform .55s ease}
+
+.splash__glow{position:absolute;left:50%;top:46%;width:min(78vw,420px);aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle, rgba(34,211,238,.30), rgba(34,211,238,0) 66%);
+  filter:blur(12px);pointer-events:none}
+
+.splash__in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
+  gap:clamp(11px,2.2svh,18px);width:100%;max-width:470px;text-align:center}
+
+.splash__eyebrow{margin:0;font-size:clamp(.72rem,3vw,.85rem);font-weight:700;letter-spacing:.16em;
+  color:rgba(127,240,255,.85)}
+
+.splash__msg{margin:0;padding:13px 18px;border-radius:18px;font-size:clamp(.95rem,4vw,1.18rem);
+  font-weight:800;line-height:1.65;color:var(--white);
+  background:linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.05));
+  border:1px solid rgba(180,230,255,.30);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 14px 34px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.28)}
+
+.splash__stage{position:relative;width:100%;display:flex;justify-content:center}
+.splash__stage::after{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:40%;
+  border-radius:0 0 19px 19px;pointer-events:none;
+  background:linear-gradient(180deg, rgba(4,16,29,0) 0%, rgba(4,16,29,.42) 100%)}
+
+.splash__photo{display:block;width:100%;height:auto;border-radius:20px;
+  border:1px solid rgba(140,220,255,.24);
+  box-shadow:0 22px 48px rgba(0,0,0,.5)}
+
+.splash__robot{position:absolute;left:50%;bottom:-2%;width:39%;pointer-events:none;
+  transform:translateX(-50%);transform-origin:50% 96%;
+  filter:drop-shadow(0 12px 20px rgba(0,0,0,.5));
+  animation:splash-float 4.2s ease-in-out infinite}
+.splash__robot img{display:block;width:100%;height:auto}
+
+@keyframes splash-float{
+  0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.6deg)}
+  50%{transform:translateX(-50%) translateY(-6px) rotate(1.8deg)}
+}
+
+.splash__btn{display:inline-flex;align-items:center;justify-content:center;min-width:200px;
+  padding:15px 46px;border:1px solid rgba(255,255,255,.3);border-radius:999px;
+  background:linear-gradient(135deg,var(--cyan),#0ea5c6);color:#04202c;font-family:inherit;
+  font-size:1.12rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 12px 30px rgba(34,211,238,.34);
+  transition:transform .2s ease, box-shadow .2s ease, filter .2s ease}
+.splash__btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.splash__btn:active{transform:translateY(1px) scale(.985)}
+.splash__btn:focus-visible{outline:2px solid var(--cyan-soft);outline-offset:3px}
+
+/* دخول العناصر بالترتيب: fade + rise خفيف */
+@keyframes splash-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splash-glow{
+  0%,100%{box-shadow:0 12px 30px rgba(34,211,238,.32)}
+  50%{box-shadow:0 16px 44px rgba(34,211,238,.55)}
+}
+.splash__eyebrow{animation:splash-rise .7s .05s both}
+.splash__msg{animation:splash-rise .7s .20s both}
+.splash__stage{animation:splash-rise .8s .34s both}
+.splash__btn{animation:splash-rise .7s .52s both, splash-glow 3.2s 1.5s ease-in-out infinite}
+
+.splash.is-out{opacity:0;transform:scale(1.012);pointer-events:none}
+
+@media (min-width:760px){
+  .splash__in{max-width:520px}
+  .splash__robot{width:36%}
+  .splash__btn{font-size:1.18rem;padding:16px 54px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .splash__robot{animation:none}
+  .splash__eyebrow,.splash__msg,.splash__stage,.splash__btn{animation:none}
+  .splash{transition:opacity .2s linear}
+}

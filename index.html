@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="splash-on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,13 +12,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="robot.css">
+<link rel="stylesheet" href="splash.css?v=1">
 </head>
 <body data-page="home">
 
-<!-- مكان مشهد الافتتاح النصي — مستني كلام صاحب الموقع.
-     لما يوصل: يتضاف هنا بلوك بسيط (نص قصير + زر «دخول») ويتشال بعد الضغط،
-     من غير أي صوت ومن غير صور. مفيش أي مشهد تلقائي دلوقتي:
-     الصفحة بتفتح على طول. -->
+<div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="ترحيب">
+  <div class="splash__glow" aria-hidden="true"></div>
+  <div class="splash__in">
+    <p class="splash__eyebrow">محطة معالجة دناصور</p>
+    <p class="splash__msg">أهلاً وسهلاً بكم في محطة معالجة الصرف الصحي</p>
+    <div class="splash__stage">
+      <img class="splash__photo" src="images/gate-splash.webp" alt="بوابة محطة معالجة دناصور" width="1280" height="960" decoding="async">
+      <span class="splash__robot"><img src="images/robot-intro%20(2).webp" alt="" width="300" height="399" decoding="async"></span>
+    </div>
+    <button class="splash__btn" type="button" id="splash-enter">ادخل</button>
+  </div>
+</div>
+
 <header class="hero">
   <div class="hero__img" aria-hidden="true"></div>
   <div class="hero__veil" aria-hidden="true"></div>
@@ -70,6 +80,7 @@
 </footer>
 
 <script src="app.js?v=8"></script>
+<script src="splash.js?v=1"></script>
 <script src="robot.js"></script>
 </body>
 </html>
