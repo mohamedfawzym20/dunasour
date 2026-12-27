@@ -103,8 +103,11 @@
     }
   }
 
+  progress.style.display = 'none';
+
   function start() {
     started = true;
+    progress.style.display = '';
     startBtn.hidden = true;
     progress.hidden = false;
     prevBtn.hidden = false;
