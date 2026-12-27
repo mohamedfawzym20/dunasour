@@ -519,8 +519,8 @@
       img.alt = sec.title || '';
       body.appendChild(img);
     }
-    if (Array.isArray(sec.gallery)) body.appendChild(galleryPanel(sec));
     (sec.blocks || []).forEach(function (b) { body.appendChild(renderBlock(b)); });
+    if (Array.isArray(sec.gallery)) body.appendChild(galleryPanel(sec));
 
     var pager = document.getElementById('pager');
     pager.innerHTML = '';
