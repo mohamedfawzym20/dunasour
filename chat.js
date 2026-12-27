@@ -51,7 +51,7 @@
   }
   function topSpot() {
     var s = robotSize();
-    return { x: Math.round((window.innerWidth - s.w) / 2), y: 8 };
+    return { x: Math.round((window.innerWidth - s.w) / 2), y: 46 };
   }
   function currentXY() {
     var r = robotRoot();
@@ -215,7 +215,7 @@
     var r = robotRoot();
     if (r) r.classList.add('is-dq-fly');
     var top = topSpot();
-    setScale(1.3);
+    setScale(1.25);
     flyTo(top.x, top.y, 820);
     panel.classList.add('is-on');
     if (!body.childNodes.length) {
