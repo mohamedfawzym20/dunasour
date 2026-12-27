@@ -538,7 +538,7 @@
       "title": "عنبر الكلور",
       "icon": "chlorine",
       "lead": "تجهيز وحقن الكلور لتطهير المياه المعالجة قبل التصريف.",
-      "photo": "",
+      "photo": "images/sec-chlorine-cylinder-1.webp",
       "blocks": [
         {
           "type": "text",
