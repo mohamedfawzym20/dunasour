@@ -15,6 +15,7 @@
 }
 
 /* ---------- شريط التقدم ---------- */
+.j-progress[hidden]{display:none}
 .j-progress{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
 .j-count{font-size:.78rem;font-weight:800;color:var(--cyan-soft);white-space:nowrap}
 .j-bars{display:flex;gap:5px;flex:1}
