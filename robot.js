@@ -662,10 +662,19 @@
       return;
     }
     if (!seen) {
-      setTimeout(function () {
-        setScale(0.94);
-        welcome();
-      }, reduce ? 200 : 1150);
+      var greet = function () {
+        setTimeout(function () {
+          setScale(0.94);
+          welcome();
+        }, reduce ? 200 : 1150);
+      };
+      /* لو شاشة الترحيب لسه مفتوحة، المرشد يستنى لحد ما الزائر يدخل */
+      if (document.getElementById('splash')) {
+        document.addEventListener('duna:splash-done', greet);
+        setTimeout(greet, 30000);
+      } else {
+        greet();
+      }
     } else {
       pill.classList.remove('is-hide');
     }
