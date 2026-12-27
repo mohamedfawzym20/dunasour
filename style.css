@@ -119,16 +119,6 @@ a{color:inherit}
 .pager a:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.09)}
 .pager .lbl{color:var(--muted);font-weight:600}
 
-/* ---------- SOUND TOGGLE ---------- */
-.snd{position:fixed;inset-block-start:14px;inset-inline-start:14px;z-index:40;
-  display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:.8rem;font-weight:700;
-  color:var(--white);background:rgba(9,34,58,.86);border:1px solid rgba(34,211,238,.34);
-  border-radius:999px;padding:8px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;
-  backdrop-filter:blur(8px)}
-.snd svg{width:15px;height:15px;stroke:var(--cyan-soft);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.snd--bar{position:static;inset:auto;margin-inline-start:auto;flex:none}
-.snd[aria-pressed="true"]{border-color:rgba(34,211,238,.7);background:rgba(34,211,238,.16)}
-
 /* ---------- STATION STATS ---------- */
 .station{padding:clamp(28px,6vw,52px) 0 0}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
@@ -159,7 +149,7 @@ footer{padding:clamp(28px,6vw,46px) 0 clamp(26px,5vw,38px);text-align:center}
 footer .name{font-weight:800;font-size:.98rem;color:var(--white);margin:0}
 footer .plant{font-size:.82rem;color:var(--muted);margin:4px 0 0}
 
-@media (max-width:520px){.snd--bar span{display:none}.snd--bar{padding:8px 10px}.back{padding:7px 10px;font-size:.85rem}}
+@media (max-width:520px){.back{padding:7px 10px;font-size:.85rem}}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
