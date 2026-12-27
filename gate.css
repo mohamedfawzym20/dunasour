@@ -12,7 +12,7 @@ html.gate-on{overflow:hidden}
 
 html.gate-on .gi{
   display:flex;
-  position:fixed; inset:0; z-index:9990;
+  position:fixed; inset:0; z-index:99999;
   align-items:center; justify-content:center;
   animation:giOut .5s ease-in 2.5s both;
 }
@@ -156,9 +156,24 @@ html.gi-skip .gi *{animation:none!important}
 html.gate-on .rb-root,
 html.gate-on .rb-bubble{opacity:0!important}
 
-/* احترام تقليل الحركة */
-@media (prefers-reduced-motion: reduce){
-  .gi{display:none!important}
+/* ---------- نسخة ساكنة للزوار اللي مفعّلين «تقليل الحركة» ----------
+   الافتتاحية بتظهر زي ما هي: البوابة مقفولة والروبوت واقف،
+   من غير أي حركة 3D، وبعد ثانية ونص بتتلاشى ويدخل الموقع. */
+html.gi-static .gi__stage{animation:none!important; opacity:1; transform:none}
+html.gi-static .gi__veil{animation:none!important; opacity:1}
+html.gi-static .gi__brand{animation:none!important; opacity:1}
+html.gi-static .gi__brand span{animation:none!important; opacity:1}
+html.gi-static .gi__glow{animation:none!important; opacity:0}
+html.gi-static .gi__robot{animation:none!important; opacity:1; transform:translate(-50%,0) scale(1)}
+html.gi-static .gi__robot img{animation:none!important}
+html.gi-static .gi__leaf--l,
+html.gi-static .gi__leaf--r{animation:none!important; transform:none}
+html.gi-static .gi__leaf::after{animation:none!important; opacity:0}
+html.gi-static .gi{animation:giStaticOut .5s ease 1.5s both!important}
+
+@keyframes giStaticOut{
+  0%{opacity:1; visibility:visible}
+  100%{opacity:0; visibility:hidden}
 }
 
 @media (min-width:680px){
