@@ -15,7 +15,8 @@
     blowers: '<circle cx="12" cy="12" r="3"/><path d="M12 9c0-3 1.5-5 4-5s3.5 2 3 4-2.5 3-4.5 3"/><path d="M12 15c0 3-1.5 5-4 5s-3.5-2-3-4 2.5-3 4.5-3"/><path d="M9 12c-3 0-5-1.5-5-4s2-3.5 4-3 3 2.5 3 4.5"/>',
     chlorine: '<path d="M9 3h6"/><path d="M10 3v5.2l-4.4 8A2 2 0 0 0 7.4 19h9.2a2 2 0 0 0 1.8-2.8L14 8.2V3"/><path d="M7.6 14.5h8.8"/>',
     doc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
-    tsm: '<circle cx="12" cy="9" r="5"/><path d="M9.2 13.4L8 21l4-2 4 2-1.2-7.6"/><path d="M10.4 9.2l1.1 1.1 2.1-2.2"/>'
+    tsm: '<circle cx="12" cy="9" r="5"/><path d="M9.2 13.4L8 21l4-2 4 2-1.2-7.6"/><path d="M10.4 9.2l1.1 1.1 2.1-2.2"/>',
+    station: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 13v-3M11 13V8M15 13v-2"/><path d="M12 17v3M9 20h6"/>'
   };
 
   var PH_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>';
@@ -396,6 +397,40 @@
   }
 
   /* ---------- pages ---------- */
+  /* links that are not plant sections: they sit under the sections grid,
+     each one a card of its own */
+  function renderExtras(data, cardsBox) {
+    var host = document.getElementById('extras');
+    if (!host) {
+      host = el('div', 'extras');
+      host.id = 'extras';
+      if (cardsBox && cardsBox.parentNode) cardsBox.parentNode.insertBefore(host, cardsBox.nextSibling);
+    }
+    host.innerHTML = '';
+    var items = (data.sections || []).filter(function (s) { return s.extra; })
+      .map(function (s) {
+        return { title: s.title || '', icon: s.icon || 'doc',
+                 href: 'section.html?id=' + encodeURIComponent(s.id) };
+      });
+    items.push({ title: 'بيانات المحطة', icon: 'station', href: 'station.html' });
+    host.appendChild(el('h2', 'extras__h', 'المزيد'));
+    var list = el('div', 'extras__list');
+    items.forEach(function (it) {
+      var a = el('a', 'xcard');
+      a.href = it.href;
+      var ico = iconSvg(it.icon);
+      ico.className = 'ico ico--xl';
+      a.appendChild(ico);
+      a.appendChild(el('span', 'xcard__lbl', it.title));
+      var ar = el('span', 'xcard__arrow');
+      ar.setAttribute('aria-hidden', 'true');
+      ar.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+      a.appendChild(ar);
+      list.appendChild(a);
+    });
+    host.appendChild(list);
+  }
+
   function renderHome(data) {
     var s = data.site || {};
     var h1 = document.getElementById('site-title');
@@ -410,16 +445,20 @@
 
     var cards = document.getElementById('cards');
     cards.innerHTML = '';
-    (data.sections || []).forEach(function (sec, i) {
+    var cardNo = 0;
+    (data.sections || []).forEach(function (sec) {
+      if (sec.extra) return;                    /* lives under the grid, not in it */
+      cardNo += 1;
       var a = el('a', 'card');
       a.href = 'section.html?id=' + encodeURIComponent(sec.id);
       var top = el('span', 'top');
       top.appendChild(iconSvg(sec.icon));
-      top.appendChild(el('span', 'num', String(i + 1).padStart(2, '0')));
+      top.appendChild(el('span', 'num', String(cardNo).padStart(2, '0')));
       a.appendChild(top);
       a.appendChild(el('span', 'lbl', sec.title || ''));
       cards.appendChild(a);
     });
+    renderExtras(data, cards);
 
     var facts = document.getElementById('facts');
     facts.innerHTML = '';
