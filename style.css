@@ -305,3 +305,23 @@ footer .owner-link:hover,footer .owner-link:focus-visible{color:var(--cyan-soft)
 footer .fbico{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;flex:none;
   border:1px solid rgba(120,214,255,.3);background:rgba(34,211,238,.07);color:var(--cyan-soft)}
 footer .fbico svg{width:13px;height:13px;fill:currentColor;stroke:none}
+
+/* links that are not plant sections (certificates, station data) */
+.extras{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.extras__h{font-size:.86rem;font-weight:700;color:var(--muted);margin:0 0 12px;letter-spacing:.3px}
+.extras__list{display:grid;gap:12px}
+.xcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:15px 16px;text-decoration:none;color:var(--white);
+  font-weight:800;font-size:1.02rem;transition:transform .18s ease,border-color .18s ease}
+.xcard:hover,.xcard:focus-visible{transform:translateY(-2px);border-color:rgba(34,211,238,.55)}
+.xcard:active{transform:scale(.985)}
+.xcard .ico--xl{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,rgba(34,211,238,.24),rgba(34,211,238,.06));
+  border:1px solid rgba(34,211,238,.32)}
+.xcard .ico--xl svg{width:26px;height:26px;stroke:var(--cyan-soft);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.xcard__lbl{flex:1 1 auto;text-align:right}
+.xcard__arrow{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--cyan-soft);opacity:.75}
+.xcard__arrow svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:560px){.extras__list{grid-template-columns:repeat(2,minmax(0,1fr))}}
