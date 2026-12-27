@@ -146,6 +146,8 @@ a{color:inherit}
 
 /* ---------- FOOTER ---------- */
 footer{padding:clamp(28px,6vw,46px) 0 clamp(26px,5vw,38px);text-align:center}
+/* keep the footer clear of the floating guide pill on short section pages */
+body[data-page="section"] footer{margin-top:56px}
 footer .name{font-weight:800;font-size:.98rem;color:var(--white);margin:0}
 footer .plant{font-size:.82rem;color:var(--muted);margin:4px 0 0}
 
