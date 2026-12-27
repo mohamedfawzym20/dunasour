@@ -42,7 +42,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
   border:1px solid rgba(140,220,255,.24);
   box-shadow:0 22px 48px rgba(0,0,0,.5)}
 
-.splash__robot{position:absolute;left:50%;bottom:-2%;width:44%;z-index:2;pointer-events:none;
+.splash__robot{position:absolute;left:50%;bottom:-3%;width:43%;z-index:2;pointer-events:none;
   transform:translateX(-50%);transform-origin:50% 96%;
   filter:drop-shadow(0 12px 20px rgba(0,0,0,.5));
   animation:splash-float 4.2s ease-in-out infinite}
@@ -74,16 +74,27 @@ html.splash-on,html.splash-on body{overflow:hidden}
 .splash__stage{animation:splash-rise .8s .34s both}
 .splash__btn{animation:splash-rise .7s .52s both, splash-glow 3.2s 1.5s ease-in-out infinite}
 
-.splash.is-out{opacity:0;transform:scale(1.012);pointer-events:none}
+/* خروج الشاشة: الروبوت يطير لفوق ويصغر، وبعدها الشاشة تفيد والصفحة تدخل بتزامن */
+@keyframes splash-fly{
+  0%{transform:translateX(-50%) translateY(0) scale(1) rotate(0deg);opacity:1}
+  60%{opacity:.9}
+  100%{transform:translateX(-50%) translateY(-96px) scale(.32) rotate(-13deg);opacity:0}
+}
+.splash.is-leaving .splash__robot{animation:splash-fly .62s cubic-bezier(.33,.02,.5,1) forwards}
+.splash.is-out{opacity:0;transform:scale(1.015);pointer-events:none;
+  transition:opacity .36s ease, transform .36s ease}
+/* الصفحة اللي ورا الشاشة بتظهر بالتدريج مع الفيد (crossfade) */
+.splash.is-out ~ *{opacity:1}
 
 @media (min-width:760px){
   .splash__in{max-width:520px}
-  .splash__robot{width:40%}
+  .splash__robot{width:39%}
   .splash__btn{font-size:1.18rem;padding:16px 54px}
 }
 
 @media (prefers-reduced-motion:reduce){
   .splash__robot{animation:none}
+  .splash.is-leaving .splash__robot{animation:none;opacity:0}
   .splash__eyebrow,.splash__msg,.splash__stage,.splash__btn{animation:none}
   .splash{transition:opacity .2s linear}
 }

@@ -8,14 +8,22 @@
   var btn = document.getElementById('splash-enter');
   var done = false;
 
+  function unlock() {
+    docEl.className = docEl.className.replace(/\s*splash-on\b/g, '').replace(/\s+/g, ' ').trim();
+  }
+
   function enter() {
     if (done) return;
     done = true;
-    root.className += ' is-out';
-    docEl.className = docEl.className.replace(/\s*splash-on\b/g, '').replace(/\s+/g, ' ').trim();
+    /* ١) الروبوت يطير لفوق ويصغر  ٢) الشاشة تفيد والصفحة تدخل معاها */
+    root.className += ' is-leaving';
+    setTimeout(function () {
+      root.className += ' is-out';
+      unlock();
+    }, 560);
     setTimeout(function () {
       if (root && root.parentNode) root.parentNode.removeChild(root);
-    }, 620);
+    }, 960);
     try {
       document.dispatchEvent(new CustomEvent('duna:splash-done'));
     } catch (e) {
