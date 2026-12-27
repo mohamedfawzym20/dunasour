@@ -1,0 +1,103 @@
+/* ============================================================
+   انقذ المحطة — rescue.css
+   لعبة أسئلة: الزائر مشغل المحطة، والروبوت بيسأله.
+   بنك الأسئلة في questions.json. من غير أي صوت.
+   ============================================================ */
+
+.rescue{padding:clamp(24px,6vh,50px) 0 clamp(22px,5vh,44px)}
+.r-lead{margin:-6px 0 16px;color:var(--muted);font-size:.9rem;line-height:1.8;max-width:56ch}
+
+.r-card{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(34,211,238,.07),rgba(255,255,255,.03));
+  box-shadow:0 18px 40px rgba(0,0,0,.32);
+  padding:16px 14px 18px;
+}
+@media (min-width:760px){.r-card{padding:20px 22px 22px;display:flex;gap:18px;align-items:flex-start}}
+
+/* ---------- الروبوت ---------- */
+.r-robot{
+  width:78px;margin:0 auto 10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));
+}
+@media (min-width:760px){.r-robot{width:120px;margin:0;flex:none}}
+.r-robot img{width:100%;height:auto;display:block;animation:rBob 3.4s ease-in-out infinite}
+@keyframes rBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.r-robot.is-happy img{animation:rJump .8s ease both}
+@keyframes rJump{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-18px) scale(1.06)}70%{transform:translateY(0) scale(.98)}100%{transform:translateY(0) scale(1)}}
+
+.r-main{flex:1;min-width:0}
+
+/* ---------- الشاشات ---------- */
+.r-screen{animation:rIn .35s ease both}
+@keyframes rIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.r-title{margin:0 0 6px;font-size:1.02rem;font-weight:800;color:var(--white);text-align:center}
+@media (min-width:760px){.r-title,.r-sub{text-align:right}}
+.r-sub{margin:0 0 14px;color:var(--muted);font-size:.88rem;line-height:1.8;text-align:center}
+
+/* ---------- أزرار ---------- */
+.r-btn{
+  width:100%;font-family:inherit;font-size:.92rem;font-weight:800;cursor:pointer;
+  padding:14px 16px;border-radius:14px;color:#04202c;border:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(135deg,var(--cyan),#0ea5c6);
+  transition:transform .16s ease,opacity .2s ease;
+}
+.r-btn:active{transform:scale(.99)}
+.r-btn[disabled]{opacity:.45;pointer-events:none}
+.r-btn--start{max-width:340px;margin:0 auto;display:block}
+
+/* ---------- شاشة السؤال ---------- */
+.r-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.r-cat{font-size:.74rem;font-weight:800;color:#04202c;background:linear-gradient(135deg,var(--cyan),#0ea5c6);
+  padding:5px 11px;border-radius:999px}
+.r-count{font-size:.78rem;font-weight:800;color:var(--cyan-soft)}
+
+.r-status{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.r-status__bar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.r-status__bar span{
+  display:block;height:100%;width:100%;border-radius:99px;
+  background:linear-gradient(90deg,#34d399,#22d3ee);
+  transition:width .5s cubic-bezier(.34,.02,.2,1),background .4s ease;
+}
+.r-status__bar span.is-warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+.r-status__bar span.is-bad{background:linear-gradient(90deg,#f87171,#ef4444)}
+.r-status__num{font-size:.78rem;font-weight:800;color:var(--white);min-width:42px;text-align:left}
+
+.r-q{margin:0 0 14px;font-size:.98rem;font-weight:800;line-height:1.85;color:var(--white)}
+
+.r-opts{display:flex;flex-direction:column;gap:9px}
+.r-opt{
+  font-family:inherit;font-size:.9rem;font-weight:700;text-align:right;cursor:pointer;
+  padding:13px 14px;border-radius:14px;color:var(--white);
+  border:1px solid var(--line);background:rgba(255,255,255,.05);
+  transition:background .2s ease,border-color .2s ease,transform .14s ease;
+}
+.r-opt:active{transform:scale(.995)}
+.r-opt:disabled{cursor:default}
+.r-opt.is-correct{border-color:#34d399;background:rgba(52,211,153,.18);color:#d8fff1}
+.r-opt.is-wrong{border-color:#f87171;background:rgba(248,113,113,.16);color:#ffdada}
+.r-opt.is-dim{opacity:.55}
+
+.r-explain{
+  margin:12px 0 0;padding:11px 13px;border-radius:12px;
+  background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.3);
+  color:#dff3ff;font-size:.86rem;line-height:1.8;
+  animation:rIn .3s ease both;
+}
+#r-next{margin-top:14px}
+
+/* ---------- شاشة النهاية ---------- */
+.r-score{margin:0 0 4px;font-size:1.5rem;font-weight:800;color:var(--white);text-align:center}
+.r-endmsg{margin:0 0 8px;color:var(--muted);font-size:.9rem;line-height:1.9;text-align:center}
+.r-endstate{margin:0 0 14px;font-size:.8rem;font-weight:800;color:var(--cyan-soft);text-align:center}
+
+/* ---------- الحالة المقفولة ---------- */
+.r-locked{text-align:center}
+.r-locked p{margin:0 0 12px;color:var(--muted);font-size:.9rem;line-height:1.85}
+
+@media (prefers-reduced-motion:reduce){
+  .r-screen,.r-explain{animation:none}
+  .r-robot img{animation:none}
+  .r-status__bar span{transition:none}
+}

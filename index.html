@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="robot.css">
 <link rel="stylesheet" href="chat.css?v=3">
 <link rel="stylesheet" href="journey.css?v=3">
+<link rel="stylesheet" href="rescue.css?v=1">
 <link rel="stylesheet" href="splash.css?v=3">
 </head>
 <body data-page="home">
@@ -98,6 +99,43 @@
 </section>
 
 
+<section class="rescue" id="rescue" aria-label="انقذ المحطة">
+  <div class="wrap">
+    <h2 class="sec-title">انقذ المحطة</h2>
+    <p class="r-lead" id="r-lead">لعبة سريعة: انت مشغل المحطة، والروبوت بيحطك في مواقف من التشغيل والمعمل والسلامة، وانت تختار الصح.</p>
+    <div class="r-card">
+      <div class="r-robot" id="r-robot"><img src="images/robot-splash.webp" alt="" decoding="async"></div>
+      <div class="r-main">
+        <div class="r-screen" id="r-start-screen">
+          <p class="r-title">انت مشغل المحطة النهاردة</p>
+          <p class="r-sub" id="r-start-sub">الروبوت هيحطك في مواقف من المحطة، وانت تختار الصح.</p>
+          <button class="r-btn r-btn--start" id="r-start" type="button">ابدأ الطوارئ</button>
+        </div>
+        <div class="r-screen" id="r-quiz" hidden>
+          <div class="r-top">
+            <span class="r-cat" id="r-cat"></span>
+            <span class="r-count" id="r-count"></span>
+          </div>
+          <div class="r-status">
+            <div class="r-status__bar"><span id="r-status-fill"></span></div>
+            <span class="r-status__num" id="r-status-num">100%</span>
+          </div>
+          <p class="r-q" id="r-q"></p>
+          <div class="r-opts" id="r-opts"></div>
+          <p class="r-explain" id="r-explain" hidden></p>
+          <button class="r-btn" id="r-next" type="button" hidden>السؤال التالي</button>
+        </div>
+        <div class="r-screen" id="r-end" hidden>
+          <p class="r-score" id="r-score"></p>
+          <p class="r-endmsg" id="r-endmsg"></p>
+          <p class="r-endstate" id="r-endstate"></p>
+          <button class="r-btn" id="r-again" type="button">العب مرة أخرى</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p class="name" id="owner"></p>
@@ -110,5 +148,6 @@
 <script src="robot.js"></script>
 <script src="chat.js?v=4"></script>
 <script src="journey.js?v=3"></script>
+<script src="rescue.js?v=1"></script>
 </body>
 </html>
