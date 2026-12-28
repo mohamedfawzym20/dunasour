@@ -175,9 +175,9 @@
 
 @media (max-width:560px){
   .zstage{flex-direction:column}
-  .zlens{width:min(92vw,400px)}
-  .zrobot{flex-direction:row;align-items:center;gap:10px;max-width:92vw}
-  .zrobot__bubble{flex:1 1 auto}
+  .zlens{width:min(84vw,340px)}
+  .zrobot{flex-direction:row;align-items:center;gap:8px;max-width:92vw;justify-content:flex-end}
+  .zrobot__bubble{flex:0 1 auto;max-width:64%;margin-inline-start:auto}
   .zrobot__bubble::after{inset-inline-start:auto;inset-inline-end:24px;bottom:auto;top:-8px;
     border:0;border-inline-start:1px solid rgba(56,189,248,.35);border-top:1px solid rgba(56,189,248,.35)}
   .zrobot__bot{width:70px;order:2}
