@@ -100,7 +100,10 @@
   }
   function syncSound(name) {
     if (!running) { stopSound(); return; }
-    playSound(soundFor(name));
+    var k = soundFor(name);
+    /* المراحل اللي من غير صوت (ترسيب وخمول) لازم تسكت الصوت اللي قبلها فورًا */
+    if (!k) { stopSound(); return; }
+    playSound(k);
   }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
