@@ -315,8 +315,7 @@
       } else {
         html += '<p class="c-out__num">' + esc(r.value) + (r.unit ? '<small>' + esc(r.unit) + '</small>' : '') + '</p>' +
           '<div class="c-box ' + tone(r.state.tone) + '">' +
-          '<p class="c-box__t">' + esc(r.state.label) + '</p>' +
-          '<p class="c-box__a">المفروض تعمل ايه</p></div>';
+          '<p class="c-box__t">' + esc(r.state.label) + '</p></div>';
       }
 
       if (r.extra && r.extra.length) {
