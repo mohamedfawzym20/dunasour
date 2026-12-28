@@ -41,8 +41,7 @@ body.locked .ctl-head h1{display:none}
   </div>
   <div class="wrap">
     <div class="ctl-tabs" role="tablist">
-      <button type="button" role="tab" data-tab="setup" aria-selected="true">الإعداد</button>
-      <button type="button" role="tab" data-tab="main" aria-selected="false">الرئيسية</button>
+      <button type="button" role="tab" data-tab="main" aria-selected="true">الرئيسية</button>
       <button type="button" role="tab" data-tab="sections" aria-selected="false">الأقسام</button>
       <button type="button" role="tab" data-tab="station" aria-selected="false">بيانات المحطة</button>
       <button type="button" role="tab" data-tab="save" aria-selected="false">الحفظ</button>
@@ -53,36 +52,7 @@ body.locked .ctl-head h1{display:none}
 
 <main class="wrap ctl-body">
 
-  <section class="tabpane on" id="pane-setup" role="tabpanel">
-    <p class="note">اللوحة دي بتعدّل ملف واحد اسمه <b>content.json</b> في حساب GitHub بتاعك، والموقع بيقرأ منه. مفيش أي حاجة بتتحفظ غير لما تدوس «احفظ التغييرات».</p>
-
-    <div class="item">
-      <div class="item__head"><b>١) المفتاح</b></div>
-      <p class="note">المفتاح جاهز — اطلبه مني لو مش معاك، أو امسح القديم واعمل واحد جديد لو حبيت.</p>
-      <p class="note">المفتاح ده اسمه «توكن» وبيسمح للوحة تكتب في مستودع الموقع بس. بيتخزن في متصفحك انت، ومحدش تاني بيشوفه.</p>
-      <p class="note">المفتاح ده بيتجدد كل فترة، لو وقف الحفظ كلمني.</p>
-    </div>
-
-    <div class="item">
-      <div class="item__head"><b>٢) الصق التوكن هنا</b></div>
-      <div class="field">
-        <span>التوكن</span>
-        <input type="password" id="token-input" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-      </div>
-      <div class="ctl-actions">
-        <button type="button" class="mbtn primary" id="token-save">اتصال</button>
-        <button type="button" class="mbtn danger" id="token-clear">امسح التوكن من المتصفح</button>
-      </div>
-      <div id="setup-msg"></div>
-    </div>
-
-    <div class="item">
-      <div class="item__head"><b>إيه اللي بيحمي الموقع؟</b></div>
-      <p class="note">الحماية الحقيقية هي التوكن: أي حد يفتح الرابط ده من غير توكن مايقدرش يحفظ أي تغيير، والتوكن بيقدر يكتب في مستودع الموقع ده بس. متبعتش التوكن لحد، ولو حسيت إنه اتكشف امسحه من GitHub واعمل واحد جديد.</p>
-    </div>
-  </section>
-
-  <section class="tabpane" id="pane-main" role="tabpanel">
+  <section class="tabpane on" id="pane-main" role="tabpanel">
     <div class="item">
       <div class="item__head"><b>عنوان الموقع</b></div>
       <div class="field"><span>العنوان</span><input type="text" id="f-title"></div>
@@ -150,6 +120,6 @@ body.locked .ctl-head h1{display:none}
 
 <div class="sheet" id="sheet"><div class="sheet__in" id="sheet-in"></div></div>
 
-<script src="control.js?v=2"></script>
+<script src="control.js?v=3"></script>
 </body>
 </html>
