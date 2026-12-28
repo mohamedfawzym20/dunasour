@@ -13,7 +13,26 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="control">
+<body data-page="control" class="locked">
+<style>
+body.locked main, body.locked .ctl-tabs, body.locked .ctl-status {display:none !important}
+#gate{max-width:420px;margin:12vh auto;padding:22px;border-radius:18px;background:#0b2340;border:1px solid rgba(56,189,248,.28);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+#gate h2{margin:0 0 6px;font-size:20px;color:#e8f6ff}
+#gate p{margin:0 0 16px;font-size:14px;color:#9fc3dd;line-height:1.7}
+#gate input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(56,189,248,.35);background:#071a2f;color:#eaf7ff;font:inherit;font-size:16px}
+#gate button{margin-top:12px;width:100%;padding:13px;border-radius:12px;border:0;background:#0ea5e9;color:#04202f;font:inherit;font-weight:800;font-size:16px}
+#gate .err{color:#ffb4b4;font-size:14px;margin-top:10px;min-height:18px}
+</style>
+<div id="gate" dir="rtl">
+  <h2>لوحة تحكم موقع دناصور</h2>
+  <p>اكتب كلمة السر للدخول.</p>
+  <form id="gate-form" autocomplete="off">
+    <input type="password" id="gate-pass" placeholder="كلمة السر" autocomplete="current-password">
+    <button type="submit">دخول</button>
+  </form>
+  <div class="err" id="gate-err"></div>
+</div>
+
 
 <header class="ctl-head">
   <div class="wrap ctl-head__in">
