@@ -350,7 +350,9 @@
     rafId = requestAnimationFrame(step);
   }
 
+  var touched = false;
   range.addEventListener('input', function () {
+    touched = true;
     stopAnim();
     render(parseFloat(range.value));
   });
@@ -364,7 +366,7 @@
   /* ---------------- حركة المنزلق التعريفية مرة واحدة ---------------- */
   var demoDone = false;
   function demo() {
-    if (demoDone) return;
+    if (demoDone || touched) return;
     demoDone = true;
     animateTo(150, 900);
     setTimeout(function () { animateTo(0, 900); }, 1050);
