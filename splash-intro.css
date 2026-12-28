@@ -13,6 +13,9 @@
   transform:translateX(-50%) translateY(var(--si-lift,-18vh)) scale(var(--si-scale,1.9));
   filter:drop-shadow(0 26px 44px rgba(0,0,0,.55))}
 
+/* المسرح بيرتفع فوق الستارة عشان الروبوت يفضل ناصع مش مظلل */
+.splash.si-armed .splash__stage{position:relative;z-index:3}
+
 /* ستارة خفيفة تحت الروبوت عشان النص اللي وراه ميزاحمش الرسالة */
 .si-veil{position:fixed;top:0;left:0;right:0;height:60%;z-index:1;pointer-events:none;
   opacity:0;transition:opacity .5s ease;
