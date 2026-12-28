@@ -5,11 +5,10 @@
    ============================================================ */
 (function () {
   'use strict';
-  var host = document.getElementById('calcs');
-  if (!host || window.__dunaCalcs) return;
-  window.__dunaCalcs = true;
-
+  var pick = document.getElementById('c-pick');
   var grid = document.getElementById('c-grid');
+  if (!pick || !grid || window.__dunaCalcs) return;
+  window.__dunaCalcs = true;
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
   function fmt(n, d) {
@@ -29,6 +28,8 @@
   var CARDS = [
     {
       id: 'sv30',
+      short: 'SV30',
+      icon: '<path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
       title: 'احسب SV30',
       ask: 'ادخل قيمة SV30 اللي قستها من الحوض',
       fields: [
@@ -55,6 +56,8 @@
     },
     {
       id: 'svi',
+      short: 'SVI',
+      icon: '<path d="M12 3s6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 6-10 6-10z"/>',
       title: 'احسب SVI',
       ask: 'ادخل SV30 وMLSS عشان تعرف الحمأة بتترسب كويس ولا منتفخة',
       fields: [
@@ -75,6 +78,8 @@
     },
     {
       id: 'fm',
+      short: 'F/M',
+      icon: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/>',
       title: 'احسب F/M',
       ask: 'ادخل أرقام الحمل والحوض عشان تعرف الأكل على قد البكتيريا ولا زيادة',
       fields: [
@@ -97,6 +102,8 @@
     },
     {
       id: 'bod',
+      short: 'BOD',
+      icon: '<path d="M8 3h8"/><path d="M9 3v5l-4 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-4-8V3"/><path d="M6.5 15h11"/>',
       title: 'احسب BOD',
       ask: 'ادخل BOD المدخل والمخرج، وهنقولك المدخل عالي تعمل ايه والمخرج عالي تعمل ايه',
       fields: [
@@ -131,6 +138,8 @@
     },
     {
       id: 'cod',
+      short: 'COD',
+      icon: '<path d="M3 12h4l2-6 3 12 2-6h5"/>',
       title: 'احسب COD',
       ask: 'ادخل COD المدخل والمخرج، وهنقولك المدخل عالي تعمل ايه والمخرج عالي تعمل ايه',
       fields: [
@@ -177,6 +186,8 @@
     },
     {
       id: 'srt',
+      short: 'عمر الحمأة',
+      icon: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
       title: 'احسب عمر الحمأة SRT',
       ask: 'ادخل أرقام الحوض وسحب الحمأة عشان تعرف عمر الحمأة مناسب للنترجة ولا لا',
       fields: [
@@ -200,6 +211,8 @@
     },
     {
       id: 'cl2',
+      short: 'جرعة الكلور',
+      icon: '<path d="M12 3s6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 6-10 6-10z"/><path d="M12 9v6M9 12h6"/>',
       title: 'احسب جرعة الكلور',
       ask: 'ادخل التصرف والجرعة والكلور المتبقي عشان تعرف محتاج كلور قد ايه وتزود ولا تقلل',
       fields: [
@@ -340,5 +353,63 @@
     return el;
   }
 
-  CARDS.forEach(function (c) { grid.appendChild(build(c)); });
+  /* ---------------- صفحة الحاسبات: أيقونات صغيرة تفتح الحاسبة ---------------- */
+  var cards = {};
+  var picks = {};
+  grid.classList.add('c-grid--pick');
+
+  function open(id, scroll) {
+    var card = cards[id];
+    if (!card) return;
+    Object.keys(cards).forEach(function (k) {
+      cards[k].classList.toggle('is-open', k === id);
+      if (picks[k]) picks[k].classList.toggle('is-on', k === id);
+    });
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    if (scroll !== false) {
+      setTimeout(function () {
+        var y = card.getBoundingClientRect().top + window.scrollY - 78;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }, 60);
+    }
+  }
+
+  CARDS.forEach(function (c) {
+    var node = build(c);
+    cards[c.id] = node;
+    grid.appendChild(node);
+
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'c-pick__b';
+    b.setAttribute('aria-label', 'افتح حاسبة ' + c.short);
+    b.innerHTML = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + c.icon + '</svg></span>' +
+                  '<span class="c-pick__t">' + c.short + '</span>';
+    b.addEventListener('click', function () {
+      if (cards[c.id].classList.contains('is-open')) {
+        cards[c.id].classList.remove('is-open');
+        b.classList.remove('is-on');
+        return;
+      }
+      open(c.id, true);
+    });
+    picks[c.id] = b;
+    pick.appendChild(b);
+  });
+
+  var first = (location.hash || '').replace('#', '');
+  if (first && cards[first]) open(first, false);
+
+  /* footer: نفس اسم المصمم واسم المحطة زي باقي الصفحات */
+  fetch('content.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.site) return;
+      var o = document.getElementById('owner');
+      var pl = document.getElementById('plant');
+      if (o) o.textContent = d.site.owner || '';
+      if (pl) pl.textContent = d.site.plant || '';
+      if (d.site.title) document.title = 'حاسبات المشغل — ' + d.site.plant;
+    })
+    .catch(function () {});
 })();

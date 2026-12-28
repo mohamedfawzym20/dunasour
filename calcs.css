@@ -68,3 +68,55 @@
   border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.12);color:#ffd9d9;
 }
 .c-meta{margin:0;font-size:.74rem;line-height:1.7;color:#8fb6d4}
+
+/* ---------- الكارت الكبير في الرئيسية ---------- */
+.c-hero{
+  display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--white);
+  padding:16px 15px;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(255,255,255,.045));
+  box-shadow:0 14px 30px rgba(0,0,0,.26);
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease;
+}
+.c-hero:hover,.c-hero:focus-visible{transform:translateY(-3px);border-color:rgba(34,211,238,.6);
+  background:linear-gradient(135deg,rgba(34,211,238,.24),rgba(255,255,255,.06));outline:none}
+.c-hero:active{transform:scale(.985)}
+.c-hero .ico{
+  flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(34,211,238,.24),rgba(34,211,238,.07));
+  border:1px solid rgba(34,211,238,.32);
+}
+.c-hero .ico svg{width:26px;height:26px;stroke:var(--cyan-soft);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.c-hero__b{flex:1 1 auto;min-width:0}
+.c-hero__t{display:block;font-size:1.02rem;font-weight:800;margin-bottom:2px}
+.c-hero__s{display:block;font-size:.78rem;line-height:1.7;color:var(--muted)}
+.c-hero__arrow{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--cyan-soft);opacity:.8}
+.c-hero__arrow svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- صفحة الحاسبات: أيقونات صغيرة ---------- */
+.c-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media (min-width:560px){.c-pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (min-width:900px){.c-pick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.c-pick__b{
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:right;
+  font-family:inherit;font-size:.86rem;font-weight:700;color:var(--white);cursor:pointer;
+  padding:13px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease;
+}
+.c-pick__b:hover,.c-pick__b:focus-visible{transform:translateY(-3px);border-color:rgba(34,211,238,.55);
+  background:rgba(34,211,238,.09);box-shadow:0 12px 26px rgba(0,0,0,.28);outline:none}
+.c-pick__b:active{transform:scale(.975)}
+.c-pick__b .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(34,211,238,.20),rgba(34,211,238,.06));border:1px solid rgba(34,211,238,.28)}
+.c-pick__b .ico svg{width:22px;height:22px;stroke:var(--cyan-soft);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.c-pick__b.is-on{border-color:rgba(34,211,238,.7);background:rgba(34,211,238,.14);
+  box-shadow:0 0 0 2px rgba(34,211,238,.16)}
+.c-pick__t{display:block;width:100%}
+
+/* الحاسبة المفتوحة بس هي اللي تبان */
+.c-grid--pick .c-card{display:none}
+.c-grid--pick .c-card.is-open{display:flex;animation:cIn .3s ease both}

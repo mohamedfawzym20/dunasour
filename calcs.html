@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a2f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>حاسبات المشغل — محطة معالجة دناصور</title>
+<meta name="description" content="حاسبات المشغل: SV30 و SVI و F/M و BOD و COD وعمر الحمأة وجرعة الكلور">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="robot.css">
+<link rel="stylesheet" href="chat.css?v=3">
+<link rel="stylesheet" href="calcs.css?v=2">
+</head>
+<body data-page="calcs">
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      الرئيسية
+    </a>
+    <span class="topbar__title">حاسبات المشغل</span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <h1 class="ptitle">حاسبات المشغل</h1>
+    <p class="plead">اختار الحاسبة من الأيقونات، دخل أرقامك، ودوس احسب — والروبوت هيقولك النتيجة والمفروض تعمل ايه.</p>
+    <div class="c-pick" id="c-pick" aria-label="اختيار الحاسبة"></div>
+    <div class="c-grid" id="c-grid"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="name" id="owner"></p>
+    <p class="plant" id="plant"></p>
+  </div>
+</footer>
+
+<script src="calcs.js?v=3"></script>
+<script src="robot.js"></script>
+<script src="chat.js?v=4"></script>
+</body>
+</html>
