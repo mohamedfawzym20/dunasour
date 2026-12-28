@@ -1,0 +1,40 @@
+/* ============================================================
+   إنترو الروبوت على الصفحة الترحيبية — splash-intro.css
+   ملف مستقل: لو اتشال سطر الـ CSS وسطر الـ JS من index.html
+   الصفحة الترحيبية بترجع زي ما كانت بالظبط.
+   ============================================================ */
+
+/* بنوقف الطفو ونخلي الحركة بانتقال ناعم عشان الطلوع والنزول */
+.splash.si-armed .splash__robot{
+  animation:none;
+  transition:transform .95s cubic-bezier(.34,.02,.26,1), filter .6s ease}
+
+.splash.si-big .splash__robot{
+  transform:translateX(-50%) translateY(var(--si-lift,-18vh)) scale(var(--si-scale,1.9));
+  filter:drop-shadow(0 26px 44px rgba(0,0,0,.55))}
+
+/* فقاعة رسالة الترحيب */
+.si-say{position:fixed;left:50%;z-index:5;width:min(88vw,420px);
+  padding:14px 18px;border-radius:18px;text-align:center;
+  font-family:inherit;font-size:clamp(.95rem,3.9vw,1.1rem);font-weight:700;
+  line-height:1.8;color:var(--white,#fff);
+  background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+  border:1px solid rgba(180,230,255,.34);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 18px 40px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.28);
+  opacity:0;transform:translate(-50%,12px);pointer-events:none;
+  transition:opacity .45s ease, transform .45s ease}
+
+.si-say.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* سن صغير فوق الفقاعة بيشاور على الروبوت */
+.si-say::before{content:"";position:absolute;top:-8px;left:50%;width:15px;height:15px;
+  border-radius:3px 0 0 0;background:rgba(255,255,255,.15);
+  border-left:1px solid rgba(180,230,255,.34);border-top:1px solid rgba(180,230,255,.34);
+  transform:translateX(-50%) rotate(45deg)}
+
+@media (prefers-reduced-motion:reduce){
+  .splash.si-armed .splash__robot{transition:transform .35s linear}
+  .si-say{transition:opacity .25s linear;transform:translate(-50%,0)}
+}
