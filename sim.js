@@ -51,6 +51,47 @@
   var vals = { aer: DEFAULTS.aer, set: DEFAULTS.set, spd: DEFAULTS.spd };
   var raf = 0, t0 = 0, running = false;
 
+  /* ---------- أصوات مراحل المحاكي ---------- */
+  var SND = {
+    fill: 'audio/sbr-fill.ogg',
+    aeration: 'audio/sbr-aeration.ogg',
+    outflow: 'audio/sbr-outflow.ogg'
+  };
+  var sounds = {};
+  var curSound = '';
+  function soundFor(name) {
+    if (name === 'ملء') return 'fill';
+    if (name === 'تهوية') return 'aeration';
+    if (name === 'سحب') return 'outflow';
+    return '';
+  }
+  function stopSound() {
+    for (var k in sounds) {
+      if (!Object.prototype.hasOwnProperty.call(sounds, k)) continue;
+      try { sounds[k].pause(); sounds[k].currentTime = 0; } catch (e) {}
+    }
+    curSound = '';
+  }
+  function playSound(key) {
+    if (!key || curSound === key) return;
+    stopSound();
+    var a = sounds[key];
+    if (!a) {
+      try { a = new Audio(SND[key]); } catch (e) { return; }
+      a.loop = true;
+      a.preload = 'auto';
+      a.volume = 0.35;
+      sounds[key] = a;
+    }
+    curSound = key;
+    try {
+      a.currentTime = 0;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+  function syncSound(name) { playSound(soundFor(name)); }
+
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function showClock(ms) {
     var sec = Math.min(DUR, Math.max(0, ms)) / 1000;
@@ -96,6 +137,7 @@
   function paint(pi, p) {
     var level = 0.18, sl = 0.06, mx = 0.55, bub = 0, din = 0, dout = 0, decTop = 0.18;
     var ph = PHASES[pi].name;
+    syncSound(ph);
 
     if (ph === 'ملء') {
       level = 0.18 + 0.64 * p; sl = 0.05 + 0.09 * p; mx = 0.6; din = 1;
@@ -193,6 +235,7 @@
 
   function finish() {
     running = false;
+    stopSound();
     cancelAnimationFrame(raf);
     raf = 0;
     showClock(DUR);
@@ -252,6 +295,7 @@
     syncLabels();
     cancelAnimationFrame(raf);
     running = false;
+    stopSound();
     raf = 0;
     runBtn.disabled = false;
     runBtn.textContent = 'شغل الدورة';

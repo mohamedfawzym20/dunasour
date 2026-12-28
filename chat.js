@@ -23,7 +23,7 @@
   var GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
 
   var SYSTEM_PROMPT = [
-    'انت «مساعد المحطة» — مساعد ذكي لموقع محطة معالجة مياه الصرف الصحي بدناصور (محطة معالجة ثانوية بنظام الحمأة المنشطة SBR).',
+    'انت «مساعد ذكاء اصطناعي» — مساعد ذكي لموقع محطة معالجة مياه الصرف الصحي بدناصور (محطة معالجة ثانوية بنظام الحمأة المنشطة SBR).',
     'قواعدك:',
     '1) ردّك بالعربي باللهجة المصرية البسيطة، من سطرين لخمسة سطور كحد أقصى، من غير مقدمات ولا حشو.',
     '2) اشرح المصطلحات العلمية ببساطة: COD و BOD و TSS و SBR والحمأة والكلور والتطهير والنيتروجين والفوسفات وغيرها.',
@@ -148,13 +148,13 @@
 
   var panel = el('div', 'dq-panel');
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', 'مساعد المحطة');
+  panel.setAttribute('aria-label', 'مساعد ذكاء اصطناعي');
   var head = el('div', 'dq-head');
   var avatar = el('div', 'dq-avatar');
   avatar.appendChild(svg('<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/>'));
   var titles = el('div', 'dq-titles');
-  titles.appendChild(el('p', 'dq-title', 'مساعد المحطة'));
-  titles.appendChild(el('p', 'dq-sub', 'اسأل وأنا أجاوب — اكتب سؤالك أو اختار من اللي تحت'));
+  titles.appendChild(el('p', 'dq-title', 'مساعد ذكاء اصطناعي'));
+  titles.appendChild(el('p', 'dq-sub', 'اسأل وأنا أجاوب — اكتب سؤالك'));
   var closeBtn = el('button', 'dq-close');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'إغلاق الدردشة');
@@ -165,10 +165,6 @@
 
   var body = el('div', 'dq-body');
   body.setAttribute('aria-live', 'polite');
-  var foot = el('div', 'dq-foot');
-  var moreBtn = el('button', 'dq-more', 'أسئلة تانية');
-  moreBtn.type = 'button';
-  foot.appendChild(moreBtn);
 
   var inWrap = el('div', 'dq-in');
   var field = el('input', 'dq-field');
@@ -188,7 +184,6 @@
   panel.appendChild(head);
   panel.appendChild(body);
   panel.appendChild(inWrap);
-  panel.appendChild(foot);
   document.body.appendChild(panel);
 
   var data = null;
@@ -260,7 +255,7 @@
   function failText(status) {
     if (status === 429) return 'الدردشة وقفت مؤقتًا لأن حد الاستخدام اليومي خلص. تقدر تستخدم بنك الأسئلة اللي تحت.';
     if (status === 400 || status === 401 || status === 403) return 'الدردشة مش متاحة دلوقتي. استخدم بنك الأسئلة اللي تحت.';
-    return 'معلش، حصلت مشكلة مؤقتة في الرد. جرّب تاني بعد لحظة، أو استخدم بنك الأسئلة اللي تحت.';
+    return 'معلش، حصلت مشكلة مؤقتة في الرد. جرّب تاني بعد لحظة، أو جرّب تسأل تاني بعد لحظة.';
   }
   function finish() {
     busy = false;
@@ -335,10 +330,7 @@
     panel.classList.add('is-on');
     scrim.classList.add('is-on');
     if (!body.childNodes.length) {
-      loadQA(function (d) {
-        addMsg('bot', d.intro || 'اختر سؤال.');
-        renderChips();
-      });
+      addMsg('bot', 'أهلاً بيك. اكتب سؤالك عن المحطة أو عن معالجة المياه، وأنا أجاوبك على طول.');
     }
     setTimeout(function () { if (open) body.focus && body.focus(); }, 300);
   }
@@ -372,10 +364,6 @@
 
   teaser.addEventListener('click', openChat);
   closeBtn.addEventListener('click', closeChat);
-  moreBtn.addEventListener('click', function () {
-    renderChips();
-    scrollBottom();
-  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && open) closeChat();
   }, true);

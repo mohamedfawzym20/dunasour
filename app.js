@@ -28,6 +28,7 @@
   var PH_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>';
 
   var FB_PATH = '<path d="M13.6 21v-7.1h2.4l.4-2.9h-2.8V9.1c0-.8.2-1.4 1.4-1.4h1.5V5.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.2H8.1v2.9h2.5V21h3z"/>';
+  var WA_PATH = '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.13c-.24.68-1.4 1.3-1.93 1.36-.53.06-1.03.08-1.65-.12-.38-.12-.87-.28-1.5-.55-2.64-1.14-4.36-3.8-4.5-3.97-.13-.18-1.07-1.42-1.07-2.71 0-1.29.68-1.92.92-2.19.24-.26.53-.33.71-.33.18 0 .35 0 .51.01.16.01.38-.06.6.45.22.53.75 1.83.82 1.96.07.13.11.28.02.45-.09.18-.13.29-.26.45-.13.15-.28.35-.4.47-.13.13-.27.27-.12.53.15.26.66 1.09 1.42 1.77.98.87 1.8 1.14 2.06 1.27.26.13.41.11.56-.07.15-.18.65-.76.82-1.02.18-.26.35-.22.59-.13.24.09 1.53.72 1.79.85.26.13.44.2.5.31.06.11.06.63-.18 1.31z"/>';
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -485,6 +486,22 @@
     }
     var pl = document.getElementById('plant');
     if (pl) pl.textContent = s.plant || '';
+
+    /* زرار «تواصل» بواتساب تحت اسم صاحب الموقع في آخر الصفحة */
+    var footWrap = (pl && pl.parentNode) || (o && o.parentNode);
+    if (footWrap && !footWrap.querySelector('.wa-contact')) {
+      var wa = el('a', 'wa-contact');
+      wa.href = 'https://wa.me/201101318719';
+      wa.target = '_blank';
+      wa.rel = 'noopener noreferrer';
+      wa.setAttribute('aria-label', 'تواصل معنا على واتساب');
+      var wi = el('span', 'wa-contact__ico');
+      wi.setAttribute('aria-hidden', 'true');
+      wi.innerHTML = '<svg viewBox="0 0 24 24">' + WA_PATH + '</svg>';
+      wa.appendChild(wi);
+      wa.appendChild(el('span', 'wa-contact__t', 'تواصل'));
+      footWrap.appendChild(wa);
+    }
   }
 
   /* ---------- pages ---------- */
