@@ -138,3 +138,27 @@
 }
 .sim-warnbox{margin:10px 0 0;padding:11px 12px;border-radius:12px;font-size:.79rem;line-height:1.8;
   color:#ffe9b8;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.5)}
+
+/* ---------- تلميح «انزل تحت وشوف نتيجة الدورة» ---------- */
+.sim-hint{
+  position:sticky; bottom:10px; z-index:6;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; margin:14px 0 0; padding:10px 14px;
+  border-radius:999px; border:1px solid rgba(34,211,238,.5);
+  background:linear-gradient(160deg,rgba(13,43,78,.97),rgba(8,36,63,.97));
+  color:#eaf9ff; font-family:inherit; font-size:.84rem; font-weight:800; line-height:1.45;
+  text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  box-shadow:0 12px 26px rgba(0,0,0,.42), 0 0 0 1px rgba(127,240,255,.07) inset;
+  animation:simHintIn .45s ease both;
+}
+.sim-hint[hidden]{display:none}
+.sim-hint.is-off{animation:simHintOut .3s ease both}
+.sim-hint__arrow{display:inline-block;font-size:1rem;line-height:1;color:var(--cyan-soft,#7ff0ff);
+  animation:simHintBob 1.9s ease-in-out infinite}
+.sim-hint:active{transform:scale(.99)}
+@keyframes simHintIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes simHintOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px)}}
+@keyframes simHintBob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){
+  .sim-hint,.sim-hint__arrow{animation:none}
+}

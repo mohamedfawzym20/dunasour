@@ -18,6 +18,7 @@
   var aerIn = $('#sim-aer'), setIn = $('#sim-set'), spdIn = $('#sim-spd');
   var aerVal = $('#sim-aer-v'), setVal = $('#sim-set-v'), spdVal = $('#sim-spd-v');
   var runBtn = $('#sim-run'), resetBtn = $('#sim-reset'), result = $('#sim-result');
+  var hint = $('#sim-hint');
 
   var PHASES = [
     { name: 'ملء', frac: 0.16, say: 'المياه داخلة والحوض بيتملى شوية بشوية' },
@@ -54,6 +55,42 @@
   function showClock(ms) {
     var sec = Math.min(DUR, Math.max(0, ms)) / 1000;
     clockEl.textContent = '00:' + pad(Math.floor(sec));
+  }
+
+  /* ---------- تلميح «انزل تحت» ---------- */
+  var hintTimer = 0;
+  var io = null;
+  function hideHint() {
+    if (!hint || hint.hidden) return;
+    hint.classList.add('is-off');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () {
+      hint.hidden = true;
+      hint.classList.remove('is-off');
+    }, 300);
+  }
+  function showHint() {
+    if (!hint) return;
+    clearTimeout(hintTimer);
+    hint.classList.remove('is-off');
+    hint.hidden = false;
+  }
+  if (hint && result && window.IntersectionObserver) {
+    io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) hideHint();
+      }
+    }, { threshold: 0.15 });
+    io.observe(result);
+  }
+  if (hint) {
+    hint.addEventListener('click', function () {
+      hideHint();
+      if (result && result.scrollIntoView) {
+        try { result.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        catch (e) { result.scrollIntoView(); }
+      }
+    });
   }
 
   function paint(pi, p) {
@@ -174,6 +211,8 @@
     html += '<p class="sim-warnbox">النتيجة دي تعليمية بأزمنة عامة، ومش حكم على تشغيل أي محطة حقيقية، لأن الحكم الصح بيتوقف على حجم الحوض وعمقه والحمل وحالة المياه الخام الداخلة للحوض.</p>';
     result.innerHTML = html;
     result.hidden = false;
+    var inView = result.getBoundingClientRect().top < (window.innerHeight - 40);
+    if (inView) hideHint(); else showHint();
     sayEl.textContent = r.allGood
       ? 'دورة مظبوطة، مياه صافية وأمونيا منخفضة وحمأة مستقرة'
       : 'شوف النتيجة تحت، في حاجة محتاجة تظبيط';
@@ -182,6 +221,7 @@
   function run() {
     if (running) return;
     running = true;
+    hideHint();
     result.hidden = true;
     result.innerHTML = '';
     runBtn.disabled = true;
@@ -215,6 +255,7 @@
     raf = 0;
     runBtn.disabled = false;
     runBtn.textContent = 'شغل الدورة';
+    hideHint();
     result.hidden = true;
     result.innerHTML = '';
     phaseEl.textContent = 'ملء';
