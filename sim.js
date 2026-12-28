@@ -72,17 +72,25 @@
     }
     curSound = '';
   }
+  function getAudio(key) {
+    var a = sounds[key];
+    if (a) return a;
+    try { a = new Audio(SND[key]); } catch (e) { return null; }
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = 0.7;
+    sounds[key] = a;
+    return a;
+  }
+  /* نحمّل التلاتة بدري عشان الصوت يبدأ في أول لحظة في المرحلة بدون تأخير */
+  function primeSounds() {
+    getAudio('fill'); getAudio('aeration'); getAudio('outflow');
+  }
   function playSound(key) {
     if (!key || curSound === key) return;
     stopSound();
-    var a = sounds[key];
-    if (!a) {
-      try { a = new Audio(SND[key]); } catch (e) { return; }
-      a.loop = true;
-      a.preload = 'auto';
-      a.volume = 0.35;
-      sounds[key] = a;
-    }
+    var a = getAudio(key);
+    if (!a) return;
     curSound = key;
     try {
       a.currentTime = 0;
@@ -90,7 +98,10 @@
       if (pr && pr.catch) pr.catch(function () {});
     } catch (e) {}
   }
-  function syncSound(name) { playSound(soundFor(name)); }
+  function syncSound(name) {
+    if (!running) { stopSound(); return; }
+    playSound(soundFor(name));
+  }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function showClock(ms) {
@@ -264,6 +275,7 @@
   function run() {
     if (running) return;
     running = true;
+    primeSounds();
     hideHint();
     result.hidden = true;
     result.innerHTML = '';

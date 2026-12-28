@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="journey.css?v=3">
 <link rel="stylesheet" href="rescue.css?v=3">
 <link rel="stylesheet" href="calcs.css?v=2">
-<link rel="stylesheet" href="sim.css?v=5">
+<link rel="stylesheet" href="sim.css?v=6">
 <link rel="stylesheet" href="splash.css?v=3">
 </head>
 <body data-page="home">
@@ -119,6 +119,10 @@
           <div class="sim-diffusers" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="sim-pipe sim-pipe--in" id="sim-in" aria-hidden="true"><span></span></div>
           <div class="sim-pipe sim-pipe--out" id="sim-out" aria-hidden="true"><span></span></div>
+          <button class="sim-hint" id="sim-hint" type="button" hidden>
+            <span class="sim-hint__arrow" aria-hidden="true">↓</span>
+            <span class="sim-hint__txt">انزل تحت وشوف نتيجة الدورة</span>
+          </button>
         </div>
       </div>
 
@@ -145,11 +149,6 @@
           <button class="sim-btn sim-btn--ghost" id="sim-reset" type="button">رجع الأزمنة الطبيعية</button>
         </div>
       </div>
-
-      <button class="sim-hint" id="sim-hint" type="button" hidden>
-        <span class="sim-hint__arrow" aria-hidden="true">↓</span>
-        <span class="sim-hint__txt">انزل تحت وشوف نتيجة الدورة</span>
-      </button>
 
       <div class="sim-result" id="sim-result" hidden></div>
       <p class="sim-foot">دي محاكاة تعليمية توضيحية، والأزمنة المناسبة بتتحدد حسب حمل وتصميم كل محطة.</p>
@@ -223,6 +222,6 @@
 <script src="chat.js?v=5"></script>
 <script src="journey.js?v=3"></script>
 <script src="rescue.js?v=2"></script>
-<script src="sim.js?v=5"></script>
+<script src="sim.js?v=6"></script>
 </body>
 </html>
