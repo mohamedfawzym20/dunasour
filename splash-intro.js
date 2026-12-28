@@ -1,8 +1,8 @@
 /* إنترو الروبوت على الصفحة الترحيبية (ملف مستقل تمامًا).
-   الروبوت بيطير ويبقى كبير، رسالة الترحيب تظهر تحته، تستنى شوية،
-   وبعدين يرجع يطير وينزل يقف قدام البوابة تاني. من غير أي صوت.
-   لو الملف ده اتشال من index.html (سطر الـ CSS وسطر الـ JS) الشاشة
-   بترجع زي ما كانت بالظبط. */
+   وقت الإنترو: الرسالة القديمة وصورة البوابة يختفوا بنعومة، الروبوت يطير
+   ويكبر، فقاعة الترحيب تظهر تحته، وبعدين كل حاجة ترجع زي الأصل.
+   من غير أي صوت. لو الملف ده اتشال من index.html (سطر CSS وسطر JS)
+   الشاشة بترجع زي ما كانت بالظبط. */
 (function () {
   'use strict';
   var root = document.getElementById('splash');
@@ -15,8 +15,8 @@
 
   var timers = [];
   var bubble = null;
-  var veil = null;
   var stopped = false;
+  var faded = [];
 
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -27,33 +27,40 @@
     return t;
   }
 
-  function clearIt() {
+  function fadeOut(el) {
+    if (!el) return;
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.transition = 'opacity ' + (reduce ? '.25s' : '.5s') + ' ease';
+    el.style.opacity = '0';
+    faded.push(el);
+  }
+
+  function fadeIn(el) {
+    if (!el) return;
+    el.style.opacity = '1';
+  }
+
+  function cleanup() {
     stopped = true;
     for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
     timers.length = 0;
     root.classList.remove('si-big');
     root.classList.remove('si-armed');
     if (bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble);
-    if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
     bubble = null;
-    veil = null;
+    for (var j = 0; j < faded.length; j++) {
+      faded[j].style.opacity = '1';
+      faded[j].style.transition = '';
+    }
+    faded.length = 0;
     robot.style.removeProperty('--si-scale');
     robot.style.removeProperty('--si-lift');
   }
 
-  /* الدوس على «ادخل» في أي لحظة بيلغي الإنترو ويسيب الشاشة تخرج زي ما هي */
-  if (btn) btn.addEventListener('click', function () { if (!stopped) clearIt(); }, true);
-  document.addEventListener('keydown', function () { if (!stopped) clearIt(); }, true);
-
-  function makeVeil() {
-    var v = document.createElement('div');
-    v.className = 'si-veil';
-    v.setAttribute('aria-hidden', 'true');
-    var holder = root.querySelector('.splash__in') || root;
-    holder.appendChild(v);
-    requestAnimationFrame(function () { v.classList.add('is-on'); });
-    return v;
-  }
+  /* الدوس على «ادخل» في أي لحظة بيلغي الإنترو ويرجّع كل حاجة زي الأصل */
+  if (btn) btn.addEventListener('click', function () { if (!stopped) cleanup(); }, true);
+  document.addEventListener('keydown', function () { if (!stopped) cleanup(); }, true);
 
   function makeBubble() {
     var b = document.createElement('div');
@@ -77,7 +84,6 @@
 
     bubble = makeBubble();
     var bh = bubble.getBoundingClientRect().height || 130;
-    var gap = 12;
     var bubbleTop = Math.max(vh * 0.42, limitBottom - bh);
     bubble.style.top = Math.round(bubbleTop) + 'px';
 
@@ -86,18 +92,22 @@
     var target = Math.min(vw * 0.74, 300);
     var scale = Math.max(1.05, Math.min(2.1, target / r.width));
     var h2 = r.height * scale;
-    var origin = r.top + r.height * 0.96;        /* نقطة التثبيت: تحت الروبوت */
-    var bottomNow = origin + 0.04 * h2;          /* حد الروبوت من تحت بعد التكبير */
-    var wantBottom = bubbleTop - gap;            /* نقف فوق الفقاعة */
-    var lift = bottomNow - wantBottom;           /* موجب = يطلع لفوق */
-    var maxLift = (origin - 0.96 * h2) - 10;     /* متطلعش برة الشاشة من فوق */
+    var origin = r.top + r.height * 0.96;
+    var bottomNow = origin + 0.04 * h2;
+    var wantBottom = bubbleTop - 12;
+    var lift = bottomNow - wantBottom;
+    var maxLift = (origin - 0.96 * h2) - 10;
     if (lift > maxLift) lift = Math.max(0, maxLift);
 
     robot.style.setProperty('--si-scale', scale.toFixed(3));
     robot.style.setProperty('--si-lift', (-lift).toFixed(1) + 'px');
 
     root.classList.add('si-armed');
-    veil = makeVeil();
+
+    /* الرسالة القديمة وصورة البوابة يختفوا عشان الشاشة تبقى للروبوت ورسالته */
+    fadeOut(root.querySelector('.splash__eyebrow'));
+    fadeOut(root.querySelector('.splash__msg'));
+    fadeOut(root.querySelector('.splash__photo'));
 
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -105,10 +115,15 @@
       });
     });
 
-    later(function () { if (bubble) bubble.classList.add('is-on'); }, reduce ? 260 : 820);
+    later(function () { if (bubble) bubble.classList.add('is-on'); }, reduce ? 300 : 820);
     later(function () { if (bubble) bubble.classList.remove('is-on'); }, 5750);
     later(function () { root.classList.remove('si-big'); }, 6200);
-    later(function () { if (veil) veil.classList.remove('is-on'); }, 6200);
+    later(function () {
+      /* الروبوت رجع مكانه: الرسالة القديمة والصورة يرجعوا زي الأصل */
+      fadeIn(root.querySelector('.splash__eyebrow'));
+      fadeIn(root.querySelector('.splash__msg'));
+      fadeIn(root.querySelector('.splash__photo'));
+    }, 6400);
     later(function () {
       if (bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble);
       bubble = null;
@@ -119,9 +134,9 @@
       robot.style.removeProperty('--si-lift');
     }, 7350);
     later(function () {
-      if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
-      veil = null;
-    }, 7800);
+      for (var j = 0; j < faded.length; j++) faded[j].style.transition = '';
+      faded.length = 0;
+    }, 7900);
   }
 
   /* بعد ما عناصر الشاشة تطلع (fade + rise) نبدأ */
