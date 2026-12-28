@@ -1,0 +1,137 @@
+/* ============================================================
+   محاكي دورة SBR — sim.css
+   حوض مرسوم من الجنب بيمشي بمراحل الدورة، والزائر يظبط الأزمنة
+   ============================================================ */
+.sim{padding:clamp(30px,7vh,58px) 0 clamp(26px,6vh,48px)}
+.sim-lead{margin:-6px 0 18px;color:var(--muted);font-size:.9rem;line-height:1.85;max-width:56ch}
+
+.sim-card{
+  padding:14px 13px 15px;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(34,211,238,.06),rgba(255,255,255,.03));
+  box-shadow:0 14px 30px rgba(0,0,0,.26);
+}
+
+/* ---------- رأس المرحلة ---------- */
+.sim-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sim-phase{margin:0;font-size:1.25rem;font-weight:800;color:var(--white)}
+.sim-clock{
+  font-variant-numeric:tabular-nums;font-weight:800;font-size:.92rem;color:var(--cyan-soft);
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);
+  padding:5px 10px;border-radius:10px;letter-spacing:.04em;
+}
+
+.sim-steps{display:flex;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.sim-steps li{
+  flex:1 1 0;min-width:0;text-align:center;font-size:.66rem;font-weight:700;color:var(--muted);
+  padding:6px 2px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  transition:background .25s ease,color .25s ease,border-color .25s ease,transform .25s ease;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sim-steps li.is-on{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.6);color:#eaf9ff;transform:translateY(-1px)}
+.sim-steps li.is-done{background:rgba(34,211,238,.08);color:#bfe9f7}
+
+/* ---------- الحوض ---------- */
+.sim-tankwrap{position:relative;padding:0 22px}
+.sim-tank{
+  position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;
+  border:2px solid rgba(120,214,255,.34);
+  background:linear-gradient(180deg,#0a2138,#0c2c49);
+  box-shadow:inset 0 10px 26px rgba(0,0,0,.45);
+}
+.sim-water{position:absolute;left:0;right:0;bottom:0;height:18%;
+  background:linear-gradient(180deg,#2fb4e0,#1a76a8);transition:height .12s linear}
+.sim-mix{position:absolute;inset:0;background:linear-gradient(180deg,#a9793f,#8a5f2c);opacity:0;
+  transition:opacity .4s ease;mix-blend-mode:normal}
+.sim-sludge{position:absolute;left:0;right:0;bottom:0;height:0;
+  background:linear-gradient(180deg,#9b6a34,#6d4620);border-radius:14px 14px 0 0;
+  box-shadow:0 -6px 18px rgba(0,0,0,.28);transition:height .12s linear}
+.sim-bubbles{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .3s ease}
+.sim-bubbles span{
+  position:absolute;bottom:6px;width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,.85);box-shadow:0 0 6px rgba(255,255,255,.5);
+  animation:simRise 1.6s linear infinite;
+}
+@keyframes simRise{0%{transform:translateY(0) scale(.7);opacity:.2}
+  35%{opacity:.95}100%{transform:translateY(-190px) scale(1.05);opacity:0}}
+.sim-decanter{position:absolute;left:9%;right:9%;height:9px;bottom:80%;border-radius:6px;
+  background:linear-gradient(180deg,#e6f6ff,#9ec7e2);box-shadow:0 2px 8px rgba(0,0,0,.35);
+  transition:bottom .12s linear}
+.sim-decanter::after{content:"";position:absolute;left:-16px;top:1px;width:16px;height:6px;
+  border-radius:4px;background:linear-gradient(90deg,#9ec7e2,#e6f6ff)}
+.sim-diffusers{position:absolute;left:8%;right:8%;bottom:4px;display:flex;justify-content:space-between}
+.sim-diffusers i{display:block;width:22%;height:6px;border-radius:4px;background:rgba(180,220,240,.45)}
+.sim-pipe{position:absolute;top:0;width:14px;border-radius:4px;background:rgba(160,205,230,.5);opacity:0;transition:opacity .3s ease}
+.sim-pipe--in{right:-16px;height:42%}
+.sim-pipe--out{left:-16px;height:46%}
+.sim-pipe.is-on{opacity:1}
+.sim-pipe span{position:absolute;left:2px;right:2px;height:8px;border-radius:3px;
+  background:linear-gradient(90deg,#7fd7f2,#2fb4e0);animation:simFlow .8s linear infinite}
+.sim-pipe--in span{top:0}
+.sim-pipe--out span{bottom:0}
+@keyframes simFlow{0%{opacity:.25;transform:translateY(0)}50%{opacity:1}100%{opacity:.25;transform:translateY(6px)}}
+.sim-pipe--out.is-dirty span{background:linear-gradient(90deg,#a9793f,#6d4620)}
+
+/* ---------- الروبوت ---------- */
+.sim-robot{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
+.sim-robot img{width:58px;height:auto;flex:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.sim-say{
+  position:relative;flex:1 1 auto;min-width:0;margin:0;padding:9px 12px;border-radius:13px;
+  font-size:.82rem;line-height:1.7;color:#eaf7ff;
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.34);
+}
+
+/* ---------- التحكم ---------- */
+.sim-ctrls{display:grid;gap:12px;margin-top:14px}
+.sim-ctrl{display:block}
+.sim-ctrl__top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.sim-ctrl__lbl{font-size:.84rem;font-weight:700;color:#cfe6f8}
+.sim-ctrl__val{font-size:.84rem;font-weight:800;color:var(--cyan-soft);font-variant-numeric:tabular-nums}
+.sim-ctrl input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0;direction:ltr;
+}
+.sim-ctrl input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;
+  background:linear-gradient(90deg,rgba(34,211,238,.55),rgba(34,211,238,.18));border:1px solid rgba(120,214,255,.3)}
+.sim-ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,#eafcff,#22d3ee 70%);
+  border:2px solid #0b2545;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer}
+.sim-ctrl input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:rgba(34,211,238,.3)}
+.sim-ctrl input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#22d3ee;border:2px solid #0b2545}
+
+.sim-btns{display:flex;gap:10px;margin-top:4px}
+.sim-btn{
+  flex:1 1 auto;font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer;
+  padding:14px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.24);color:#04202c;
+  background:linear-gradient(135deg,var(--cyan),#0ea5c6);transition:transform .16s ease,opacity .2s ease;
+}
+.sim-btn:active{transform:scale(.99)}
+.sim-btn--ghost{color:#dff3ff;background:rgba(255,255,255,.06);border-color:var(--line)}
+.sim-btn[disabled]{opacity:.55;cursor:default}
+
+/* ---------- النتيجة ---------- */
+.sim-result{margin-top:14px;padding:13px;border-radius:15px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);animation:simIn .32s ease both}
+@keyframes simIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sim-result__h{margin:0 0 10px;font-size:.82rem;font-weight:800;color:var(--cyan-soft)}
+.sim-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-bottom:8px}
+.sim-row:last-of-type{margin-bottom:0}
+.sim-row__t{margin:0;font-size:.82rem;font-weight:700;color:#dbeaf7}
+.sim-row__v{margin:0;font-size:.84rem;font-weight:800}
+.sim-row.is-good{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.12)}
+.sim-row.is-good .sim-row__v{color:#7cf0c0}
+.sim-row.is-warn{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12)}
+.sim-row.is-warn .sim-row__v{color:#ffd97a}
+.sim-row.is-bad{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.13)}
+.sim-row.is-bad .sim-row__v{color:#ffb3b3}
+.sim-note2{margin:9px 0 0;font-size:.78rem;line-height:1.75;color:#cfe6f8}
+.sim-note2 b{color:var(--cyan-soft)}
+.sim-verdict{margin:10px 0 0;font-size:.83rem;line-height:1.75;color:#dff3ff}
+.sim-warnline{margin:8px 0 0;font-size:.78rem;line-height:1.7;color:#ffd97a}
+.sim-foot{margin:12px 0 0;font-size:.75rem;line-height:1.7;color:#8fb6d4}
+
+@media (min-width:780px){
+  .sim-ctrls{grid-template-columns:1fr 1fr;align-items:end}
+  .sim-btns{grid-column:1/-1}
+  .sim-robot img{width:74px}
+  .sim-phase{font-size:1.45rem}
+}

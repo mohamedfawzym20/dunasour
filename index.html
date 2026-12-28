@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="journey.css?v=3">
 <link rel="stylesheet" href="rescue.css?v=3">
 <link rel="stylesheet" href="calcs.css?v=2">
+<link rel="stylesheet" href="sim.css?v=1">
 <link rel="stylesheet" href="splash.css?v=3">
 </head>
 <body data-page="home">
@@ -149,6 +150,61 @@
 
 
 
+
+<section class="sim" id="sim" aria-label="محاكي دورة SBR">
+  <div class="wrap">
+    <h2 class="sec-title">محاكي دورة SBR</h2>
+    <p class="sim-lead">حوض SBR من الجنب: غيّر أزمنة التهوية والترسيب وسرعة السحب، وشغل الدورة، وشوف بنفسك تأثيرها على الحوض وجودة المياه الخارجة.</p>
+    <div class="sim-card">
+      <div class="sim-head">
+        <p class="sim-phase" id="sim-phase">ملء</p>
+        <span class="sim-clock" id="sim-clock">00:00</span>
+      </div>
+      <ol class="sim-steps" id="sim-steps" aria-label="مراحل الدورة"></ol>
+
+      <div class="sim-tankwrap">
+        <div class="sim-tank" id="sim-tank">
+          <div class="sim-water" id="sim-water"></div>
+          <div class="sim-mix" id="sim-mix"></div>
+          <div class="sim-sludge" id="sim-sludge"></div>
+          <div class="sim-bubbles" id="sim-bubbles"></div>
+          <div class="sim-decanter" id="sim-decanter"></div>
+          <div class="sim-diffusers" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="sim-pipe sim-pipe--in" id="sim-in" aria-hidden="true"><span></span></div>
+          <div class="sim-pipe sim-pipe--out" id="sim-out" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+
+      <div class="sim-robot">
+        <img src="images/robot-splash.webp" alt="" decoding="async">
+        <p class="sim-say" id="sim-say">المياه داخلة والحوض بيتملى شوية بشوية</p>
+      </div>
+
+      <div class="sim-ctrls">
+        <label class="sim-ctrl" for="sim-aer">
+          <span class="sim-ctrl__top"><span class="sim-ctrl__lbl">زمن التهوية</span><span class="sim-ctrl__val" id="sim-aer-v">120 دقيقة</span></span>
+          <input type="range" id="sim-aer" min="30" max="240" step="5" value="120">
+        </label>
+        <label class="sim-ctrl" for="sim-set">
+          <span class="sim-ctrl__top"><span class="sim-ctrl__lbl">زمن الترسيب</span><span class="sim-ctrl__val" id="sim-set-v">45 دقيقة</span></span>
+          <input type="range" id="sim-set" min="10" max="90" step="5" value="45">
+        </label>
+        <label class="sim-ctrl" for="sim-spd">
+          <span class="sim-ctrl__top"><span class="sim-ctrl__lbl">سرعة السحب</span><span class="sim-ctrl__val" id="sim-spd-v">متوسطة</span></span>
+          <input type="range" id="sim-spd" min="1" max="3" step="1" value="2">
+        </label>
+        <div class="sim-btns">
+          <button class="sim-btn" id="sim-run" type="button">شغل الدورة</button>
+          <button class="sim-btn sim-btn--ghost" id="sim-reset" type="button">رجع الأزمنة الطبيعية</button>
+        </div>
+      </div>
+
+      <div class="sim-result" id="sim-result" hidden></div>
+      <p class="sim-foot">دي محاكاة تعليمية توضيحية، والأزمنة المناسبة بتتحدد حسب حمل وتصميم كل محطة.</p>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p class="name" id="owner"></p>
@@ -162,5 +218,6 @@
 <script src="chat.js?v=4"></script>
 <script src="journey.js?v=3"></script>
 <script src="rescue.js?v=2"></script>
+<script src="sim.js?v=1"></script>
 </body>
 </html>
