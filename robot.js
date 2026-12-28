@@ -447,7 +447,13 @@
     menu.classList.remove('is-on');
     clearInterval(state.timer);
 
+    /* نقيس ارتفاع الفقاعة على النص الكامل الأول، عشان ما تطفحش تحت الشاشة وبتتكتب */
+    textNode.textContent = st.text;
+    card.style.minHeight = '';
     buildTourBubble(st, i, stations.length);
+    var fullH = card.offsetHeight || 0;
+    if (fullH) card.style.minHeight = fullH + 'px';
+    textNode.textContent = '';
     setBubbleWidth();
     var bh = bubble.offsetHeight || 160;
     scrollToEl(st.el, bh, function () {
@@ -498,6 +504,7 @@
   function finish(kind) {
     clearInterval(state.timer);
     clearInterval(state.typer);
+    card.style.minHeight = '';
     spot.classList.remove('is-on');
     state.targetEl = null;
     state.mode = kind === 'end' ? 'idle' : 'done';
@@ -550,6 +557,7 @@
   /* ---------------- welcome ---------------- */
   function welcome() {
     state.mode = 'welcome';
+    card.style.minHeight = '';
     head.textContent = '';
     clearRows();
     setProgress(0, 0);
@@ -582,6 +590,7 @@
   function openMenu() {
     if (state.mode === 'tour') return;
     state.mode = 'menu';
+    card.style.minHeight = '';
     hideBubble();
     menu.innerHTML = '';
     var c = el('div', 'rb-card');
