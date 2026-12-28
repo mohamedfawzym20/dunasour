@@ -38,3 +38,5 @@
   .splash.si-armed .splash__robot{transition:transform .35s linear}
   .si-say{transition:opacity .25s linear;transform:translate(-50%,0)}
 }
+
+/* rebuild trigger */
