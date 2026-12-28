@@ -17,7 +17,27 @@
     scada: 'مكتب/SCADA', lab: 'معمل', maint: 'صيانة', safety: 'سلامة', hr: 'موارد بشرية', doc: 'عام'
   };
 
-  var state = { token: null, sha: null, orig: null, draft: null, canWrite: false, user: null, busy: false };
+  var SKEY = 'dunasour.panel-pass';
+  var state = { pass: null, token: null, sha: null, orig: null, draft: null, canWrite: true, user: null, busy: false };
+
+  function panelPost(payload) {
+    var body = { password: state.pass || '', action: payload.action };
+    if (payload.content) body.content = payload.content;
+    return fetch('/api/panel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.ok) {
+          var e = new Error(j.error === 'auth' ? 'كلمة السر غلط' : (j.error || ('خطأ ' + r.status)));
+          e.status = r.status;
+          throw e;
+        }
+        return j;
+      });
+    });
+  }
 
   /* ---- قفل اللوحة بكلمة سر ---- */
   var GATE_SALT = '92c3257561037f40';
@@ -39,21 +59,24 @@
     var input = document.getElementById('gate-pass');
     var err = document.getElementById('gate-err');
     if (!form || !input) return;
-    if (localStorage.getItem(GATE_KEY) === GATE_HASH) { unlock(); return; }
+    var saved = null;
+    try { saved = sessionStorage.getItem(SKEY); } catch (e) {}
+    if (saved) { state.pass = saved; unlock(); return; }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var val = input.value || '';
       if (!val) return;
-      sha256hex(GATE_SALT + ':' + val).then(function (h) {
-        if (h === GATE_HASH) {
-          localStorage.setItem(GATE_KEY, GATE_HASH);
-          unlock();
-        } else {
-          err.textContent = 'كلمة السر غلط';
-          input.value = '';
-          input.focus();
-        }
-      }).catch(function () { err.textContent = 'مش قادر أتحقق، جرّب تاني'; });
+      state.pass = val;
+      err.textContent = '';
+      panelPost({ action: 'check' }).then(function () {
+        try { sessionStorage.setItem(SKEY, val); } catch (e) {}
+        unlock();
+      }).catch(function (ex) {
+        state.pass = null;
+        err.textContent = (ex && ex.message === 'كلمة السر غلط') ? 'كلمة السر غلط' : 'مش قادر أتحقق، جرّب تاني';
+        input.value = '';
+        input.focus();
+      });
     });
     setTimeout(function () { input.focus(); }, 100);
   }
@@ -126,14 +149,15 @@
   }
 
   function loadRemote() {
-    return api('/repos/' + OWNER + '/' + REPO + '/contents/' + PATH + '?ref=' + BRANCH + '&t=' + Date.now())
-      .then(function (f) {
-        state.sha = f.sha;
-        var json = JSON.parse(b64dec(f.content));
-        state.orig = json;
-        state.draft = clone(json);
-        return json;
-      });
+    return fetch('content.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('content.json ' + r.status);
+      return r.json();
+    }).then(function (json) {
+      state.sha = null;
+      state.orig = json;
+      state.draft = clone(json);
+      return json;
+    });
   }
 
   function verifyToken() {
@@ -906,48 +930,31 @@
 
   function save() {
     var box = $('save-msg');
-    if (!state.token) {
-      msg(box, 'err', 'محتاج توكن الأول. روح تبويب «الإعداد» واعمل واحد والصقه.');
-      return;
-    }
-    if (!state.canWrite) {
-      msg(box, 'err', 'التوكن مش معاه صلاحية كتابة على المستودع. اتأكد إن Contents = Read and write.');
+    if (!state.pass) {
+      msg(box, 'err', 'محتاج تدخل كلمة السر تاني.');
       return;
     }
     if (!review()) return;
     var btn = $('save-btn');
     btn.disabled = true;
     btn.textContent = 'بيحفظ…';
-    var d = new Date();
-    var stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' +
-      ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    var message = 'تحديث محتوى الموقع — ' + stamp;
     state.busy = true;
-    function refreshSha() {
-      return api('/repos/' + OWNER + '/' + REPO + '/contents/' + PATH + '?ref=' + BRANCH + '&t=' + Date.now())
-        .then(function (f) { state.sha = f.sha; });
-    }
-    putContent(state.draft, message).catch(function (e) {
-      // لو النسخة اللي في اللوحة بقت قديمة، بنجيب آخر نسخة ونجرب تاني مرة واحدة
-      if (e.status === 409 || e.status === 422) {
-        return refreshSha().then(function () { return putContent(state.draft, message); });
-      }
-      throw e;
-    }).then(function (res) {
-      var sha = (res && res.commit && res.commit.sha) ? res.commit.sha.slice(0, 7) : '';
+    panelPost({ action: 'save', content: state.draft }).then(function (res) {
+      var sha = (res && res.commit) ? String(res.commit).slice(0, 7) : '';
       var link = 'index.html?t=' + Date.now();
       try { localStorage.setItem(LASTKEY, JSON.stringify({ sha: sha, at: Date.now() })); } catch (e) {}
       msg(box, 'ok',
-        '<b>اتحفظ ✓</b> التغييرات بقت في GitHub' + (sha ? ' — كوميت <bdi>' + h(sha) + '</bdi>' : '') + '.' +
-        '<br>الموقع بياخد دقيقة تقريبًا يظهر عليه التغيير.' +
+        '<b>اتحفظ ✓</b> التغييرات راحت للموقع' + (sha ? ' — نسخة <bdi>' + h(sha) + '</bdi>' : '') + '.' +
+        '<br>الموقع بياخد من ٣٠ لـ ٦٠ ثانية يظهر عليه التغيير.' +
         '<div class="ctl-actions" style="margin-top:10px">' +
         '<a class="mbtn primary" href="' + link + '" target="_blank" rel="noopener">افتح الموقع</a>' +
         '</div>');
+      state.orig = clone(state.draft);
       $('diff-box').hidden = true;
       renderSections();
       showLastSave();
     }).catch(function (e) {
-      msg(box, 'err', '<b>الحفظ فشل.</b> ' + h(e.message) + '<br>التغييرات لسه في اللوحة، جرّب تاني.');
+      msg(box, 'err', '<b>الحفظ فشل.</b> ' + h(e.message) + '<br>التعديلات لسه في اللوحة، جرّب تاني.');
     }).then(function () {
       state.busy = false;
       btn.textContent = 'احفظ التغييرات';
@@ -1063,30 +1070,7 @@
       msg($('save-msg'), 'note', 'رجعت كل حاجة زي ما كانت.');
     });
     $('hist-load').addEventListener('click', renderHistory);
-    $('token-save').addEventListener('click', function () {
-      var v = $('token-input').value.trim();
-      if (!v) { msg($('setup-msg'), 'err', 'الصق التوكن الأول.'); return; }
-      state.token = v;
-      setStatus('', 'بنتحقق…');
-      verifyToken().then(function (ok) {
-        if (ok) {
-          try { localStorage.setItem(TKEY, v); } catch (e) {}
-          setStatus('ok', 'متصل' + (state.user ? ' — ' + state.user : '') + ' ✓');
-          msg($('setup-msg'), 'ok', 'اتصل ✓ التوكن شغال وله صلاحية كتابة. تقدر تحفظ من تبويب «الحفظ».');
-          $('token-input').value = '';
-        } else {
-          state.token = null;
-          setStatus('bad', 'التوكن مش شغال');
-          msg($('setup-msg'), 'err', 'التوكن مرفوض أو مالوش صلاحية كتابة على المستودع. راجع الخطوات.');
-        }
-      });
-    });
-    $('token-clear').addEventListener('click', function () {
-      try { localStorage.removeItem(TKEY); } catch (e) {}
-      state.token = null; state.canWrite = false; state.user = null;
-      setStatus('bad', 'مش متصل');
-      msg($('setup-msg'), 'note', 'التوكن اتمسح من المتصفح.');
-    });
+    if ($('token-save')) $('token-save').addEventListener('click', function () {});
     sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
   }
 
