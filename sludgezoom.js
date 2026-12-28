@@ -49,9 +49,9 @@
 
   /* 1) الحوض — منظر من فوق */
   var L1 = svg(
-    '<rect width="1000" height="1000" fill="#b9b2a6"/>' +
-    '<rect x="70" y="120" width="860" height="760" rx="18" fill="#cfc9bd" stroke="#9d968a" stroke-width="10"/>' +
-    '<rect x="130" y="180" width="740" height="640" rx="10" fill="url(#zw1)"/>' +
+    '<rect width="1000" height="1000" fill="url(#zw1)"/>' +
+    '<rect x="0" y="0" width="1000" height="1000" fill="none" stroke="#cfc9bd" stroke-width="70" opacity=".95"/>' +
+    '<rect x="46" y="46" width="908" height="908" fill="none" stroke="#9d968a" stroke-width="12"/>' +
     '<ellipse cx="470" cy="360" rx="250" ry="110" fill="#ffffff" opacity=".07"/>' +
     '<g fill="#ffffff">' +
     '<circle class="zbub" cx="250" cy="620" r="15" style="animation-delay:0s"/>' +
