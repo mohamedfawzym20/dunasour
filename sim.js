@@ -61,18 +61,19 @@
     var ph = PHASES[pi].name;
 
     if (ph === 'ملء') {
-      level = 0.18 + 0.64 * p; sl = 0.06 + 0.10 * p; mx = 0.55; din = 1;
+      level = 0.18 + 0.64 * p; sl = 0.05 + 0.09 * p; mx = 0.6; din = 1;
     } else if (ph === 'تهوية') {
-      level = 0.82; sl = 0.16; mx = 0.9; bub = 1;
+      level = 0.82; sl = 0.14; mx = 0.92; bub = 1;
     } else if (ph === 'ترسيب') {
-      level = 0.82; sl = 0.16 + 0.22 * p; mx = 0.9 * (1 - p); bub = p < 0.12 ? 1 - p / 0.12 : 0;
+      level = 0.82; sl = 0.14 + 0.20 * p; mx = 0.92 * (1 - p); bub = p < 0.12 ? 1 - p / 0.12 : 0;
     } else if (ph === 'سحب') {
-      level = 0.82 - 0.50 * p; sl = 0.38; mx = 0; dout = 1;
+      level = 0.82 - 0.30 * p; sl = 0.34; mx = 0; dout = 1;
     } else {
-      level = 0.32; sl = 0.38; mx = 0;
+      level = 0.52; sl = 0.34; mx = 0;
     }
 
     water.style.height = (level * 100).toFixed(2) + '%';
+    mix.style.height = (level * 100).toFixed(2) + '%';
     sludge.style.height = (sl * 100).toFixed(2) + '%';
     mix.style.opacity = mx.toFixed(2);
     bubbles.style.opacity = bub ? '1' : '0';

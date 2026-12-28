@@ -40,8 +40,9 @@
 }
 .sim-water{position:absolute;left:0;right:0;bottom:0;height:18%;
   background:linear-gradient(180deg,#2fb4e0,#1a76a8);transition:height .12s linear}
-.sim-mix{position:absolute;inset:0;background:linear-gradient(180deg,#a9793f,#8a5f2c);opacity:0;
-  transition:opacity .4s ease;mix-blend-mode:normal}
+.sim-mix{position:absolute;left:0;right:0;bottom:0;height:0;
+  background:linear-gradient(180deg,#b98a4d,#8a5f2c);opacity:0;
+  transition:opacity .4s ease}
 .sim-sludge{position:absolute;left:0;right:0;bottom:0;height:0;
   background:linear-gradient(180deg,#9b6a34,#6d4620);border-radius:14px 14px 0 0;
   box-shadow:0 -6px 18px rgba(0,0,0,.28);transition:height .12s linear}
