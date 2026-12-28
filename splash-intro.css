@@ -19,7 +19,7 @@
 /* ستارة خفيفة تحت الروبوت عشان النص اللي وراه ميزاحمش الرسالة */
 .si-veil{position:fixed;top:0;left:0;right:0;height:60%;z-index:1;pointer-events:none;
   opacity:0;transition:opacity .5s ease;
-  background:radial-gradient(78% 62% at 50% 34%, rgba(4,16,29,.94) 0%, rgba(4,16,29,.86) 42%, rgba(4,16,29,.30) 74%, rgba(4,16,29,0) 100%)}
+  background:linear-gradient(180deg, rgba(4,16,29,.97) 0%, rgba(4,16,29,.95) 30%, rgba(4,16,29,.62) 44%, rgba(4,16,29,.22) 52%, rgba(4,16,29,0) 62%)}
 .si-veil.is-on{opacity:1}
 
 /* فقاعة رسالة الترحيب */
