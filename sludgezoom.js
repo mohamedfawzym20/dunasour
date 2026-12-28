@@ -258,13 +258,21 @@
   var targetP = null;
   var rafId = 0;
 
+  // المستوى الجديد بيظهر قبل ما نوصل لرقم التكبير بتاعه شوية، عشان الإحساس إننا داخلين جواه
+  var SWITCH = [0];
+  for (var sw = 1; sw < STOPS.length; sw++) {
+    SWITCH.push(STOPS[sw].p - (STOPS[sw].p - STOPS[sw - 1].p) * 0.25);
+  }
+
   function zoomAt(p) {
     p = Math.max(0, Math.min(1000, p));
     for (var i = 0; i < STOPS.length - 1; i++) {
       var a = STOPS[i], b = STOPS[i + 1];
       if (p <= b.p) {
         var t = (p - a.p) / (b.p - a.p);
-        return { z: a.z * Math.pow(b.z / a.z, t), level: i, t: t };
+        var lvl = i;
+        if (p >= SWITCH[i + 1]) lvl = i + 1;
+        return { z: a.z * Math.pow(b.z / a.z, t), level: lvl, t: t };
       }
     }
     return { z: STOPS[STOPS.length - 1].z, level: STOPS.length - 1, t: 1 };
