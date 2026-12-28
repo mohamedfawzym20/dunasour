@@ -1,88 +1,89 @@
 {
-  "title": "رحلة نقطة المياه",
-  "lead": "جولة قصيرة مع الروبوت: نقطة مياه داخلة المحطة، وبتنضف خطوة بخطوة لحد ما تخرج آمنة.",
-  "startLabel": "ابدأ الرحلة",
-  "stages": [
-    {
-      "id": "inlet",
-      "title": "دخول المياه",
-      "text": "أنا نقطة مياه صرف لسه داخلة المحطة، تعالوا نشوف هتنضف إزاي.",
-      "img": "images/st1.webp",
-      "audio": "assets/audio/journey-step-1.mp3",
-      "water": "#6d5b3a",
-      "x": 22,
-      "y": 62
-    },
-    {
-      "id": "headworks",
-      "title": "المدخل (تهدئة المياه)",
-      "text": "أول حاجة بنعدي على المدخل، وهنا بنهدّي سرعة المياه عشان المراحل اللي بعدها تشتغل مظبوط.",
-      "img": "images/st1b.webp",
-      "audio": "assets/audio/journey-step-2.mp3",
-      "water": "#7a6a42",
-      "x": 32,
-      "y": 58
-    },
-    {
-      "id": "screens",
-      "title": "المصافي",
-      "text": "بعد كده المصافي، بتشيل أي حاجة كبيرة زي الأخشاب والقماش، عشان متبوّظش الطلمبات.",
-      "img": "images/st2.webp",
-      "audio": "assets/audio/journey-step-3.mp3",
-      "water": "#857a4c",
-      "x": 42,
-      "y": 60
-    },
-    {
-      "id": "grit",
-      "title": "إزالة الرمال والزيوت",
-      "text": "وبعدين أحواض الرمال والزيوت، بتشيل الرمل والزيوت والشحوم اللي على السطح.",
-      "img": "images/st3.webp",
-      "audio": "assets/audio/journey-step-4.mp3",
-      "water": "#8f8a56",
-      "x": 52,
-      "y": 58
-    },
-    {
-      "id": "aeration",
-      "title": "حوض التهوية",
-      "text": "هنا في حوض التهوية، البكتيريا النافعة بتحلل المواد العضوية، وبنضخّلها هواء عشان تشتغل بكفاءة.",
-      "img": "images/st5a.webp",
-      "audio": "assets/audio/journey-step-5.mp3",
-      "water": "#6f9a7e",
-      "x": 62,
-      "y": 56,
-      "bubbles": true
-    },
-    {
-      "id": "settling",
-      "title": "الترسيب",
-      "text": "المياه بتعدي على الترسيب، والحمأة بتقع في القاع، والمياه فوق بتطلع صافية.",
-      "img": "images/st5b.webp",
-      "audio": "assets/audio/journey-step-6.mp3",
-      "water": "#4fa9a5",
-      "x": 68,
-      "y": 54
-    },
-    {
-      "id": "disinfection",
-      "title": "التعقيم",
-      "text": "بعد كده بنضيف الكلور، عشان نقتل البكتيريا الضارة والملوثات اللي فاضلة.",
-      "img": "images/st6.webp",
-      "audio": "assets/audio/journey-step-7.mp3",
-      "water": "#38bdf8",
-      "x": 74,
-      "y": 52
-    },
-    {
-      "id": "outlet",
-      "title": "خروج المياه",
-      "text": "وأخيراً المياه بقت نضيفة وآمنة، وترجع للبيئة أو لشبكة الري من غير ما تضر حد.",
-      "svg": "clean",
-      "audio": "assets/audio/journey-step-8.mp3",
-      "water": "#7fe3ff",
-      "x": 80,
-      "y": 50
-    }
-  ]
+ "title": "رحلة نقطة المياه",
+ "lead": "جولة قصيرة مع الروبوت: نقطة مياه داخلة المحطة، وبتنضف خطوة بخطوة لحد ما تخرج آمنة.",
+ "startLabel": "ابدأ الرحلة",
+ "stages": [
+ {
+ "id": "inlet",
+ "title": "دخول المياه",
+ "text": "أنا نقطة مياه صرف لسه داخلة المحطة، تعالوا نشوف هتنضف إزاي.",
+ "img": "images/st1.webp",
+ "audio": "assets/audio/journey-step-1.mp3",
+ "water": "#6d5b3a",
+ "x": 22,
+ "y": 62
+ },
+ {
+ "id": "headworks",
+ "title": "المدخل (تهدئة المياه)",
+ "text": "أول حاجة بنعدي على المدخل، وهنا بنهدّي سرعة المياه عشان المراحل اللي بعدها تشتغل مظبوط.",
+ "img": "images/st1b.webp",
+ "audio": "assets/audio/journey-step-2.mp3",
+ "water": "#7a6a42",
+ "x": 32,
+ "y": 58
+ },
+ {
+ "id": "screens",
+ "title": "المصافي",
+ "text": "بعد كده المصافي، بتشيل أي حاجة كبيرة زي الأخشاب والقماش، عشان متبوّظش الطلمبات.",
+ "img": "images/st2.webp",
+ "audio": "assets/audio/journey-step-3.mp3",
+ "water": "#857a4c",
+ "x": 42,
+ "y": 60
+ },
+ {
+ "id": "grit",
+ "title": "إزالة الرمال والزيوت",
+ "text": "وبعدين أحواض الرمال والزيوت، بتشيل الرمل والزيوت والشحوم اللي على السطح.",
+ "img": "images/st3.webp",
+ "audio": "assets/audio/journey-step-4.mp3",
+ "water": "#8f8a56",
+ "x": 52,
+ "y": 58
+ },
+ {
+ "id": "aeration",
+ "title": "حوض التهوية",
+ "text": "هنا في حوض التهوية، البكتيريا النافعة بتحلل المواد العضوية، وبنضخّلها هواء عشان تشتغل بكفاءة.",
+ "img": "images/st5a.webp",
+ "audio": "assets/audio/journey-step-5.mp3",
+ "water": "#6f9a7e",
+ "x": 62,
+ "y": 56,
+ "bubbles": true
+ },
+ {
+ "id": "settling",
+ "title": "الترسيب",
+ "text": "الترسيب بيحصل في نفس حوض التهوية: بنوقف البلاورات ونسيب المياه تسكن، فالحمأة بتترسب في القاع والمياه الصافية بتفضل فوق، وبعدها يبدأ السحب.",
+ "img": "images/st5b.webp",
+ "audio": "assets/audio/journey-step-6.mp3",
+ "water": "#4fa9a5",
+ "x": 68,
+ "y": 54
+ },
+ {
+ "id": "disinfection",
+ "title": "التعقيم",
+ "text": "بعد كده بنضيف الكلور، عشان نقتل البكتيريا الضارة والملوثات اللي فاضلة.",
+ "img": "images/st6.webp",
+ "audio": "assets/audio/journey-step-7.mp3",
+ "water": "#38bdf8",
+ "x": 74,
+ "y": 52
+ },
+ {
+ "id": "outlet",
+ "title": "خروج المياه",
+ "text": "وأخيراً المياه بقت نضيفة وآمنة، وترجع للبيئة أو لشبكة الري من غير ما تضر حد.",
+ "svg": "clean",
+ "audio": "assets/audio/journey-step-8.mp3",
+ "water": "#7fe3ff",
+ "x": 80,
+ "y": 50
+ }
+ ]
 }
+
