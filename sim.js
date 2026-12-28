@@ -53,9 +53,9 @@
 
   /* ---------- أصوات مراحل المحاكي ---------- */
   var SND = {
-    fill: 'audio/sbr-fill.ogg',
+    fill: 'audio/sbr2-fill.ogg',
     aeration: 'audio/sbr-aeration.ogg',
-    outflow: 'audio/sbr-outflow.ogg'
+    outflow: 'audio/sbr2-outflow.ogg'
   };
   var sounds = {};
   var curSound = '';
