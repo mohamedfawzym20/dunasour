@@ -19,6 +19,46 @@
 
   var state = { token: null, sha: null, orig: null, draft: null, canWrite: false, user: null, busy: false };
 
+  /* ---- قفل اللوحة بكلمة سر ---- */
+  var GATE_SALT = '92c3257561037f40';
+  var GATE_HASH = '51b4ef4be34a7f87800052c189cb1be2d89c4f12b4951ec01b2ff070f99144ae';
+  var GATE_KEY = 'dunasour.gate';
+  function sha256hex(txt) {
+    var enc = new TextEncoder().encode(txt);
+    return crypto.subtle.digest('SHA-256', enc).then(function (buf) {
+      return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function unlock() {
+    document.body.classList.remove('locked');
+    var g = document.getElementById('gate');
+    if (g) g.parentNode.removeChild(g);
+  }
+  function initGate() {
+    var form = document.getElementById('gate-form');
+    var input = document.getElementById('gate-pass');
+    var err = document.getElementById('gate-err');
+    if (!form || !input) return;
+    if (localStorage.getItem(GATE_KEY) === GATE_HASH) { unlock(); return; }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = input.value || '';
+      if (!val) return;
+      sha256hex(GATE_SALT + ':' + val).then(function (h) {
+        if (h === GATE_HASH) {
+          localStorage.setItem(GATE_KEY, GATE_HASH);
+          unlock();
+        } else {
+          err.textContent = 'كلمة السر غلط';
+          input.value = '';
+          input.focus();
+        }
+      }).catch(function () { err.textContent = 'مش قادر أتحقق، جرّب تاني'; });
+    });
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1067,5 +1107,6 @@
     return p;
   }
 
+  try { initGate(); } catch (e) {}
   boot();
 })();
