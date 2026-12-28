@@ -208,7 +208,10 @@
     '</g>'
   );
 
-  var SCENES = [L1, L2, L3, L4, L5];
+  var SCENES = [L1, L2, L3, L4, L5].map(function (markup) {
+    var i = markup.indexOf('>');
+    return markup.slice(0, i + 1) + DEFS + markup.slice(i + 1);
+  });
 
   /* ---------------- بناء العدسة ---------------- */
   var inner = document.getElementById('z-inner');
