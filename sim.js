@@ -171,6 +171,7 @@
     });
     html += '<p class="sim-verdict"><b>الروبوت بيقول:</b> ' + r.verdict + '</p>';
     if (r.warn) html += '<p class="sim-warnline">⚠ ' + r.warn + '</p>';
+    html += '<p class="sim-warnbox">النتيجة دي تعليمية بأزمنة عامة، ومش حكم على تشغيل أي محطة حقيقية، لأن الحكم الصح بيتوقف على حجم الحوض وعمقه والحمل وحالة المياه الخام الداخلة للحوض.</p>';
     result.innerHTML = html;
     result.hidden = false;
     sayEl.textContent = r.allGood

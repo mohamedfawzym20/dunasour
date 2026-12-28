@@ -136,3 +136,5 @@
   .sim-robot img{width:74px}
   .sim-phase{font-size:1.45rem}
 }
+.sim-warnbox{margin:10px 0 0;padding:11px 12px;border-radius:12px;font-size:.79rem;line-height:1.8;
+  color:#ffe9b8;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.5)}
