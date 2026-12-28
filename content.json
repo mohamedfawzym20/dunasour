@@ -205,7 +205,7 @@
               "id": "st6",
               "title": "أحواض الثكنر (تركيز الحمأة)",
               "text": "تستقبل الحمأة الزائدة القادمة من أحواض SBR، ويتم فيها تركيزها وتقليل نسبة المياه الموجودة بها. وبعد ذلك يتم نقل الحمأة المركزة إلى أحواض التجفيف.",
-              "photo": "images/stage-thickener-1.webp, images/stage-thickener-2.webp, images/stage-thickener-3.webp",
+              "photo": "images/stage-thickener-4.webp, images/stage-thickener-2.webp, images/stage-thickener-3.webp",
               "subs": [
                 {
                   "title": "طلمبات الحمأة المركزة",
@@ -221,7 +221,7 @@
               "id": "st7",
               "title": "أحواض التجفيف (16 حوض)",
               "text": "يتم فيها نشر الحمأة وتجفيفها طبيعيًا بواسطة الشمس والهواء لتقليل حجمها ونسبة الرطوبة فيها. وبعد جفافها يتم رفعها والتخلص منها أو الاستفادة منها حسب التعليمات.",
-              "photo": "images/stage-drying-1.webp",
+              "photo": "images/stage-drying-2.webp",
               "rows": [
                 [
                   "العدد",
