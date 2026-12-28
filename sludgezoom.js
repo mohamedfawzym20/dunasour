@@ -150,6 +150,12 @@
     '<circle cx="750" cy="726" r="24" fill="#b6ecc9" opacity=".92"/>' +
     '</g>' +
     '<g class="zswim2"><rect x="180" y="760" width="130" height="40" rx="20" fill="#7fd8e8" opacity=".85" transform="rotate(-12 245 780)"/></g>' +
+    '<g class="zswim1"><rect x="330" y="640" width="110" height="34" rx="17" fill="#9ee3d0" opacity=".8" transform="rotate(18 385 657)"/></g>' +
+    '<g class="zswim2"><circle cx="560" cy="250" r="20" fill="#b6ecc9" opacity=".85"/></g>' +
+    '<g class="zswim3"><rect x="700" y="640" width="140" height="36" rx="18" fill="#a9e6c4" opacity=".8"/></g>' +
+    '<g class="zswim1"><circle cx="180" cy="420" r="24" fill="#7fd8e8" opacity=".85"/></g>' +
+    '<g class="zswim2"><rect x="820" y="430" width="96" height="32" rx="16" fill="#8fe0b0" opacity=".8" transform="rotate(-24 868 446)"/></g>' +
+    '<g class="zswim3"><circle cx="430" cy="810" r="22" fill="#b6ecc9" opacity=".8"/></g>' +
     '<g fill="#f0c46a">' +
     '<circle class="ztwinkle" cx="360" cy="420" r="11" style="animation-delay:.2s"/>' +
     '<circle class="ztwinkle" cx="520" cy="330" r="9" style="animation-delay:.9s"/>' +
@@ -168,30 +174,31 @@
 
   /* 5) علامة الصحة — الهدبيات */
   var L5 = svg(
-    '<rect width="1000" height="1000" fill="url(#zclear)"/>' +
+    '<rect width="1000" height="1000" fill="#0a2c3d"/>' +
+    '<rect width="1000" height="1000" fill="url(#zclear)" opacity=".18"/>' +
     '<g class="zswim1">' +
-    '<ellipse cx="470" cy="430" rx="170" ry="104" fill="#e9f8fd" stroke="#8ecbe0" stroke-width="8" opacity=".95"/>' +
-    '<g stroke="#8ecbe0" stroke-width="5" opacity=".9" class="zcilia">' +
+    '<ellipse cx="470" cy="430" rx="170" ry="104" fill="#dff6ff" stroke="#5fc6e6" stroke-width="9"/>' +
+    '<g stroke="#7fd8e8" stroke-width="6" opacity=".95" class="zcilia">' +
     '<path d="M320 400l-26-12M318 430l-28 2M324 460l-24 16"/>' +
     '<path d="M620 400l26-12M622 430l28 2M616 460l24 16"/>' +
     '<path d="M400 336l-10-26M470 330l0-28M540 336l10-26"/>' +
     '<path d="M400 524l-10 26M470 530l0 28M540 524l10 26"/>' +
     '</g>' +
-    '<circle cx="430" cy="412" r="26" fill="#bfe3f2" opacity=".8"/>' +
-    '<circle cx="520" cy="450" r="18" fill="#bfe3f2" opacity=".8"/>' +
+    '<circle cx="430" cy="412" r="26" fill="#8fd0e8" opacity=".85"/>' +
+    '<circle cx="520" cy="450" r="18" fill="#8fd0e8" opacity=".85"/>' +
     '<circle cx="470" cy="470" r="12" fill="#9fd3e6" opacity=".7"/>' +
     '</g>' +
     '<g class="zswim2">' +
-    '<ellipse cx="760" cy="700" rx="104" ry="66" fill="#eefaff" stroke="#8ecbe0" stroke-width="7" opacity=".9"/>' +
-    '<g stroke="#8ecbe0" stroke-width="4" opacity=".85" class="zcilia">' +
+    '<ellipse cx="760" cy="700" rx="104" ry="66" fill="#dff6ff" stroke="#5fc6e6" stroke-width="8"/>' +
+    '<g stroke="#7fd8e8" stroke-width="5" opacity=".9" class="zcilia">' +
     '<path d="M666 686l-20-10M666 706l-22 2M672 726l-18 12"/>' +
     '<path d="M854 686l20-10M854 706l22 2M848 726l18 12"/>' +
     '</g>' +
-    '<circle cx="724" cy="690" r="15" fill="#bfe3f2" opacity=".8"/>' +
+    '<circle cx="724" cy="690" r="15" fill="#8fd0e8" opacity=".85"/>' +
     '</g>' +
     '<g class="zswim3">' +
-    '<ellipse cx="300" cy="740" rx="78" ry="50" fill="#eefaff" stroke="#8ecbe0" stroke-width="6" opacity=".85"/>' +
-    '<g stroke="#8ecbe0" stroke-width="4" opacity=".8" class="zcilia">' +
+    '<ellipse cx="300" cy="740" rx="78" ry="50" fill="#dff6ff" stroke="#5fc6e6" stroke-width="7"/>' +
+    '<g stroke="#7fd8e8" stroke-width="5" opacity=".85" class="zcilia">' +
     '<path d="M230 726l-18-8M230 746l-20 2M238 764l-16 10"/>' +
     '<path d="M370 726l18-8M370 746l20 2M362 764l16 10"/>' +
     '</g>' +
