@@ -240,6 +240,174 @@
         };
       }
     }
+
+    ,{
+      id: 'mlvss',
+      short: 'نسبة MLVSS',
+      icon: '<path d="M4 20h16"/><path d="M7 20V9"/><path d="M12 20V5"/><path d="M17 20v-7"/>',
+      title: 'احسب نسبة MLVSS من MLSS',
+      ask: 'ادخل MLSS و MLVSS عشان تعرف نسبة الكتلة العضوية في الحمأة',
+      fields: [
+        { k: 'mlss', label: 'ادخل MLSS بالمجم لكل لتر', ph: 'مثال 3000', req: true },
+        { k: 'mlvss', label: 'ادخل MLVSS بالمجم لكل لتر', ph: 'مثال 2400', req: true }
+      ],
+      btn: 'احسب نسبة MLVSS',
+      run: function (v) {
+        var r = v.mlvss / v.mlss * 100;
+        var st = band(r, [
+          { max: 64.99, tone: 'warn', label: 'أقل من 65%', advice: 'مواد غير عضوية ورمال متراكمة، راجع المصافي وإزالة الرمال وزود سحب الحمأة بالتدريج' },
+          { max: 85, tone: 'good', label: 'من 65 إلى 85% — طبيعي', advice: 'كتلة عضوية نشطة كويسة كمل نفس التشغيل' },
+          { max: null, tone: 'warn', label: 'أعلى من 85%', advice: 'عضوي عالي جداً، راجع الحمل وعمر الحمأة والترسيب' }
+        ]);
+        return { value: fmt(r), unit: '%', state: st,
+          warn: v.mlvss > v.mlss ? 'راجع الأرقام، MLVSS مش المفروض يكون أعلى من MLSS' : '' };
+      }
+    },
+    {
+      id: 'mlssreq',
+      short: 'MLSS المطلوب',
+      icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+      title: 'احسب MLSS المطلوب من F/M',
+      ask: 'ادخل BOD والتصرف وحجم الحوض وF/M المستهدف، ونطلعلك MLVSS المطلوب',
+      fields: [
+        { k: 'bod', label: 'ادخل BOD الداخل بالمجم لكل لتر', ph: 'مثال 250', req: true },
+        { k: 'q', label: 'ادخل التصرف بالمتر المكعب في اليوم', ph: 'مثال 1000', req: true },
+        { k: 'vol', label: 'ادخل حجم الحوض بالمتر المكعب', ph: 'مثال 1000', req: true },
+        { k: 'fm', label: 'ادخل F/M المستهدف', ph: 'مثال 0.1', req: true }
+      ],
+      btn: 'احسب MLVSS المطلوب',
+      run: function (v) {
+        var req = (v.bod * v.q) / (v.fm * v.vol);
+        return { value: fmt(req), unit: 'مجم/لتر',
+          advice: 'قارن النتيجة بـ MLVSS الحالي، لو الحالي أقل قلل سحب الحمأة، ولو أعلى زود السحب بالتدريج' };
+      }
+    },
+    {
+      id: 'was',
+      short: 'سحب الحمأة WAS',
+      icon: '<path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
+      title: 'احسب كمية الحمأة الزائدة WAS',
+      ask: 'ادخل MLSS وحجم الحوض وعمر الحمأة المستهدف وتركيز الحمأة المسحوبة',
+      fields: [
+        { k: 'mlss', label: 'ادخل MLSS بالمجم لكل لتر', ph: 'مثال 3000', req: true },
+        { k: 'vol', label: 'ادخل حجم الحوض بالمتر المكعب', ph: 'مثال 1000', req: true },
+        { k: 'srt', label: 'ادخل عمر الحمأة المستهدف بالأيام', ph: 'مثال 10', req: true },
+        { k: 'conc', label: 'ادخل تركيز الحمأة المسحوبة بالمجم لكل لتر', ph: 'مثال 8000', req: true }
+      ],
+      btn: 'احسب سحب الحمأة',
+      run: function (v) {
+        var q = (v.mlss * v.vol) / (v.srt * v.conc);
+        return { value: fmt(q, 2), unit: 'متر مكعب/يوم',
+          advice: 'اسحب الكمية دي موزعة على الدورات مش مرة واحدة، وراقب MLSS والأمونيا' };
+      }
+    },
+    {
+      id: 'hrt',
+      short: 'HRT',
+      icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/>',
+      title: 'احسب زمن المكوث الهيدروليكي HRT',
+      ask: 'ادخل حجم الحوض والتصرف، ونحسبلك زمن المكوث بالساعات',
+      fields: [
+        { k: 'vol', label: 'ادخل حجم الحوض بالمتر المكعب', ph: 'مثال 1000', req: true },
+        { k: 'q', label: 'ادخل التصرف بالمتر المكعب في اليوم', ph: 'مثال 1000', req: true }
+      ],
+      btn: 'احسب HRT',
+      run: function (v) {
+        var h = v.vol / v.q * 24;
+        return { value: fmt(h, 1), unit: 'ساعة',
+          advice: 'لو الزمن قل جداً عن المعتاد في محطتك الحمل الهيدروليكي عالي، وزع التصرف على باقي الأحواض وراجع زمن الدورة' };
+      }
+    },
+    {
+      id: 'nh3',
+      short: 'إزالة الأمونيا',
+      icon: '<path d="M12 3s6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 6-10 6-10z"/><path d="M9.5 13h5"/>',
+      title: 'احسب كفاءة إزالة الأمونيا',
+      ask: 'ادخل أمونيا المدخل والمخرج، وهنقولك النترجة ماشية ازاي',
+      fields: [
+        { k: 'inp', label: 'ادخل أمونيا المدخل بالمجم لكل لتر', ph: 'مثال 40', req: true },
+        { k: 'out', label: 'ادخل أمونيا المخرج بالمجم لكل لتر', ph: 'مثال 5', req: true }
+      ],
+      btn: 'احسب إزالة الأمونيا',
+      run: function (v) {
+        var eff = (v.inp - v.out) / v.inp * 100;
+        var st = band(eff, [
+          { max: 69.99, tone: 'bad', label: 'أقل من 70% — نترجة ضعيفة', advice: 'قلل سحب الحمأة وارفع DO وراجع القلوية وpH وبلغ مسؤول التشغيل' },
+          { max: 90, tone: 'warn', label: 'من 70 إلى 90% — نترجة ضعيفة نسبياً', advice: 'راجع DO وعمر الحمأة وpH والقلوية والحرارة' },
+          { max: null, tone: 'good', label: 'أعلى من 90% — نترجة ممتازة', advice: 'حافظ على عمر الحمأة وDO والقلوية' }
+        ]);
+        var so = band(v.out, [
+          { max: 5, tone: 'good', label: '5 أو أقل — مطابق', advice: '' },
+          { max: 10, tone: 'warn', label: 'من 5 إلى 10 — مرتفع شوية', advice: 'راجع نفس الأسباب' },
+          { max: null, tone: 'bad', label: 'أعلى من 10 — مرتفع', advice: 'راجع نفس الأسباب' }
+        ]);
+        return {
+          value: fmt(eff), unit: '%', state: st,
+          extra: [{ label: 'حالة الأمونيا في المخرج', value: fmt(v.out) + ' مجم/لتر', unit: '', state: so }],
+          warn: v.out > v.inp ? 'راجع الأرقام، المخرج مش المفروض يكون أعلى من المدخل' : ''
+        };
+      }
+    },
+    {
+      id: 'tss',
+      short: 'إزالة TSS',
+      icon: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+      title: 'احسب كفاءة إزالة TSS',
+      ask: 'ادخل TSS المدخل والمخرج، ونشوف الترسيب والسحب شغالين كويس ولا لأ',
+      fields: [
+        { k: 'inp', label: 'ادخل TSS المدخل بالمجم لكل لتر', ph: 'مثال 250', req: true },
+        { k: 'out', label: 'ادخل TSS المخرج بالمجم لكل لتر', ph: 'مثال 25', req: true }
+      ],
+      btn: 'احسب إزالة TSS',
+      run: function (v) {
+        var eff = (v.inp - v.out) / v.inp * 100;
+        var so = band(v.out, [
+          { max: 30, tone: 'good', label: '30 أو أقل — ترسيب كويس', advice: 'ترسيب وسحب كويسين حافظ عليهم' },
+          { max: 50, tone: 'warn', label: 'من 31 إلى 50 — مرتفع', advice: 'راجع زمن الترسيب وسرعة السحب وSV30' },
+          { max: null, tone: 'bad', label: 'أعلى من 50 — عالي', advice: 'حمأة بتخرج مع المياه، طول الترسيب وقلل سرعة السحب وراجع انتفاخ الحمأة' }
+        ]);
+        return {
+          value: fmt(eff), unit: '%',
+          extra: [{ label: 'حالة TSS في المخرج', value: fmt(v.out) + ' مجم/لتر', unit: '', state: so }],
+          advice: so.advice,
+          warn: v.out > v.inp ? 'راجع الأرقام، المخرج مش المفروض يكون أعلى من المدخل' : ''
+        };
+      }
+    },
+    {
+      id: 'cycles',
+      short: 'عدد الدورات',
+      icon: '<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/>',
+      title: 'احسب عدد دورات SBR في اليوم',
+      ask: 'ادخل زمن الدورة الكاملة بالساعات، ونحسبلك عدد الدورات في اليوم',
+      fields: [
+        { k: 'cycle', label: 'ادخل زمن الدورة الكاملة بالساعات', ph: 'مثال 6', req: true }
+      ],
+      btn: 'احسب عدد الدورات',
+      run: function (v) {
+        var n = 24 / v.cycle;
+        return { value: fmt(n, 1), unit: 'دورة/يوم',
+          advice: 'لو قللت زمن الدورة عشان تزود التصرف متضحيش بزمن التفاعل والترسيب' };
+      }
+    },
+    {
+      id: 'flow',
+      short: 'تصرف المحطة',
+      icon: '<path d="M3 8c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/><path d="M3 15c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/>',
+      title: 'احسب تصرف المحطة من دورات SBR',
+      ask: 'ادخل حجم السحب في الدورة وعدد الأحواض الشغالة وعدد الدورات لكل حوض',
+      fields: [
+        { k: 'vol', label: 'ادخل حجم السحب في الدورة بالمتر المكعب', ph: 'مثال 500', req: true },
+        { k: 'basins', label: 'ادخل عدد الأحواض الشغالة', ph: 'مثال 2', req: true },
+        { k: 'cycles', label: 'ادخل عدد الدورات في اليوم لكل حوض', ph: 'مثال 4', req: true }
+      ],
+      btn: 'احسب تصرف المحطة',
+      run: function (v) {
+        var q = v.vol * v.basins * v.cycles;
+        return { value: fmt(q), unit: 'متر مكعب/يوم',
+          advice: 'قارن النتيجة بالتصرف الداخل الفعلي، الفرق الكبير معناه أحواض هتتملي أو دورات مش مكفية' };
+      }
+    }
   ];
 
   /* ---------------- بناء الكروت ---------------- */
@@ -326,9 +494,11 @@
             '<p class="c-box__a">' + esc(b.state.label) + ' — ' + esc(b.state.advice) + '</p></div>';
         });
       } else {
-        html += '<p class="c-out__num">' + esc(r.value) + (r.unit ? '<small>' + esc(r.unit) + '</small>' : '') + '</p>' +
-          '<div class="c-box ' + tone(r.state.tone) + '">' +
-          '<p class="c-box__t">' + esc(r.state.label) + '</p></div>';
+        html += '<p class="c-out__num">' + esc(r.value) + (r.unit ? '<small>' + esc(r.unit) + '</small>' : '') + '</p>';
+        if (r.state) {
+          html += '<div class="c-box ' + tone(r.state.tone) + '">' +
+            '<p class="c-box__t">' + esc(r.state.label) + '</p></div>';
+        }
       }
 
       if (r.extra && r.extra.length) {
@@ -336,14 +506,15 @@
           html += '<div class="c-box ' + (x.state ? tone(x.state.tone) : '') + '">' +
             '<p class="c-box__t">' + esc(x.label) + '</p>' +
             '<p class="c-box__v">' + esc(x.value) + (x.unit ? ' <small>' + esc(x.unit) + '</small>' : '') + '</p>' +
-            (x.state ? '<p class="c-box__a">' + esc(x.state.label) + ' — ' + esc(x.state.advice) + '</p>' : '') +
+            (x.state ? '<p class="c-box__a">' + esc(x.state.label) + (x.state.advice ? ' — ' + esc(x.state.advice) : '') + '</p>' : '') +
             (x.note ? '<p class="c-box__a">' + esc(x.note) + '</p>' : '') +
             '</div>';
         });
       }
 
       if (!r.boxes) {
-        html += '<p class="c-advice"><b>المفروض تعمل ايه:</b> ' + esc(r.state.advice) + '</p>';
+        var adv = r.state ? r.state.advice : r.advice;
+        if (adv) html += '<p class="c-advice"><b>المفروض تعمل ايه:</b> ' + esc(adv) + '</p>';
       }
       if (r.warn) html += '<p class="c-warn">' + esc(r.warn) + '</p>';
       if (r.robot) html += '<p class="c-robot">🤖 ' + esc(r.robot) + '</p>';
