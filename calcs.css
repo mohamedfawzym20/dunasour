@@ -1,0 +1,70 @@
+/* ============================================================
+   حاسبات المشغل — calcs.css
+   سبع حاسبات: SV30 / SVI / F/M / BOD / COD / SRT / جرعة الكلور
+   الحساب داخل الصفحة فقط، ومفيش حفظ لأي رقم.
+   ============================================================ */
+
+.calcs{padding:clamp(30px,7vh,58px) 0 clamp(26px,6vh,48px)}
+.c-lead{margin:-6px 0 18px;color:var(--muted);font-size:.9rem;line-height:1.85;max-width:58ch}
+
+.c-grid{display:grid;gap:14px}
+@media (min-width:780px){.c-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.c-card{
+  display:flex;flex-direction:column;gap:12px;
+  padding:16px 15px 15px;border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(34,211,238,.06),rgba(255,255,255,.03));
+  box-shadow:0 14px 30px rgba(0,0,0,.26);
+}
+.c-title{margin:0;font-size:.98rem;font-weight:800;color:var(--white)}
+.c-ask{margin:0;color:var(--muted);font-size:.83rem;line-height:1.7}
+
+.c-field{display:flex;flex-direction:column;gap:6px}
+.c-field label{font-size:.78rem;font-weight:700;color:#cfe6f8}
+.c-field input{
+  width:100%;font-family:inherit;font-size:1rem;font-weight:700;color:#eaf7ff;
+  padding:14px 14px;border-radius:13px;border:1px solid rgba(120,214,255,.3);
+  background:rgba(255,255,255,.06);outline:none;-webkit-appearance:none;appearance:none;
+}
+.c-field input:focus{border-color:rgba(34,211,238,.75);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+.c-field input::placeholder{color:#7fa6c4;font-weight:600}
+
+.c-btn{
+  width:100%;font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer;
+  padding:14px 16px;border-radius:14px;color:#04202c;border:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(135deg,var(--cyan),#0ea5c6);
+  transition:transform .16s ease,opacity .2s ease;
+}
+.c-btn:active{transform:scale(.99)}
+
+.c-note{margin:0;font-size:.74rem;line-height:1.7;color:#8fb6d4}
+
+/* ---------- النتيجة ---------- */
+.c-out{display:none;gap:10px;flex-direction:column;animation:cIn .32s ease both}
+.c-out.is-on{display:flex}
+@keyframes cIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.c-out__label{margin:0;font-size:.74rem;font-weight:800;letter-spacing:.02em;color:var(--cyan-soft)}
+.c-out__num{margin:0;font-size:1.7rem;font-weight:800;color:var(--white);line-height:1.25}
+.c-out__num small{font-size:.8rem;font-weight:700;color:var(--muted);margin-inline-start:6px}
+
+.c-box{
+  padding:11px 13px;border-radius:13px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);
+}
+.c-box.is-good{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.12)}
+.c-box.is-warn{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12)}
+.c-box.is-bad{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.13)}
+.c-box__t{margin:0 0 3px;font-size:.8rem;font-weight:800;color:#eaf7ff}
+.c-box__a{margin:0;font-size:.82rem;line-height:1.75;color:#dbeaf7}
+.c-box__v{margin:0 0 4px;font-size:1.15rem;font-weight:800;color:#fff}
+
+.c-advice{margin:0;font-size:.84rem;line-height:1.8;color:#dff3ff}
+.c-advice b{color:var(--cyan-soft)}
+.c-robot{margin:0;font-size:.8rem;line-height:1.7;color:#9fe6f7}
+.c-warn{
+  margin:0;padding:10px 12px;border-radius:12px;font-size:.8rem;line-height:1.7;
+  border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.12);color:#ffd9d9;
+}
+.c-meta{margin:0;font-size:.74rem;line-height:1.7;color:#8fb6d4}

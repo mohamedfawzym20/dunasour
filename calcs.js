@@ -1,0 +1,345 @@
+/* ============================================================
+   حاسبات المشغل — calcs.js
+   سبع حاسبات تشغيل بسيطة. كل الحساب جوه الصفحة، ومفيش أي
+   حفظ أو إرسال لأرقام الزائر. من غير أي صوت.
+   ============================================================ */
+(function () {
+  'use strict';
+  var host = document.getElementById('calcs');
+  if (!host || window.__dunaCalcs) return;
+  window.__dunaCalcs = true;
+
+  var grid = document.getElementById('c-grid');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  function fmt(n, d) {
+    if (!isFinite(n)) return '—';
+    var r = (d == null) ? (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10) : Number(n.toFixed(d));
+    return String(r);
+  }
+  function tone(t) { return t === 'good' ? 'is-good' : t === 'warn' ? 'is-warn' : 'is-bad'; }
+  function band(x, bands) {
+    for (var i = 0; i < bands.length; i++) {
+      if (bands[i].max === null || x <= bands[i].max) return bands[i];
+    }
+    return bands[bands.length - 1];
+  }
+
+  /* ---------------- تعريف الكروت ---------------- */
+  var CARDS = [
+    {
+      id: 'sv30',
+      title: 'احسب SV30',
+      ask: 'ادخل قيمة SV30 اللي قستها من الحوض',
+      fields: [
+        { k: 'sv30', label: 'ادخل SV30 بالمليلتر لكل لتر', ph: 'مثال 300', req: true },
+        { k: 'mlss', label: 'ادخل MLSS بالمجم لكل لتر لو عاوزه يحسب SVI معاها', ph: 'مثال 3000' }
+      ],
+      btn: 'احسب SV30',
+      note: 'عينة مخلوطة وقت التهوية، مخبار 1000 ملليلتر، 30 دقيقة من غير هز، واقرأ حجم الحمأة',
+      run: function (v) {
+        var st = band(v.sv30, [
+          { max: 199.99, tone: 'warn', label: 'حجم حمأة منخفض', advice: 'راجع MLSS وسحب الحمأة الزائدة وأمونيا وBOD المخرج، ولو المعالجة ضعيفة قلل سحب الحمأة بالتدريج', robot: 'الحمأة قليلة.. راجع السحب' },
+          { max: 400, tone: 'good', label: 'طبيعي', advice: 'احسب SVI ولو من 80 إلى 120 كمل نفس التشغيل وسجل الرقم', robot: 'تمام كده، كمل' },
+          { max: 600, tone: 'warn', label: 'حجم حمأة مرتفع', advice: 'راجع MLSS وSVI وDO وسحب الحمأة وعمرها وزود زمن الترسيب مؤقتاً', robot: 'الترسيب محتاج متابعة' },
+          { max: null, tone: 'bad', label: 'خطر خروج حمأة', advice: 'بلغ مسؤول التشغيل وقلل الحمل أو وزعه وطول الترسيب وراجع انتفاخ الحمأة وDO ومتسحبش بسرعة عالية', robot: 'خطر.. بلغ المسؤول' }
+        ]);
+        var extra = [], warn = '';
+        if (v.mlss > 0) {
+          var svi = v.sv30 * 1000 / v.mlss;
+          extra.push({ label: 'SVI', value: fmt(svi), unit: '', note: svi > 150 ? 'انتفاخ حمأة، ارفع DO وراجع الحمل والمغذيات وعمر الحمأة وبلغ مسؤول التشغيل' : '' });
+        }
+        if (v.sv30 > 1000) warn = 'راجع الرقم، SV30 بيتقاس في مخبار 1000 ملليلتر';
+        return { value: fmt(v.sv30), unit: 'مل/لتر', state: st, extra: extra, warn: warn };
+      }
+    },
+    {
+      id: 'svi',
+      title: 'احسب SVI',
+      ask: 'ادخل SV30 وMLSS عشان تعرف الحمأة بتترسب كويس ولا منتفخة',
+      fields: [
+        { k: 'sv30', label: 'ادخل SV30 بالمليلتر لكل لتر', ph: 'مثال 300', req: true },
+        { k: 'mlss', label: 'ادخل MLSS بالمجم لكل لتر', ph: 'مثال 3000', req: true }
+      ],
+      btn: 'احسب SVI',
+      run: function (v) {
+        var svi = v.sv30 * 1000 / v.mlss;
+        var st = band(svi, [
+          { max: 79.99, tone: 'warn', label: 'حمأة ثقيلة', advice: 'راجع MLSS وتابع الخارج والأمونيا', robot: 'الحمأة تقيلة شوية' },
+          { max: 120, tone: 'good', label: 'ترسيب جيد', advice: 'كمل نفس التشغيل وسحب الحمأة وسجل الرقم', robot: 'ترسيب ممتاز' },
+          { max: 150, tone: 'warn', label: 'ترسيب ضعيف', advice: 'راجع DO وسحب الحمأة ومتزودش الحمل وتابع SV30 كل دورة', robot: 'خلي بالك من الترسيب' },
+          { max: null, tone: 'bad', label: 'انتفاخ حمأة', advice: 'ارفع DO وقلل الحمل ووزعه وراجع عمر الحمأة والمغذيات وزود الترسيب وبلغ مسؤول التشغيل', robot: 'انتفاخ.. تدخل سريع' }
+        ]);
+        return { value: fmt(svi), unit: '', state: st };
+      }
+    },
+    {
+      id: 'fm',
+      title: 'احسب F/M',
+      ask: 'ادخل أرقام الحمل والحوض عشان تعرف الأكل على قد البكتيريا ولا زيادة',
+      fields: [
+        { k: 'bod', label: 'ادخل BOD الداخل بالمجم لكل لتر', ph: 'مثال 250', req: true },
+        { k: 'q', label: 'ادخل التصرف Q بالمتر المكعب في اليوم', ph: 'مثال 1000', req: true },
+        { k: 'mlvss', label: 'ادخل MLVSS بالمجم لكل لتر', ph: 'مثال 2500', req: true },
+        { k: 'vol', label: 'ادخل حجم الحوض بالمتر المكعب', ph: 'مثال 1000', req: true }
+      ],
+      btn: 'احسب F/M',
+      run: function (v) {
+        var fm = (v.bod * v.q) / (v.mlvss * v.vol);
+        var st = band(fm, [
+          { max: 0.0499, tone: 'warn', label: 'حمل منخفض وحمأة قديمة', advice: 'زود سحب الحمأة بالتدريج وراقب الرغوة البنية', robot: 'الحمل واطي.. الحمأة بتقدم' },
+          { max: 0.15, tone: 'good', label: 'طبيعي', advice: 'حافظ على نفس السحب والحمل وتابع DO والأمونيا', robot: 'توازن حلو' },
+          { max: 0.3, tone: 'warn', label: 'حمل مرتفع', advice: 'تأكد إن DO مش بيقع وقلل سحب الحمأة وتابع الترسيب', robot: 'الحمل زايد شوية' },
+          { max: null, tone: 'bad', label: 'حمل عال جداً', advice: 'وزع الحمل وطول التفاعل والتهوية وقلل سحب الحمأة وبلغ مسؤول التشغيل', robot: 'حمل عالي.. وزع' }
+        ]);
+        return { value: fmt(fm, 3), unit: '', state: st };
+      }
+    },
+    {
+      id: 'bod',
+      title: 'احسب BOD',
+      ask: 'ادخل BOD المدخل والمخرج، وهنقولك المدخل عالي تعمل ايه والمخرج عالي تعمل ايه',
+      fields: [
+        { k: 'inp', label: 'ادخل BOD المدخل بالمجم لكل لتر', ph: 'مثال 300', req: true },
+        { k: 'out', label: 'ادخل BOD المخرج بالمجم لكل لتر', ph: 'مثال 25', req: true }
+      ],
+      btn: 'احسب BOD',
+      note: 'الأرقام إرشادية، قارن المخرج بالحد المطلوب في محطتك',
+      run: function (v) {
+        var si = band(v.inp, [
+          { max: 149.99, tone: 'good', label: 'خفيف', advice: 'كمل عادي وراقب جوع الحمأة لو استمر واطي' },
+          { max: 350, tone: 'good', label: 'طبيعي', advice: 'كمل عادي وتابع DO' },
+          { max: 500, tone: 'warn', label: 'عالي', advice: 'وزع الحمل على باقي أحواض SBR وطول التفاعل والتهوية وتابع DO وقلل سحب الحمأة وراجع مصدر الحمل' },
+          { max: null, tone: 'bad', label: 'حمل صدمة', advice: 'بلغ مسؤول التشغيل وخفف أو وزع التصرف وطول التفاعل وراقب DO وSV30 ومتسحبش حمأة زائدة' }
+        ]);
+        var so = band(v.out, [
+          { max: 30, tone: 'good', label: 'جيد', advice: 'حافظ على نفس التشغيل وسجل النتيجة' },
+          { max: 50, tone: 'warn', label: 'مرتفع', advice: 'راجع DO وMLSS وزمن التفاعل والترسيب واعمل تحليل تأكيدي' },
+          { max: null, tone: 'bad', label: 'عالي', advice: 'راجع DO والبلاورات والديفيوزرات وMLSS وعمر الحمأة وpH والحرارة والمادة المثبطة وبلغ مسؤول التشغيل لو استمر' }
+        ]);
+        var eff = (v.inp - v.out) / v.inp * 100;
+        return {
+          boxes: [
+            { title: 'حالة BOD المدخل', value: fmt(v.inp), unit: 'مجم/لتر', state: si },
+            { title: 'حالة BOD المخرج', value: fmt(v.out), unit: 'مجم/لتر', state: so }
+          ],
+          extra: [{ label: 'كفاءة الإزالة', value: fmt(eff) + '%', unit: '' }],
+          warn: v.out > v.inp ? 'راجع العينات والأرقام، غالباً خطأ عينة أو تحليل أو خروج حمأة مع المياه' : '',
+          robot: v.out <= 30 ? 'المخرج تمام' : 'المخرج محتاج مراجعة'
+        };
+      }
+    },
+    {
+      id: 'cod',
+      title: 'احسب COD',
+      ask: 'ادخل COD المدخل والمخرج، وهنقولك المدخل عالي تعمل ايه والمخرج عالي تعمل ايه',
+      fields: [
+        { k: 'inp', label: 'ادخل COD المدخل بالمجم لكل لتر', ph: 'مثال 600', req: true },
+        { k: 'out', label: 'ادخل COD المخرج بالمجم لكل لتر', ph: 'مثال 70', req: true },
+        { k: 'bod', label: 'ادخل BOD المدخل بالمجم لكل لتر لو عاوز نسبة BOD إلى COD', ph: 'مثال 300' }
+      ],
+      btn: 'احسب COD',
+      note: 'الأرقام إرشادية، قارن المخرج بالحد المطلوب في محطتك',
+      run: function (v) {
+        var si = band(v.inp, [
+          { max: 299.99, tone: 'good', label: 'خفيف', advice: 'كمل عادي وتابع DO' },
+          { max: 700, tone: 'good', label: 'طبيعي', advice: 'كمل عادي وتابع DO' },
+          { max: 1000, tone: 'warn', label: 'عالي', advice: 'دور على مصدر الحمل ووزع التصرف وطول التفاعل والتهوية وتابع DO وقلل سحب الحمأة' },
+          { max: null, tone: 'bad', label: 'حمل صدمة واحتمال صناعي', advice: 'بلغ مسؤول التشغيل والمعمل وخفف أو وزع الحمل وراجع نسبة BOD إلى COD' }
+        ]);
+        var so = band(v.out, [
+          { max: 80, tone: 'good', label: 'جيد', advice: 'حافظ على نفس التشغيل وسجل النتيجة' },
+          { max: 120, tone: 'warn', label: 'مرتفع', advice: 'راجع الترسيب والسحب وDO وMLSS واعمل تحليل تأكيدي' },
+          { max: null, tone: 'bad', label: 'عالي', advice: 'راجع الترسيب والسحب الأول لأن خروج حمأة يرفع COD المخرج، بعدها DO وMLSS وعمر الحمأة وزمن التفاعل ومصدر الداخل وتداخل الكلوريد مع المعمل وبلغ مسؤول التشغيل لو استمر' }
+        ]);
+        var eff = (v.inp - v.out) / v.inp * 100;
+        var extra = [{ label: 'كفاءة الإزالة', value: fmt(eff) + '%', unit: '' }];
+        var ratioNote = '';
+        if (v.bod > 0) {
+          var r = v.bod / v.inp;
+          var rs = r > 0.5
+            ? { tone: 'good', label: 'تحلل سهل', advice: 'ركز على التهوية والحمل وعمر الحمأة' }
+            : (r >= 0.3
+              ? { tone: 'warn', label: 'تحلل متوسط', advice: 'ادي زمن تفاعل كافي وتابع المخرج' }
+              : { tone: 'bad', label: 'تحلل صعب أو مثبط', advice: 'بلغ مسؤول التشغيل والمعمل ودور على مصدر صناعي' });
+          extra.push({ label: 'نسبة BOD إلى COD', value: fmt(r, 2), unit: '', state: rs });
+        }
+        return {
+          boxes: [
+            { title: 'حالة COD المدخل', value: fmt(v.inp), unit: 'مجم/لتر', state: si },
+            { title: 'حالة COD المخرج', value: fmt(v.out), unit: 'مجم/لتر', state: so }
+          ],
+          extra: extra,
+          warn: v.out > v.inp ? 'راجع العينات والأرقام، غالباً خطأ عينة أو تحليل أو خروج حمأة مع المياه' : '',
+          robot: v.out <= 80 ? 'المخرج تمام' : 'راجع الترسيب الأول'
+        };
+      }
+    },
+    {
+      id: 'srt',
+      title: 'احسب عمر الحمأة SRT',
+      ask: 'ادخل أرقام الحوض وسحب الحمأة عشان تعرف عمر الحمأة مناسب للنترجة ولا لا',
+      fields: [
+        { k: 'mlss', label: 'ادخل MLSS بالمجم لكل لتر', ph: 'مثال 3000', req: true },
+        { k: 'vol', label: 'ادخل حجم الحوض بالمتر المكعب', ph: 'مثال 1000', req: true },
+        { k: 'was', label: 'ادخل الحمأة الزائدة المسحوبة بالمتر المكعب في اليوم', ph: 'مثال 50', req: true },
+        { k: 'wasc', label: 'ادخل تركيز الحمأة المسحوبة بالمجم لكل لتر', ph: 'مثال 6000', req: true }
+      ],
+      btn: 'احسب عمر الحمأة',
+      run: function (v) {
+        var srt = (v.mlss * v.vol) / (v.was * v.wasc);
+        var st = band(srt, [
+          { max: 4.99, tone: 'bad', label: 'عمر قصير', advice: 'قلل سحب الحمأة فوراً، بكتيريا النترجة ممكن تتغسل والأمونيا تعلى', robot: 'خطر.. السحب كبير' },
+          { max: 9, tone: 'warn', label: 'قصير نسبياً', advice: 'راقب أمونيا الخارج ولو عالية قلل السحب بالتدريج', robot: 'العمر قصير شوية' },
+          { max: 25, tone: 'good', label: 'مناسب للنترجة في SBR', advice: 'حافظ على السحب وتابع MLSS والرغوة', robot: 'عمر مثالي' },
+          { max: 30, tone: 'warn', label: 'طويل نسبياً', advice: 'راقب الرغوة وSVI', robot: 'خلي بالك من الرغوة' },
+          { max: null, tone: 'warn', label: 'حمأة قديمة', advice: 'زود سحب الحمأة بالتدريج وراقب الرغوة البنية وSVI', robot: 'الحمأة بتقدم' }
+        ]);
+        return { value: fmt(srt), unit: 'يوم', state: st };
+      }
+    },
+    {
+      id: 'cl2',
+      title: 'احسب جرعة الكلور',
+      ask: 'ادخل التصرف والجرعة والكلور المتبقي عشان تعرف محتاج كلور قد ايه وتزود ولا تقلل',
+      fields: [
+        { k: 'q', label: 'ادخل التصرف بالمتر المكعب في الساعة', ph: 'مثال 500', req: true },
+        { k: 'dose', label: 'ادخل الجرعة المطلوبة بالمجم لكل لتر', ph: 'مثال 5', req: true },
+        { k: 'meas', label: 'ادخل الكلور المتبقي المقاس بالمجم لكل لتر', ph: 'مثال 0.5', req: true },
+        { k: 'target', label: 'ادخل الكلور المتبقي المطلوب بالمجم لكل لتر', ph: 'مثال 0.5', req: true }
+      ],
+      btn: 'احسب جرعة الكلور',
+      run: function (v) {
+        var kgh = v.q * v.dose / 1000;
+        var kgd = kgh * 24;
+        var diff = v.meas - v.target;
+        var st;
+        if (Math.abs(diff) <= 0.05) {
+          st = { tone: 'good', label: 'مطابق للمطلوب', advice: 'حافظ على الجرعة وتابع مع تغير التصرف', robot: 'الجرعة مظبوطة' };
+        } else if (diff < 0) {
+          st = { tone: 'warn', label: 'أقل من المطلوب', advice: 'راجع طلب الكلور وجودة الخارج والأمونيا وزود الجرعة بالتدريج مع إعادة القياس', robot: 'الكلور قليل.. زود بالتدريج' };
+        } else {
+          st = { tone: 'warn', label: 'أعلى من المطلوب', advice: 'قلل الجرعة بالتدريج وراجع معايرة جهاز القياس', robot: 'الكلور زايد.. قلل بالتدريج' };
+        }
+        return {
+          value: fmt(kgh, 2), unit: 'كجم/ساعة', state: st,
+          extra: [{ label: 'في اليوم', value: fmt(kgd, 1) + ' كجم/يوم', unit: '' }]
+        };
+      }
+    }
+  ];
+
+  /* ---------------- بناء الكروت ---------------- */
+  function build(card) {
+    var el = document.createElement('article');
+    el.className = 'c-card';
+    el.id = 'calc-' + card.id;
+
+    var h = document.createElement('h3');
+    h.className = 'c-title';
+    h.textContent = card.title;
+    el.appendChild(h);
+
+    var ask = document.createElement('p');
+    ask.className = 'c-ask';
+    ask.textContent = card.ask;
+    el.appendChild(ask);
+
+    var inputs = {};
+    card.fields.forEach(function (f) {
+      var wrap = document.createElement('div');
+      wrap.className = 'c-field';
+      var lab = document.createElement('label');
+      lab.setAttribute('for', 'in-' + card.id + '-' + f.k);
+      lab.textContent = f.label;
+      var inp = document.createElement('input');
+      inp.type = 'number';
+      inp.id = 'in-' + card.id + '-' + f.k;
+      inp.setAttribute('inputmode', 'decimal');
+      inp.setAttribute('min', '0');
+      inp.setAttribute('step', 'any');
+      inp.placeholder = f.ph || '';
+      wrap.appendChild(lab);
+      wrap.appendChild(inp);
+      el.appendChild(wrap);
+      inputs[f.k] = { el: inp, req: !!f.req };
+    });
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'c-btn';
+    btn.textContent = card.btn;
+    el.appendChild(btn);
+
+    var out = document.createElement('div');
+    out.className = 'c-out';
+    el.appendChild(out);
+
+    if (card.note) {
+      var note = document.createElement('p');
+      note.className = 'c-note';
+      note.textContent = card.note;
+      el.appendChild(note);
+    }
+
+    function show(html) {
+      out.innerHTML = html;
+      out.classList.add('is-on');
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    btn.addEventListener('click', function () {
+      var v = {}, bad = false;
+      Object.keys(inputs).forEach(function (k) {
+        var raw = inputs[k].el.value.trim();
+        var num = parseFloat(raw.replace(',', '.'));
+        if (inputs[k].req && (!raw || !isFinite(num) || num <= 0)) bad = true;
+        v[k] = isFinite(num) ? num : 0;
+      });
+      if (bad) { show('<p class="c-warn">دخل الرقم صح الأول</p>'); return; }
+
+      var r = card.run(v);
+      var html = '<p class="c-out__label">النتيجة</p>';
+
+      if (r.boxes) {
+        r.boxes.forEach(function (b) {
+          html += '<div class="c-box ' + tone(b.state.tone) + '">' +
+            '<p class="c-box__t">' + esc(b.title) + '</p>' +
+            '<p class="c-box__v">' + esc(b.value) + (b.unit ? ' <small>' + esc(b.unit) + '</small>' : '') + '</p>' +
+            '<p class="c-box__a">' + esc(b.state.label) + ' — ' + esc(b.state.advice) + '</p></div>';
+        });
+      } else {
+        html += '<p class="c-out__num">' + esc(r.value) + (r.unit ? '<small>' + esc(r.unit) + '</small>' : '') + '</p>' +
+          '<div class="c-box ' + tone(r.state.tone) + '">' +
+          '<p class="c-box__t">' + esc(r.state.label) + '</p>' +
+          '<p class="c-box__a">المفروض تعمل ايه</p></div>';
+      }
+
+      if (r.extra && r.extra.length) {
+        r.extra.forEach(function (x) {
+          html += '<div class="c-box ' + (x.state ? tone(x.state.tone) : '') + '">' +
+            '<p class="c-box__t">' + esc(x.label) + '</p>' +
+            '<p class="c-box__v">' + esc(x.value) + (x.unit ? ' <small>' + esc(x.unit) + '</small>' : '') + '</p>' +
+            (x.state ? '<p class="c-box__a">' + esc(x.state.label) + ' — ' + esc(x.state.advice) + '</p>' : '') +
+            (x.note ? '<p class="c-box__a">' + esc(x.note) + '</p>' : '') +
+            '</div>';
+        });
+      }
+
+      if (!r.boxes) {
+        html += '<p class="c-advice"><b>المفروض تعمل ايه:</b> ' + esc(r.state.advice) + '</p>';
+      }
+      if (r.warn) html += '<p class="c-warn">' + esc(r.warn) + '</p>';
+      if (r.robot) html += '<p class="c-robot">🤖 ' + esc(r.robot) + '</p>';
+      show(html);
+    });
+
+    return el;
+  }
+
+  CARDS.forEach(function (c) { grid.appendChild(build(c)); });
+})();
