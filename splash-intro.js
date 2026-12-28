@@ -49,7 +49,8 @@
     var v = document.createElement('div');
     v.className = 'si-veil';
     v.setAttribute('aria-hidden', 'true');
-    root.appendChild(v);
+    var holder = root.querySelector('.splash__in') || root;
+    holder.appendChild(v);
     requestAnimationFrame(function () { v.classList.add('is-on'); });
     return v;
   }
