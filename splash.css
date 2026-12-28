@@ -101,3 +101,13 @@ html.no-splash .splash{display:none!important}
   .splash__eyebrow,.splash__msg,.splash__stage,.splash__btn{animation:none}
   .splash{transition:opacity .2s linear}
 }
+
+/* سطر «Directed by» تحت زرار ادخل — صغير وهادي ومش بيزاحم الزرار */
+.splash__credit{margin:12px 0 0;font-family:inherit;font-size:.78rem;font-weight:600;
+  letter-spacing:.2px;line-height:1.5;color:rgba(159,195,221,.92);text-align:center;
+  direction:ltr;animation:splash-rise .7s .62s both}
+.splash__credit a{color:inherit;text-decoration:underline;text-underline-offset:3px;
+  text-decoration-thickness:1px;text-decoration-color:rgba(34,211,238,.75);cursor:pointer}
+.splash__credit a:hover{color:#e8f6ff;text-decoration-color:var(--cyan)}
+.splash__credit a:focus-visible{outline:2px solid var(--cyan-soft);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.splash__credit{animation:none}}
