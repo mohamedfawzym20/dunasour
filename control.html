@@ -21,7 +21,7 @@ body.locked main, body.locked .ctl-tabs, body.locked .ctl-status {display:none !
 #gate p{margin:0 0 16px;font-size:14px;color:#9fc3dd;line-height:1.7}
 #gate input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(56,189,248,.35);background:#071a2f;color:#eaf7ff;font:inherit;font-size:16px}
 #gate button{margin-top:12px;width:100%;padding:13px;border-radius:12px;border:0;background:#0ea5e9;color:#04202f;font:inherit;font-weight:800;font-size:16px}
-#gate .err{color:#ffb4b4;font-size:14px;margin-top:10px;min-height:18px}
+body.locked .ctl-head h1{display:none}
 </style>
 <div id="gate" dir="rtl">
   <h2>لوحة تحكم موقع دناصور</h2>
@@ -30,7 +30,7 @@ body.locked main, body.locked .ctl-tabs, body.locked .ctl-status {display:none !
     <input type="password" id="gate-pass" placeholder="كلمة السر" autocomplete="current-password">
     <button type="submit">دخول</button>
   </form>
-  <div class="err" id="gate-err"></div>
+  <div id="gate-err" style="color:#ffb4b4;font-size:14px;margin-top:10px;min-height:18px"></div>
 </div>
 
 
