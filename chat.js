@@ -124,22 +124,18 @@
     if (open) return false;
     var de = document.documentElement;
     if (de.classList.contains('splash-on')) return false;
-    if (document.body.getAttribute('data-page') === 'section' && window.innerHeight < 520) return false;
-    var b = document.querySelector('.rb-bubble.is-on');
-    if (b) return false;
     return true;
   }
+  /* الزرار ظاهر دايمًا: مفيش إخفاء دوري ولا بيختفي مع السكرول */
   function showTeaser() {
     if (!canTease()) return;
     placeTeaser();
     teaser.classList.add('is-on');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(function () { teaser.classList.remove('is-on'); }, SHOW_FOR);
   }
   function startLoop() {
     clearInterval(tick);
-    tick = setInterval(showTeaser, SHOW_EVERY);
-    setTimeout(showTeaser, 2200);
+    showTeaser();
+    tick = setInterval(showTeaser, 1200);
   }
 
   /* ---------------- panel ---------------- */
