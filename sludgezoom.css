@@ -175,6 +175,7 @@
 
 @media (max-width:560px){
   .zstage{flex-direction:column}
+  .zlens-wrap{flex:0 0 auto}
   .zlens{width:min(84vw,340px)}
   .zrobot{flex-direction:row;align-items:center;gap:8px;max-width:92vw;justify-content:flex-end}
   .zrobot__bubble{flex:0 1 auto;max-width:64%;margin-inline-start:auto}
