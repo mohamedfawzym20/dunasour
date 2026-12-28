@@ -24,7 +24,13 @@
   var MENU_TITLE = 'تحب نروح فين؟';
 
   var TEXT = {
-    home: 'أهلا بيك في محطة دناصور لمعالجة مياه الصرف الصحي. الصفحة دي فيها كل أقسام المحطة، وكل قسم تقدر تدخله وتشوف تفاصيله.',
+    home: 'أهلا بيك في محطة دناصور لمعالجة مياه الصرف الصحي. هلف معاك على الصفحة الرئيسية كلها: رحلة نقطة المياه، أقسام المحطة، حاسبات المشغل، محاكي دورة SBR، لعبة انقذ المحطة، وبيانات المحطة. خطوة واحدة كل مرة.',
+    journey: 'رحلة نقطة المياه: حكاية قصيرة مع الروبوت — نقطة مياه داخلة المحطة، وبتنضف خطوة بخطوة لحد ما تخرج آمنة. دوس «ابدأ الرحلة» وامشي معايا مرحلة مرحلة، وفيه زرار لتشغيل صوت الشرح لو حبيت تسمعها.',
+    sections: 'أقسام المحطة: من هنا تدخل على أي قسم وتشوف تفاصيله بالصور والأرقام — مراحل المعالجة، مبنى الأمن، المبنى الإداري والمعمل، المخزن، الورشة، عنبر الكهرباء، عنبر الديزل، عنبر البلاورات، وعنبر الكلور. تحت كل كارت بيفتح صفحة القسم.',
+    calcs: 'حاسبات المشغل: ١٥ حاسبة بتساعد المشغل يحسب بسرعة — SV30 و SVI و F/M و BOD و COD و MLSS و WAS و HRT والأمونيا و TSS وعدد الدورات وتصرف المحطة. دوس على الكارت تفتح صفحة الحاسبات، تختار الحاسبة وتكتب أرقامك وتشوف النتيجة والنصيحة.',
+    sim: 'محاكي دورة SBR: الحوض ده مرسوم من الجنب وبيوريك الدورة كاملة — ملء، تهوية، ترسيب، سحب، خمول. غيّر زمن التهوية والترسيب وسرعة السحب، ودوس «شغل الدورة»، وبعد ٣٠ ثانية بتطلع نتيجة: صفاء المياه الخارجة والأمونيا وحالة الحمأة.',
+    rescue: 'انقذ المحطة: لعبة أسئلة سريعة، الروبوت بيحطك في مواقف من التشغيل والمعمل والسلامة، وانت بتختار التصرف الصح، وفي الآخر بتشوف نتيجتك. الأسئلة بتتغير كل مرة.',
+    station: 'بيانات المحطة: أهم أرقام المحطة في مكان واحد — مساحة المحطة ٥ أفدنة، وخدمة ١٢٧٦١٢ نسمة، و٤ محطات رفع، وأقرب كتلة سكنية ٧٠٠ متر، وإنشاء ٢٠١٨ وتشغيل ٢٠٢٠.',
     stages: 'مراحل المعالجة. هنا المراحل بالترتيب، من المدخل لحد مخرج المياه المعالجة، وتقدر تدوس على أي مرحلة تشوف شرحها.',
     security: 'مبنى الأمن. أول حاجة بتقابلك في المحطة، ومسؤول عن تنظيم الدخول والخروج.',
     admin: 'المبنى الإداري. فيه متابعة شغل المحطة، وفيه جدول بأعداد العاملين.',
@@ -283,20 +289,38 @@
   }, { passive: true });
 
   /* ---------------- stations ---------------- */
+  /* الجولة بتمشي على كل أقسام الصفحة الرئيسية بالترتيب اللي الزائر شايفه */
+  var TOUR_SECTIONS = [
+    { key: 'journey', title: 'رحلة نقطة المياه' },
+    { key: 'sections', title: 'أقسام المحطة', cards: true },
+    { key: 'calcs', title: 'حاسبات المشغل' },
+    { key: 'sim', title: 'محاكي دورة SBR' },
+    { key: 'rescue', title: 'انقذ المحطة' },
+    { key: 'station', title: 'بيانات المحطة' }
+  ];
+
   function buildStations() {
     var list = [];
     var hero = document.querySelector('header.hero');
     if (hero) list.push({ key: 'home', title: 'الرئيسية', text: TEXT.home, el: hero });
-    var cards = document.querySelectorAll('#cards .card');
-    for (var i = 0; i < cards.length; i++) {
-      var c = cards[i];
-      var href = c.getAttribute('href') || '';
-      var m = /[?&]id=([^&]+)/.exec(href);
-      var key = m ? decodeURIComponent(m[1]) : ('c' + i);
-      var lbl = c.querySelector('.lbl');
-      var title = lbl ? lbl.textContent.trim() : c.textContent.trim();
-      list.push({ key: key, title: title, text: TEXT[key] || ('قسم ' + title + '. تدوس عليه تشوف كل تفاصيله.'), el: c });
-    }
+
+    TOUR_SECTIONS.forEach(function (def) {
+      var sec = document.getElementById(def.key);
+      if (!sec || sec.hasAttribute('hidden')) return;
+      if (!sec.getClientRects().length) return;
+      list.push({ key: def.key, title: def.title, text: TEXT[def.key] || '', el: sec });
+      if (!def.cards) return;
+      var cards = sec.querySelectorAll('.card');
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var href = c.getAttribute('href') || '';
+        var m = /[?&]id=([^&]+)/.exec(href);
+        var key = m ? decodeURIComponent(m[1]) : ('c' + i);
+        var lbl = c.querySelector('.lbl');
+        var title = lbl ? lbl.textContent.trim() : c.textContent.trim();
+        list.push({ key: key, title: title, text: TEXT[key] || ('قسم ' + title + '. تدوس عليه تشوف كل تفاصيله.'), el: c });
+      }
+    });
     return list;
   }
 
@@ -569,12 +593,13 @@
       b.type = 'button';
       b.addEventListener('click', function () {
         menu.classList.remove('is-on');
-        if (s.index >= 0) {
-          stations = buildStations();
-          goTo(s.index, false);
-        } else {
-          window.location.href = s.href;
+        stations = buildStations();
+        var idx = -1;
+        for (var k = 0; k < stations.length; k++) {
+          if (stations[k].key === s.id) { idx = k; break; }
         }
+        if (idx >= 0) goTo(idx, false);
+        else if (s.href) window.location.href = s.href;
       });
       grid.appendChild(b);
     });
