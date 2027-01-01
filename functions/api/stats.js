@@ -14,7 +14,7 @@ FROM visit_events
 WHERE last_seen_at IS NOT NULL
 `;
 const RECENT = `
-SELECT id, visited_at, country, city, device, browser_name, operating_system, device_language, last_seen_at
+SELECT id, visited_at, country, city, device, browser_name, operating_system, device_language, visitor_name, last_seen_at
 FROM visit_events
 ORDER BY id DESC
 LIMIT 40
@@ -50,6 +50,7 @@ const ADD_LAST_SEEN = 'ALTER TABLE visit_events ADD COLUMN last_seen_at TEXT';
 const ADD_BROWSER_NAME = 'ALTER TABLE visit_events ADD COLUMN browser_name TEXT';
 const ADD_OPERATING_SYSTEM = 'ALTER TABLE visit_events ADD COLUMN operating_system TEXT';
 const ADD_DEVICE_LANGUAGE = 'ALTER TABLE visit_events ADD COLUMN device_language TEXT';
+const ADD_VISITOR_NAME = 'ALTER TABLE visit_events ADD COLUMN visitor_name TEXT';
 const ADD_GUESTBOOK_VISIT_ID = 'ALTER TABLE guestbook ADD COLUMN visit_id INTEGER';
 
 let schemaReady = null;
@@ -62,6 +63,7 @@ function ensureSchema(env) {
       await env.VISITS_DB.prepare(ADD_BROWSER_NAME).run().catch(() => {});
       await env.VISITS_DB.prepare(ADD_OPERATING_SYSTEM).run().catch(() => {});
       await env.VISITS_DB.prepare(ADD_DEVICE_LANGUAGE).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_VISITOR_NAME).run().catch(() => {});
       await env.VISITS_DB.prepare(ADD_GUESTBOOK_VISIT_ID).run().catch(() => {});
     })().catch(() => {
       schemaReady = null;
@@ -153,6 +155,7 @@ function buildStats(summary, today, geo, cities, devices, avg, recent) {
     browser: row.browser_name ? String(row.browser_name) : null,
     os: row.operating_system ? String(row.operating_system) : null,
     language: row.device_language ? String(row.device_language) : null,
+    name: row.visitor_name ? String(row.visitor_name) : null,
     seconds: secondsBetween(row.visited_at, row.last_seen_at)
   }));
 
