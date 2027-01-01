@@ -7,8 +7,8 @@ const PAGE = `<!doctype html>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>عداد زيارات الموقع | محطة دناصور</title>
-  <link rel="stylesheet" href="/counter.css?v=2">
-  <script src="/counter.js?v=2" defer></script>
+  <link rel="stylesheet" href="/counter.css?v=3">
+  <script src="/counter.js?v=3" defer></script>
 </head>
 <body>
   <main class="panel" aria-labelledby="page-title">
@@ -32,6 +32,14 @@ const PAGE = `<!doctype html>
       <article class="stat-card">
         <p>مدن</p>
         <output id="city-count">—</output>
+      </article>
+      <article class="stat-card">
+        <p>متوسط مدة الزيارة</p>
+        <output id="avg-stay">—</output>
+      </article>
+      <article class="stat-card">
+        <p>رسائل الزوار</p>
+        <output id="message-count">—</output>
       </article>
     </section>
 
@@ -57,15 +65,20 @@ const PAGE = `<!doctype html>
       <ul class="city-list" id="city-list"></ul>
     </section>
 
+    <section class="block" aria-labelledby="guestbook-title">
+      <h2 id="guestbook-title">شرفتنا بزيارتك</h2>
+      <ul class="guest-list" id="guest-list"></ul>
+    </section>
+
     <section class="block" aria-labelledby="recent-title">
       <h2 id="recent-title">آخر الزيارات</h2>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>الوقت</th><th>المدينة</th><th>البلد</th><th>الجهاز</th></tr>
+            <tr><th>الوقت</th><th>المدينة</th><th>البلد</th><th>الجهاز</th><th>المدة</th></tr>
           </thead>
           <tbody id="recent-body">
-            <tr><td colspan="4" class="empty">جارٍ التحميل…</td></tr>
+            <tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr>
           </tbody>
         </table>
       </div>
@@ -73,6 +86,7 @@ const PAGE = `<!doctype html>
 
     <p class="note" id="since-note"></p>
     <p class="note">البلد والمدينة ونوع الجهاز بيتسجلوا من شبكة الزائر وعلى مستوى المدينة بس: مفيش تخزين IP، ولا تحديد مكان دقيق، ولا أي حاجة تعرّف الزائر.</p>
+    <p class="note">مدة الزيارة بتتحسب من أول ما الصفحة تفتح لحد آخر نشاط على الموقع.</p>
 
     <div class="actions">
       <p id="status" role="status" aria-live="polite">جارٍ تحميل الأعداد…</p>
