@@ -7,8 +7,8 @@ const PAGE = `<!doctype html>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>عداد زيارات الموقع | محطة دناصور</title>
-  <link rel="stylesheet" href="/counter.css?v=3">
-  <script src="/counter.js?v=3" defer></script>
+  <link rel="stylesheet" href="/counter.css?v=4">
+  <script src="/counter.js?v=4" defer></script>
 </head>
 <body>
   <main class="panel" aria-labelledby="page-title">
@@ -65,27 +65,15 @@ const PAGE = `<!doctype html>
       <ul class="city-list" id="city-list"></ul>
     </section>
 
-    <section class="block" aria-labelledby="guestbook-title">
-      <h2 id="guestbook-title">شرفتنا بزيارتك</h2>
-      <ul class="guest-list" id="guest-list"></ul>
-    </section>
-
     <section class="block" aria-labelledby="recent-title">
       <h2 id="recent-title">آخر الزيارات</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>الوقت</th><th>المدينة</th><th>البلد</th><th>الجهاز</th><th>المدة</th></tr>
-          </thead>
-          <tbody id="recent-body">
-            <tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <ul class="guest-list" id="visitor-list">
+        <li class="guest-empty">جارٍ التحميل…</li>
+      </ul>
     </section>
 
     <p class="note" id="since-note"></p>
-    <p class="note">البلد والمدينة ونوع الجهاز بيتسجلوا من شبكة الزائر وعلى مستوى المدينة بس: مفيش تخزين IP، ولا تحديد مكان دقيق، ولا أي حاجة تعرّف الزائر.</p>
+    <p class="note">البلد والمدينة ونوع الجهاز والمتصفح ونظام التشغيل ولغة الجهاز بيتسجلوا في تفاصيل الزيارة؛ المدينة على مستوى المدينة بس، من غير تخزين عنوان IP أو طلب موقع دقيق.</p>
     <p class="note">مدة الزيارة بتتحسب من أول ما الصفحة تفتح لحد آخر نشاط على الموقع.</p>
 
     <div class="actions">
