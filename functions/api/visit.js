@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS visit_events (
   country TEXT,
   city TEXT,
   device TEXT,
+  browser_name TEXT,
+  operating_system TEXT,
+  device_language TEXT,
   lat REAL,
   lon REAL,
   last_seen_at TEXT
@@ -29,6 +32,7 @@ const CREATE_EVENTS_INDEX = 'CREATE INDEX IF NOT EXISTS visit_events_time ON vis
 const CREATE_GUESTBOOK = `
 CREATE TABLE IF NOT EXISTS guestbook (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  visit_id INTEGER,
   created_at TEXT NOT NULL,
   day_key TEXT NOT NULL,
   name TEXT,
@@ -43,10 +47,14 @@ CREATE TABLE IF NOT EXISTS guestbook (
 const CREATE_GUESTBOOK_INDEX = 'CREATE INDEX IF NOT EXISTS guestbook_time ON guestbook(created_at)';
 
 const ADD_LAST_SEEN = 'ALTER TABLE visit_events ADD COLUMN last_seen_at TEXT';
+const ADD_BROWSER_NAME = 'ALTER TABLE visit_events ADD COLUMN browser_name TEXT';
+const ADD_OPERATING_SYSTEM = 'ALTER TABLE visit_events ADD COLUMN operating_system TEXT';
+const ADD_DEVICE_LANGUAGE = 'ALTER TABLE visit_events ADD COLUMN device_language TEXT';
+const ADD_GUESTBOOK_VISIT_ID = 'ALTER TABLE guestbook ADD COLUMN visit_id INTEGER';
 
 const INSERT_EVENT = `
-INSERT INTO visit_events (visited_at, day_key, country, city, device, lat, lon, last_seen_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO visit_events (visited_at, day_key, country, city, device, browser_name, operating_system, device_language, lat, lon, last_seen_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
 const PRUNE_EVENTS = 'DELETE FROM visit_events WHERE visited_at < ?';
@@ -62,8 +70,12 @@ function ensureSchema(env) {
         env.VISITS_DB.prepare(CREATE_GUESTBOOK),
         env.VISITS_DB.prepare(CREATE_GUESTBOOK_INDEX)
       ]);
-      // Older installs were created before the stay-time column existed.
+      // Older installs were created before the stay-time and visitor-metadata columns existed.
       await env.VISITS_DB.prepare(ADD_LAST_SEEN).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_BROWSER_NAME).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_OPERATING_SYSTEM).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_DEVICE_LANGUAGE).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_GUESTBOOK_VISIT_ID).run().catch(() => {});
     })().catch(() => {
       schemaReady = null;
     });
@@ -99,7 +111,33 @@ function deviceType(request) {
   return /Mobi|Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini/i.test(agent) ? 'phone' : 'computer';
 }
 
-async function recordDetail(env, request, dayKey) {
+function browserName(request) {
+  const agent = request.headers.get('User-Agent') || '';
+  if (/Edg(?:e|A|iOS)?\//i.test(agent)) return 'Microsoft Edge';
+  if (/SamsungBrowser\//i.test(agent)) return 'Samsung Internet';
+  if (/OPR\//i.test(agent) || /Opera\//i.test(agent)) return 'Opera';
+  if (/Vivaldi\//i.test(agent)) return 'Vivaldi';
+  if (/YaBrowser\//i.test(agent)) return 'Yandex Browser';
+  if (/UCBrowser\//i.test(agent) || /UCWEB\//i.test(agent)) return 'UC Browser';
+  if (/FxiOS\//i.test(agent) || /Firefox\//i.test(agent)) return 'Firefox';
+  if (/CriOS\//i.test(agent) || /Chrome\//i.test(agent)) return 'Google Chrome';
+  if (/Chromium\//i.test(agent)) return 'Chromium';
+  if (/Safari\//i.test(agent)) return 'Safari';
+  return null;
+}
+
+function cleanOperatingSystem(value) {
+  const allowed = ['Android', 'iOS', 'iPadOS', 'Windows', 'ChromeOS', 'macOS', 'Linux'];
+  return typeof value === 'string' && allowed.includes(value) ? value : null;
+}
+
+function cleanLanguage(value) {
+  if (typeof value !== 'string') return null;
+  const language = value.trim();
+  return /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/.test(language) ? language.slice(0, 35) : null;
+}
+
+async function recordDetail(env, request, dayKey, payload) {
   const cf = request.cf || {};
   const country = cleanText(cf.country, 2);
   const city = cleanText(cf.city, 80);
@@ -113,6 +151,9 @@ async function recordDetail(env, request, dayKey) {
       country ? country.toUpperCase() : null,
       city,
       deviceType(request),
+      browserName(request),
+      cleanOperatingSystem(payload.operatingSystem),
+      cleanLanguage(payload.language),
       cityCoordinate(cf.latitude),
       cityCoordinate(cf.longitude),
       stamp
@@ -147,6 +188,9 @@ export async function onRequestPost({ request, env }) {
     });
   }
 
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const payload = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
   const dayKey = cairoDate();
 
   try {
@@ -158,7 +202,7 @@ export async function onRequestPost({ request, env }) {
   let id = null;
   try {
     await ensureSchema(env);
-    id = await recordDetail(env, request, dayKey);
+    id = await recordDetail(env, request, dayKey, payload);
   } catch {
     // A detail row failing must never lose the visit itself.
   }
