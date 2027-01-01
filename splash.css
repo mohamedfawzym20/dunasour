@@ -66,13 +66,11 @@ html.no-splash .splash{display:none!important}
 .splash__btn:active{transform:translateY(1px) scale(.985)}
 .splash__btn:focus-visible{outline:2px solid var(--cyan-soft);outline-offset:3px}
 
-/* خانة اسم الزائر الاختيارية فوق زرار «ادخل» — نفس ستايل البلوك الزجاجي */
-.splash__name{display:flex;flex-direction:column;align-items:center;gap:7px;width:min(100%,330px);
+/* خانة اسم الزائر الاختيارية فوق زرار «ادخل» — صغيرة، والكلام جواها كـ placeholder */
+.splash__name{display:flex;justify-content:center;width:100%;
   animation:splash-rise .7s .46s both}
-.splash__name-label{font-size:.82rem;font-weight:700;letter-spacing:.2px;
-  color:rgba(190,228,255,.92)}
-.splash__name-input{width:100%;padding:13px 16px;border-radius:14px;font-family:inherit;
-  font-size:1rem;font-weight:700;text-align:center;color:var(--white);
+.splash__name-input{width:min(100%,210px);padding:8px 12px;border-radius:11px;font-family:inherit;
+  font-size:.82rem;font-weight:600;text-align:center;color:var(--white);
   background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
   border:1px solid rgba(180,230,255,.30);
   -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
