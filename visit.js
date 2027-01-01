@@ -29,36 +29,187 @@
       storage = null;
     }
   }
-  if (!storage) return;
+
+  function readState() {
+    if (!storage) return null;
+    try {
+      return JSON.parse(storage.getItem(key) || 'null');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeState(state) {
+    if (!storage) return;
+    try {
+      storage.setItem(key, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function ping(id) {
+    if (!id) return;
+    try {
+      fetch('/api/dwell', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id }),
+        keepalive: true
+      }).catch(function () {});
+    } catch (_) {}
+  }
 
   async function countIfNewVisit() {
+    if (!storage) return;
     var now = Date.now();
-    var state = null;
-    try {
-      state = JSON.parse(storage.getItem(key) || 'null');
-    } catch (_) {
-      state = null;
-    }
+    var state = readState();
 
     if (state && Number.isFinite(state.lastSeenAt) && now - state.lastSeenAt < windowMs) {
-      storage.setItem(key, JSON.stringify({ lastSeenAt: now }));
+      writeState({ lastSeenAt: now, visitId: state.visitId || null });
+      ping(state.visitId);
       return;
     }
 
-    var response = await fetch('/api/visit', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{}',
-      keepalive: true
-    });
-    if (!response.ok) throw new Error('visit count failed');
-    storage.setItem(key, JSON.stringify({ lastSeenAt: Date.now() }));
+    try {
+      var response = await fetch('/api/visit', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        keepalive: true
+      });
+      if (!response.ok) throw new Error('visit count failed');
+      var data = await response.json().catch(function () {
+        return {};
+      });
+      var id = data && data.id ? data.id : null;
+      writeState({ lastSeenAt: Date.now(), visitId: id });
+      ping(id);
+    } catch (_) {
+      // Try again on the next page view.
+    }
   }
 
-  if (navigator.locks && typeof navigator.locks.request === 'function') {
-    navigator.locks.request(key, countIfNewVisit).catch(function () {});
+  if (storage) {
+    if (navigator.locks && typeof navigator.locks.request === 'function') {
+      navigator.locks.request(key, countIfNewVisit).catch(function () {});
+    } else {
+      countIfNewVisit().catch(function () {});
+    }
+
+    setInterval(function () {
+      if (document.visibilityState === 'hidden') return;
+      var state = readState();
+      if (state && state.visitId) ping(state.visitId);
+    }, 60000);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'hidden') return;
+      var state = readState();
+      if (state && state.visitId) ping(state.visitId);
+    });
+
+    window.addEventListener('pagehide', function () {
+      var state = readState();
+      if (state && state.visitId) ping(state.visitId);
+    });
+  }
+
+  function mountGuestbook() {
+    if (document.getElementById('gb')) return;
+    if (!document.head) return;
+
+    if (!document.head.querySelector('link[data-gb]')) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/guestbook.css?v=1';
+      link.setAttribute('data-gb', '1');
+      document.head.appendChild(link);
+    }
+
+    var section = document.createElement('section');
+    section.className = 'gb';
+    section.id = 'gb';
+    section.setAttribute('aria-labelledby', 'gb-title');
+    section.innerHTML = [
+      '<h2 id="gb-title">شرفتنا بزيارتك</h2>',
+      '<p class="gb-sub">لو حبيت تسيب اسمك أو ملاحظة — الاتنين اختياريين، واللي تكتبه بيظهر في صفحة زيارات الموقع.</p>',
+      '<form class="gb-form" novalidate>',
+      '  <input class="gb-name" type="text" maxlength="60" placeholder="اكتب اسمك" aria-label="اكتب اسمك" autocomplete="off">',
+      '  <textarea class="gb-note" maxlength="300" rows="2" placeholder="اكتب ملاحظاتك" aria-label="اكتب ملاحظاتك"></textarea>',
+      '  <input class="gb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">',
+      '  <div class="gb-actions">',
+      '    <button class="gb-send" type="submit">تم</button>',
+      '    <p class="gb-status" role="status" aria-live="polite"></p>',
+      '  </div>',
+      '</form>'
+    ].join('');
+
+    var footer = document.querySelector('footer');
+    if (footer && footer.parentNode) {
+      footer.parentNode.insertBefore(section, footer);
+    } else {
+      document.body.appendChild(section);
+    }
+
+    var form = section.querySelector('.gb-form');
+    var nameInput = section.querySelector('.gb-name');
+    var noteInput = section.querySelector('.gb-note');
+    var honey = section.querySelector('.gb-hp');
+    var button = section.querySelector('.gb-send');
+    var status = section.querySelector('.gb-status');
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      var name = nameInput.value.trim();
+      var note = noteInput.value.trim();
+
+      if (!name && !note) {
+        status.className = 'gb-status gb-err';
+        status.textContent = 'اكتب اسمك أو ملاحظتك الأول.';
+        return;
+      }
+
+      if (honey && honey.value) {
+        status.className = 'gb-status gb-ok';
+        status.textContent = 'شكراً! وصلتنا زيارتك.';
+        button.disabled = true;
+        return;
+      }
+
+      button.disabled = true;
+      status.className = 'gb-status';
+      status.textContent = 'بيتبعت…';
+
+      try {
+        var response = await fetch('/api/guestbook', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            note: note,
+            page: location.pathname + location.search
+          })
+        });
+        if (!response.ok) throw new Error('failed');
+        nameInput.value = '';
+        noteInput.value = '';
+        status.className = 'gb-status gb-ok';
+        status.textContent = 'شكراً! وصلتنا زيارتك.';
+      } catch (_) {
+        status.className = 'gb-status gb-err';
+        status.textContent = 'مقدرناش نرسل. جرّب تاني.';
+        button.disabled = false;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountGuestbook);
   } else {
-    countIfNewVisit().catch(function () {});
+    mountGuestbook();
   }
 })();
