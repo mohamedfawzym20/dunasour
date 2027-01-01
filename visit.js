@@ -130,6 +130,8 @@
   }
 
   function mountGuestbook() {
+    var homePath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (homePath !== '/' && homePath !== '/index.html') return;
     if (document.getElementById('gb')) return;
     if (!document.head) return;
 
@@ -147,10 +149,11 @@
     section.setAttribute('aria-labelledby', 'gb-title');
     section.innerHTML = [
       '<h2 id="gb-title">شرفتنا بزيارتك</h2>',
-      '<p class="gb-sub">يسعدنا أن نُدرج اسمكم ضمن الشخصيات التي تشرفت بزيارة المحطة.<br>شاركنا ملاحظتك.</p>',
+      '<p class="gb-sub">يسعدنا أن نُدرج اسمكم ضمن الشخصيات التي تشرفت بزيارة المحطة.</p>',
       '<form class="gb-form" novalidate>',
       '  <input class="gb-name" type="text" maxlength="60" placeholder="اكتب اسمك" aria-label="اكتب اسمك" autocomplete="off">',
-      '  <textarea class="gb-note" maxlength="300" rows="2" placeholder="اكتب ملاحظاتك" aria-label="اكتب ملاحظاتك"></textarea>',
+      '  <label class="gb-note-label" for="gb-note" style="display:block;margin-bottom:-8px;font-size:.78rem;color:var(--muted, #a9c3dc)">شاركنا ملاحظتك.</label>',
+      '  <textarea id="gb-note" class="gb-note" maxlength="300" rows="2" placeholder="اكتب ملاحظاتك" aria-label="اكتب ملاحظاتك"></textarea>',
       '  <input class="gb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">',
       '  <div class="gb-actions">',
       '    <button class="gb-send" type="submit">تم</button>',
