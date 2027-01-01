@@ -11,9 +11,12 @@
   var todayNode = document.getElementById('today-count');
   var countryNode = document.getElementById('country-count');
   var cityNode = document.getElementById('city-count');
+  var avgNode = document.getElementById('avg-stay');
+  var messageNode = document.getElementById('message-count');
   var phoneNode = document.getElementById('phone-count');
   var computerNode = document.getElementById('computer-count');
   var cityListNode = document.getElementById('city-list');
+  var guestListNode = document.getElementById('guest-list');
   var recentBody = document.getElementById('recent-body');
   var sinceNote = document.getElementById('since-note');
   var statusNode = document.getElementById('status');
@@ -24,6 +27,14 @@
     timeZone: 'Africa/Cairo',
     day: '2-digit',
     month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  var fullTimeFormat = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    timeZone: 'Africa/Cairo',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
   });
@@ -76,6 +87,19 @@
     'amman': 'عمّان'
   };
 
+  var sectionNames = {
+    stages: 'مراحل المعالجة',
+    security: 'مبنى الأمن والاستعلامات',
+    admin: 'المبنى الإداري والمعمل',
+    store: 'المخزن',
+    workshop: 'الورشة',
+    power: 'عنبر الكهرباء',
+    diesel: 'عنبر الديزل',
+    blowers: 'عنبر البلاورات',
+    chlorine: 'عنبر الكلور',
+    tsm: 'شهادات TSM'
+  };
+
   var landCache = null;
 
   function count(value) {
@@ -104,6 +128,12 @@
     return timeFormat.format(date);
   }
 
+  function fullTimeText(value) {
+    var date = new Date(value);
+    if (!value || isNaN(date.getTime())) return '—';
+    return fullTimeFormat.format(date);
+  }
+
   function dateText(value) {
     var date = new Date(value);
     if (!value || isNaN(date.getTime())) return '';
@@ -114,6 +144,40 @@
     if (!city) return 'غير معروفة';
     var key = String(city).trim().toLowerCase();
     return cityNames[key] || city;
+  }
+
+  function pageLabel(page) {
+    if (!page) return 'غير معروفة';
+    var path = String(page);
+    if (path === '/' || path.indexOf('/index.html') === 0) return 'الصفحة الرئيسية';
+    if (path.indexOf('/station.html') === 0) return 'معلومات المحطة';
+    if (path.indexOf('/calcs.html') === 0) return 'حاسبات المشغل';
+    if (path.indexOf('/section.html') === 0) {
+      var match = /[?&]id=([^&]+)/.exec(path);
+      var id = match ? decodeURIComponent(match[1]) : '';
+      if (id && sectionNames[id]) return 'قسم ' + sectionNames[id];
+      return id ? 'قسم ' + id : 'قسم';
+    }
+    return path;
+  }
+
+  function durationText(seconds) {
+    if (seconds === null || seconds === undefined) return '—';
+    var total = Number(seconds);
+    if (!Number.isFinite(total) || total < 0) return '—';
+    if (total < 60) return 'أقل من دقيقة';
+    var minutes = Math.round(total / 60);
+    if (minutes < 60) {
+      if (minutes === 1) return 'دقيقة';
+      if (minutes === 2) return 'دقيقتين';
+      if (minutes <= 10) return minutes + ' دقايق';
+      return minutes + ' دقيقة';
+    }
+    var hours = Math.floor(minutes / 60);
+    var rest = minutes % 60;
+    var hourText = hours === 1 ? 'ساعة' : hours === 2 ? 'ساعتين' : hours + ' ساعات';
+    if (!rest) return hourText;
+    return hourText + ' و' + (rest === 1 ? 'دقيقة' : rest === 2 ? 'دقيقتين' : rest + ' دقيقة');
   }
 
   function landBytes() {
@@ -271,12 +335,56 @@
     }
   }
 
+  function renderGuestbook(entries) {
+    guestListNode.textContent = '';
+    if (!entries.length) {
+      var empty = document.createElement('li');
+      empty.className = 'guest-empty';
+      empty.textContent = 'لسه محدش كتب حاجة. أول ما حد يكتب اسمه أو ملاحظته هتظهر هنا.';
+      guestListNode.appendChild(empty);
+      return;
+    }
+
+    entries.forEach(function (entry) {
+      var item = document.createElement('li');
+      item.className = 'guest-card';
+
+      var head = document.createElement('div');
+      head.className = 'guest-head';
+      var name = document.createElement('span');
+      name.className = 'guest-name';
+      name.textContent = entry.name || 'زائر';
+      var when = document.createElement('span');
+      when.className = 'guest-when';
+      when.textContent = fullTimeText(entry.at);
+      head.appendChild(name);
+      head.appendChild(when);
+
+      item.appendChild(head);
+
+      if (entry.note) {
+        var note = document.createElement('p');
+        note.className = 'guest-note';
+        note.textContent = entry.note;
+        item.appendChild(note);
+      }
+
+      var meta = document.createElement('p');
+      meta.className = 'guest-meta';
+      var bits = [pageLabel(entry.page), cityLabel(entry.city) + ' · ' + countryName(entry.country), entry.device === 'phone' ? 'موبايل' : 'كمبيوتر'];
+      meta.textContent = bits.join(' — ');
+      item.appendChild(meta);
+
+      guestListNode.appendChild(item);
+    });
+  }
+
   function renderRecent(recent) {
     recentBody.textContent = '';
     if (!recent.length) {
       var row = document.createElement('tr');
       var cell = document.createElement('td');
-      cell.colSpan = 4;
+      cell.colSpan = 5;
       cell.className = 'empty';
       cell.textContent = 'لسه مفيش زيارات متسجلة بالتفاصيل';
       row.appendChild(cell);
@@ -286,7 +394,13 @@
 
     recent.forEach(function (visit) {
       var row = document.createElement('tr');
-      [timeText(visit.at), cityLabel(visit.city), countryName(visit.country), visit.device === 'phone' ? 'موبايل' : 'كمبيوتر'].forEach(function (text) {
+      [
+        timeText(visit.at),
+        cityLabel(visit.city),
+        countryName(visit.country),
+        visit.device === 'phone' ? 'موبايل' : 'كمبيوتر',
+        durationText(visit.seconds)
+      ].forEach(function (text) {
         var cell = document.createElement('td');
         cell.textContent = text;
         row.appendChild(cell);
@@ -308,6 +422,8 @@
     todayNode.textContent = count(stats.today);
     countryNode.textContent = count(stats.countries ? stats.countries.length : 0);
     cityNode.textContent = count(stats.cities ? stats.cities.length : 0);
+    avgNode.textContent = stats.avgSeconds ? durationText(stats.avgSeconds) : '—';
+    messageNode.textContent = count(stats.messages || 0);
 
     var phone = stats.devices && stats.devices.phone ? stats.devices.phone : 0;
     var computer = stats.devices && stats.devices.computer ? stats.devices.computer : 0;
@@ -318,6 +434,7 @@
     var cities = stats.cities || [];
     drawMap(cities);
     renderCities(cities);
+    renderGuestbook(stats.guestbook || []);
     renderRecent(stats.recent || []);
     renderNote(stats);
   }
