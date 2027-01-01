@@ -217,7 +217,7 @@
     if (!document.head.querySelector('link[data-gb]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = '/guestbook.css?v=2';
+      link.href = '/guestbook.css?v=3';
       link.setAttribute('data-gb', '1');
       document.head.appendChild(link);
     }
