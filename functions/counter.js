@@ -8,7 +8,7 @@ const PAGE = `<!doctype html>
   <meta name="referrer" content="no-referrer">
   <title>عداد زيارات الموقع | محطة دناصور</title>
   <link rel="stylesheet" href="/counter.css?v=4">
-  <script src="/counter.js?v=5" defer></script>
+  <script src="/counter.js?v=6" defer></script>
 </head>
 <body>
   <main class="panel" aria-labelledby="page-title">
