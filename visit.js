@@ -153,7 +153,9 @@
     var now = Date.now();
     var state = readState();
 
-    if (state && Number.isFinite(state.lastSeenAt) && now - state.lastSeenAt < windowMs) {
+    /* لو الزيارة المسجلة ملهاش رقم (اتسجلت من غير ما يرجع لنا الـ id)،
+       بنعتبرها زيارة جديدة عشان ناخد رقم صالح — من غيره الاسم ميقدرش يتسجل. */
+    if (state && state.visitId && Number.isFinite(state.lastSeenAt) && now - state.lastSeenAt < windowMs) {
       writeState({ lastSeenAt: now, visitId: state.visitId || null });
       ping(state.visitId);
       sendName(state.visitId);
