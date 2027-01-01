@@ -79,7 +79,9 @@
 
     var vw = window.innerWidth;
     var vh = window.innerHeight;
-    var btnRect = btn ? btn.getBoundingClientRect() : null;
+    /* لو فيه خانة اسم الزائر، الفقاعة تفضل فوقها مش فوقها — عشان الخانة تبان */
+    var limitEl = root.querySelector('.splash__name') || btn;
+    var btnRect = limitEl ? limitEl.getBoundingClientRect() : null;
     var limitBottom = btnRect && btnRect.top > 0 ? btnRect.top - 12 : vh - 130;
 
     bubble = makeBubble();

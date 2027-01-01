@@ -6,6 +6,7 @@
   if (!root) return;
   var docEl = document.documentElement;
   var btn = document.getElementById('splash-enter');
+  var nameField = document.getElementById('splash-name');
   var done = false;
   var KEY = 'dunaSplash';
 
@@ -41,9 +42,25 @@
     docEl.className = docEl.className.replace(/\s*splash-on\b/g, '').replace(/\s+/g, ' ').trim();
   }
 
+  /* اسم الزائر اختياري: لو كتبه بنحفظه ونبعته مع الزيارة، ولو سيبه فاضي بيدخل عادي */
+  function visitorName() {
+    if (!nameField) return '';
+    return String(nameField.value || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  }
+
+  function keepVisitorName() {
+    var name = visitorName();
+    if (!name) return;
+    try { localStorage.setItem('duna-visitor-name', name); } catch (e) {}
+    if (typeof window.__dunaSetVisitorName === 'function') {
+      try { window.__dunaSetVisitorName(name); } catch (e) {}
+    }
+  }
+
   function enter() {
     if (done) return;
     done = true;
+    keepVisitorName();
     remember();
     /* ١) الروبوت يطير لفوق ويصغر  ٢) الشاشة تفيد والصفحة تدخل معاها */
     root.className += ' is-leaving';
@@ -63,6 +80,15 @@
     try { btn.focus({ preventScroll: true }); } catch (e) { try { btn.focus(); } catch (e2) {} }
   }
   document.addEventListener('keydown', function (e) {
+    /* الكتابة في خانة الاسم ملهاش علاقة بالدخول — إلا Enter اللي بيدخل */
+    var target = e.target;
+    if (target && target.id === 'splash-name') {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        enter();
+      }
+      return;
+    }
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar' || e.key === 'Escape') enter();
   }, true);
 })();

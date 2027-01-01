@@ -66,6 +66,24 @@ html.no-splash .splash{display:none!important}
 .splash__btn:active{transform:translateY(1px) scale(.985)}
 .splash__btn:focus-visible{outline:2px solid var(--cyan-soft);outline-offset:3px}
 
+/* خانة اسم الزائر الاختيارية فوق زرار «ادخل» — نفس ستايل البلوك الزجاجي */
+.splash__name{display:flex;flex-direction:column;align-items:center;gap:7px;width:min(100%,330px);
+  animation:splash-rise .7s .46s both}
+.splash__name-label{font-size:.82rem;font-weight:700;letter-spacing:.2px;
+  color:rgba(190,228,255,.92)}
+.splash__name-input{width:100%;padding:13px 16px;border-radius:14px;font-family:inherit;
+  font-size:1rem;font-weight:700;text-align:center;color:var(--white);
+  background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+  border:1px solid rgba(180,230,255,.30);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 10px 26px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.24);
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  -webkit-tap-highlight-color:transparent}
+.splash__name-input::placeholder{color:rgba(159,195,221,.78);font-weight:600}
+.splash__name-input:focus{outline:none;border-color:rgba(34,211,238,.8);
+  background:linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
+  box-shadow:0 0 0 3px rgba(34,211,238,.18), 0 10px 26px rgba(0,0,0,.32)}
+
 /* دخول العناصر بالترتيب: fade + rise خفيف */
 @keyframes splash-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes splash-glow{
@@ -98,7 +116,7 @@ html.no-splash .splash{display:none!important}
 @media (prefers-reduced-motion:reduce){
   .splash__robot{animation:none}
   .splash.is-leaving .splash__robot{animation:none;opacity:0}
-  .splash__eyebrow,.splash__msg,.splash__stage,.splash__btn{animation:none}
+  .splash__eyebrow,.splash__msg,.splash__stage,.splash__btn,.splash__name{animation:none}
   .splash{transition:opacity .2s linear}
 }
 

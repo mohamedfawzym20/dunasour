@@ -59,6 +59,81 @@
     } catch (_) {}
   }
 
+  /* ---------- اسم الزائر (اختياري) ----------
+     بيتحفظ من شاشة الدخول، وبيتبعت مرة واحدة مع رقم الزيارة،
+     فبيظهر في صفحة الزيارات جنب الوقت والتاريخ وباقي التفاصيل. */
+  var NAME_KEY = 'duna-visitor-name-pending';
+
+  function pendingName() {
+    try {
+      return String(sessionStorage.getItem(NAME_KEY) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function setPendingName(name) {
+    try { sessionStorage.setItem(NAME_KEY, name); } catch (_) {}
+  }
+
+  function clearPendingName(name) {
+    try {
+      if (sessionStorage.getItem(NAME_KEY) === name) sessionStorage.removeItem(NAME_KEY);
+    } catch (_) {}
+  }
+
+  function sendName(id, attempt) {
+    if (!id) return;
+    var name = pendingName();
+    if (!name) return;
+    var tries = Number(attempt) || 0;
+    try {
+      fetch('/api/name', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id, name: name }),
+        keepalive: true
+      }).then(function (response) {
+        if (response.ok) {
+          clearPendingName(name);
+          return;
+        }
+        if (tries < 3) setTimeout(function () { sendName(id, tries + 1); }, 1200 * (tries + 1));
+      }).catch(function () {
+        if (tries < 3) setTimeout(function () { sendName(id, tries + 1); }, 1200 * (tries + 1));
+      });
+    } catch (_) {}
+  }
+
+  /* بترجع تنادى من شاشة الدخول لما الزائر يكتب اسمه ويضغط «ادخل» */
+  function setVisitorName(raw) {
+    var name = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!name) return;
+    setPendingName(name);
+
+    var state = readState();
+    if (state && state.visitId) {
+      sendName(state.visitId);
+      return;
+    }
+
+    /* الزيارة لسه بتتسجل: بنستنى رقمها شوية وبعدين بنبعت الاسم */
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      var current = readState();
+      if (current && current.visitId) {
+        clearInterval(timer);
+        sendName(current.visitId);
+      } else if (tries >= 24) {
+        clearInterval(timer);
+      }
+    }, 500);
+  }
+
+  window.__dunaSetVisitorName = setVisitorName;
+
   function operatingSystem() {
     var ua = String(navigator.userAgent || '');
     var platform = String((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
@@ -81,6 +156,7 @@
     if (state && Number.isFinite(state.lastSeenAt) && now - state.lastSeenAt < windowMs) {
       writeState({ lastSeenAt: now, visitId: state.visitId || null });
       ping(state.visitId);
+      sendName(state.visitId);
       return;
     }
 
@@ -99,6 +175,7 @@
       var id = data && data.id ? data.id : null;
       writeState({ lastSeenAt: Date.now(), visitId: id });
       ping(id);
+      sendName(id);
     } catch (_) {
       // Try again on the next page view.
     }

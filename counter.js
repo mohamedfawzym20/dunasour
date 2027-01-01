@@ -346,11 +346,13 @@
 
     var names = entries.map(function (entry) { return entry.name; }).filter(Boolean);
     names = names.filter(function (value, index) { return names.indexOf(value) === index; });
+    /* اسم الزائر اللي كتبه في شاشة الدخول بيتعرض هنا لو مفيش اسم في خانة الزوار */
+    var visitName = record && record.name ? String(record.name) : '';
     var head = document.createElement('div');
     head.className = 'guest-head';
     var name = document.createElement('span');
     name.className = 'guest-name';
-    name.textContent = names.length ? names.join('، ') : 'زائر';
+    name.textContent = names.length ? names.join('، ') : (visitName || 'زائر');
     var when = document.createElement('span');
     when.className = 'guest-when';
     when.textContent = fullTimeText((record && record.at) || (entries[0] && entries[0].at));
@@ -382,6 +384,7 @@
     var country = (record && record.country) || firstEntry.country;
     var device = (record && record.device) || firstEntry.device;
 
+    if (visitName && names.indexOf(visitName) === -1) addVisitorDetail(details, 'اسم الزائر', visitName);
     addVisitorDetail(details, 'الصفحة', pageValues.length ? pageValues.join('، ') : 'غير متاحة');
     var locationText = city || country ? (city ? cityLabel(city) : '') + (city && country ? ' · ' : '') + (country ? countryName(country) : '') : 'غير متاح';
     addVisitorDetail(details, 'المدينة والبلد', locationText);
