@@ -384,7 +384,8 @@
     var country = (record && record.country) || firstEntry.country;
     var device = (record && record.device) || firstEntry.device;
 
-    if (visitName && names.indexOf(visitName) === -1) addVisitorDetail(details, 'اسم الزائر', visitName);
+    /* لو الكارت بيعرض اسم من خانة الزوار، بنضيف اسم شاشة الدخول كسطر تفاصيل كمان */
+    if (visitName && names.length && names.indexOf(visitName) === -1) addVisitorDetail(details, 'اسم الزائر', visitName);
     addVisitorDetail(details, 'الصفحة', pageValues.length ? pageValues.join('، ') : 'غير متاحة');
     var locationText = city || country ? (city ? cityLabel(city) : '') + (city && country ? ' · ' : '') + (country ? countryName(country) : '') : 'غير متاح';
     addVisitorDetail(details, 'المدينة والبلد', locationText);
