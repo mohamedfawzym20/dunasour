@@ -32,8 +32,8 @@
   });
   var fullTimeFormat = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
     timeZone: 'Africa/Cairo',
-    day: '2-digit',
-    month: '2-digit',
+    day: 'numeric',
+    month: 'long',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
@@ -423,6 +423,7 @@
     countryNode.textContent = count(stats.countries ? stats.countries.length : 0);
     cityNode.textContent = count(stats.cities ? stats.cities.length : 0);
     avgNode.textContent = stats.avgSeconds ? durationText(stats.avgSeconds) : '—';
+    avgNode.className = stats.avgSeconds ? 'is-text' : '';
     messageNode.textContent = count(stats.messages || 0);
 
     var phone = stats.devices && stats.devices.phone ? stats.devices.phone : 0;
