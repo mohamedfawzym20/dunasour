@@ -1,6 +1,7 @@
 const CREATE_GUESTBOOK = `
 CREATE TABLE IF NOT EXISTS guestbook (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  visit_id INTEGER,
   created_at TEXT NOT NULL,
   day_key TEXT NOT NULL,
   name TEXT,
@@ -13,20 +14,24 @@ CREATE TABLE IF NOT EXISTS guestbook (
 `;
 
 const CREATE_GUESTBOOK_INDEX = 'CREATE INDEX IF NOT EXISTS guestbook_time ON guestbook(created_at)';
+const ADD_VISIT_ID = 'ALTER TABLE guestbook ADD COLUMN visit_id INTEGER';
 
 const INSERT_ENTRY = `
-INSERT INTO guestbook (created_at, day_key, name, note, page, country, city, device)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO guestbook (created_at, day_key, visit_id, name, note, page, country, city, device)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
 let schemaReady = null;
 
 function ensureSchema(env) {
   if (!schemaReady) {
-    schemaReady = env.VISITS_DB.batch([
-      env.VISITS_DB.prepare(CREATE_GUESTBOOK),
-      env.VISITS_DB.prepare(CREATE_GUESTBOOK_INDEX)
-    ]).catch(() => {
+    schemaReady = (async () => {
+      await env.VISITS_DB.batch([
+        env.VISITS_DB.prepare(CREATE_GUESTBOOK),
+        env.VISITS_DB.prepare(CREATE_GUESTBOOK_INDEX)
+      ]);
+      await env.VISITS_DB.prepare(ADD_VISIT_ID).run().catch(() => {});
+    })().catch(() => {
       schemaReady = null;
     });
   }
@@ -54,6 +59,11 @@ function cleanText(value, max) {
   if (typeof value !== 'string') return null;
   const text = value.trim();
   return text ? text.slice(0, max) : null;
+}
+
+function cleanVisitId(value) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? number : null;
 }
 
 function deviceType(request) {
@@ -87,6 +97,7 @@ export async function onRequestPost({ request, env }) {
   const name = cleanLine(body && body.name, 60);
   const note = cleanLine(body && body.note, 300);
   const page = cleanText(body && body.page, 120);
+  const visitId = cleanVisitId(body && body.visitId);
 
   if (!name && !note) {
     return new Response(JSON.stringify({ ok: false, error: 'empty' }), { status: 400, headers });
@@ -103,6 +114,7 @@ export async function onRequestPost({ request, env }) {
       .bind(
         now.toISOString(),
         cairoDate(now),
+        visitId,
         name,
         note,
         page,
