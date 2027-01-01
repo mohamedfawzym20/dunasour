@@ -81,6 +81,13 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.stat-card output.is-text {
+  font-size: clamp(1.05rem, 4vw, 1.45rem);
+  line-height: 1.4;
+  direction: rtl;
+  text-align: right;
+}
+
 .actions {
   display: flex;
   align-items: center;
