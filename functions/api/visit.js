@@ -19,15 +19,34 @@ CREATE TABLE IF NOT EXISTS visit_events (
   city TEXT,
   device TEXT,
   lat REAL,
-  lon REAL
+  lon REAL,
+  last_seen_at TEXT
 )
 `;
 
-const CREATE_INDEX = 'CREATE INDEX IF NOT EXISTS visit_events_time ON visit_events(visited_at)';
+const CREATE_EVENTS_INDEX = 'CREATE INDEX IF NOT EXISTS visit_events_time ON visit_events(visited_at)';
+
+const CREATE_GUESTBOOK = `
+CREATE TABLE IF NOT EXISTS guestbook (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  day_key TEXT NOT NULL,
+  name TEXT,
+  note TEXT,
+  page TEXT,
+  country TEXT,
+  city TEXT,
+  device TEXT
+)
+`;
+
+const CREATE_GUESTBOOK_INDEX = 'CREATE INDEX IF NOT EXISTS guestbook_time ON guestbook(created_at)';
+
+const ADD_LAST_SEEN = 'ALTER TABLE visit_events ADD COLUMN last_seen_at TEXT';
 
 const INSERT_EVENT = `
-INSERT INTO visit_events (visited_at, day_key, country, city, device, lat, lon)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO visit_events (visited_at, day_key, country, city, device, lat, lon, last_seen_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
 const PRUNE_EVENTS = 'DELETE FROM visit_events WHERE visited_at < ?';
@@ -36,10 +55,16 @@ let schemaReady = null;
 
 function ensureSchema(env) {
   if (!schemaReady) {
-    schemaReady = env.VISITS_DB.batch([
-      env.VISITS_DB.prepare(CREATE_EVENTS),
-      env.VISITS_DB.prepare(CREATE_INDEX)
-    ]).catch(() => {
+    schemaReady = (async () => {
+      await env.VISITS_DB.batch([
+        env.VISITS_DB.prepare(CREATE_EVENTS),
+        env.VISITS_DB.prepare(CREATE_EVENTS_INDEX),
+        env.VISITS_DB.prepare(CREATE_GUESTBOOK),
+        env.VISITS_DB.prepare(CREATE_GUESTBOOK_INDEX)
+      ]);
+      // Older installs were created before the stay-time column existed.
+      await env.VISITS_DB.prepare(ADD_LAST_SEEN).run().catch(() => {});
+    })().catch(() => {
       schemaReady = null;
     });
   }
@@ -79,15 +104,18 @@ async function recordDetail(env, request, dayKey) {
   const country = cleanText(cf.country, 2);
   const city = cleanText(cf.city, 80);
   const now = new Date();
-  await env.VISITS_DB.prepare(INSERT_EVENT)
+  const stamp = now.toISOString();
+
+  const result = await env.VISITS_DB.prepare(INSERT_EVENT)
     .bind(
-      now.toISOString(),
+      stamp,
       dayKey,
       country ? country.toUpperCase() : null,
       city,
       deviceType(request),
       cityCoordinate(cf.latitude),
-      cityCoordinate(cf.longitude)
+      cityCoordinate(cf.longitude),
+      stamp
     )
     .run();
 
@@ -95,18 +123,28 @@ async function recordDetail(env, request, dayKey) {
     const cutoff = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000).toISOString();
     await env.VISITS_DB.prepare(PRUNE_EVENTS).bind(cutoff).run();
   }
+
+  const meta = result && result.meta ? result.meta : null;
+  return meta && meta.last_row_id ? Number(meta.last_row_id) : null;
 }
 
 export async function onRequestPost({ request, env }) {
-  const headers = { 'Cache-Control': 'no-store' };
+  const headers = {
+    'Cache-Control': 'no-store',
+    'Content-Type': 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff'
+  };
   const url = new URL(request.url);
   if (request.headers.get('Origin') !== url.origin) {
-    return new Response('Forbidden', { status: 403, headers });
+    return new Response('Forbidden', { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
 
   const contentType = request.headers.get('Content-Type') || '';
   if (!contentType.toLowerCase().startsWith('application/json')) {
-    return new Response('Unsupported Media Type', { status: 415, headers });
+    return new Response('Unsupported Media Type', {
+      status: 415,
+      headers: { 'Cache-Control': 'no-store' }
+    });
   }
 
   const dayKey = cairoDate();
@@ -114,17 +152,18 @@ export async function onRequestPost({ request, env }) {
   try {
     await env.VISITS_DB.prepare(UPSERT_VISIT).bind(dayKey).run();
   } catch {
-    return new Response('Counter unavailable', { status: 503, headers });
+    return new Response(JSON.stringify({ error: 'Counter unavailable' }), { status: 503, headers });
   }
 
+  let id = null;
   try {
     await ensureSchema(env);
-    await recordDetail(env, request, dayKey);
+    id = await recordDetail(env, request, dayKey);
   } catch {
     // A detail row failing must never lose the visit itself.
   }
 
-  return new Response(null, { status: 204, headers });
+  return new Response(JSON.stringify({ id }), { status: 200, headers });
 }
 
 export async function onRequestGet() {
