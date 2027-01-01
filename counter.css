@@ -1,0 +1,119 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, "Tahoma", sans-serif;
+  background: #071a2f;
+  color: #f2f8ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(65, 191, 241, .18), transparent 34%),
+    linear-gradient(145deg, #06172a 0%, #0b2946 100%);
+}
+
+.panel {
+  width: min(100%, 700px);
+  padding: clamp(24px, 6vw, 48px);
+  border: 1px solid rgba(145, 205, 239, .2);
+  border-radius: 28px;
+  background: rgba(11, 37, 62, .94);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, .28);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #81d6f5;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.5rem);
+  line-height: 1.3;
+}
+
+.intro {
+  margin: 10px 0 28px;
+  color: #bad2e6;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 22px 18px;
+  border: 1px solid rgba(137, 203, 237, .22);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(17, 57, 88, .95), rgba(9, 39, 67, .96));
+}
+
+.stat-card p {
+  margin: 0 0 14px;
+  color: #c8ddeb;
+  font-size: .98rem;
+}
+
+.stat-card output {
+  display: block;
+  color: #81d6f5;
+  font-size: clamp(2.4rem, 12vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  direction: ltr;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+#status {
+  margin: 0;
+  min-height: 1.5em;
+  color: #a9c5da;
+  font-size: .88rem;
+}
+
+button {
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #20a9d4;
+  color: #041827;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+button:hover { background: #45c4e7; }
+button:disabled { opacity: .65; cursor: wait; }
+button:focus-visible { outline: 3px solid #f5fbff; outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .panel { border-radius: 22px; }
+  .stats { grid-template-columns: 1fr; }
+  .stat-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .stat-card p { margin: 0; }
+  .stat-card output { font-size: 2.7rem; }
+}
