@@ -59,6 +59,20 @@
     } catch (_) {}
   }
 
+  function operatingSystem() {
+    var ua = String(navigator.userAgent || '');
+    var platform = String((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+    var combined = platform + ' ' + ua;
+    if (/Android/i.test(combined)) return 'Android';
+    if (/iPhone|iPad|iPod/i.test(combined)) return 'iOS';
+    if (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1) return 'iPadOS';
+    if (/Windows/i.test(combined)) return 'Windows';
+    if (/Chrome OS|CrOS/i.test(combined)) return 'ChromeOS';
+    if (/Mac OS X|Macintosh/i.test(combined) || /^Mac/i.test(platform)) return 'macOS';
+    if (/Linux/i.test(combined)) return 'Linux';
+    return null;
+  }
+
   async function countIfNewVisit() {
     if (!storage) return;
     var now = Date.now();
@@ -75,7 +89,7 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: '{}',
+        body: JSON.stringify({ operatingSystem: operatingSystem(), language: navigator.language || '' }),
         keepalive: true
       });
       if (!response.ok) throw new Error('visit count failed');
@@ -133,7 +147,7 @@
     section.setAttribute('aria-labelledby', 'gb-title');
     section.innerHTML = [
       '<h2 id="gb-title">شرفتنا بزيارتك</h2>',
-      '<p class="gb-sub">لو حبيت تسيب اسمك أو ملاحظة — الاتنين اختياريين، واللي تكتبه بيظهر في صفحة زيارات الموقع.</p>',
+      '<p class="gb-sub">يسعدنا أن نُدرج اسمكم ضمن الشخصيات التي تشرفت بزيارة المحطة.<br>شاركنا ملاحظتك.</p>',
       '<form class="gb-form" novalidate>',
       '  <input class="gb-name" type="text" maxlength="60" placeholder="اكتب اسمك" aria-label="اكتب اسمك" autocomplete="off">',
       '  <textarea class="gb-note" maxlength="300" rows="2" placeholder="اكتب ملاحظاتك" aria-label="اكتب ملاحظاتك"></textarea>',
@@ -191,7 +205,8 @@
           body: JSON.stringify({
             name: name,
             note: note,
-            page: location.pathname + location.search
+            page: location.pathname + location.search,
+            visitId: (readState() || {}).visitId || null
           })
         });
         if (!response.ok) throw new Error('failed');

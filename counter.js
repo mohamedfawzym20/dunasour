@@ -16,8 +16,7 @@
   var phoneNode = document.getElementById('phone-count');
   var computerNode = document.getElementById('computer-count');
   var cityListNode = document.getElementById('city-list');
-  var guestListNode = document.getElementById('guest-list');
-  var recentBody = document.getElementById('recent-body');
+  var visitorListNode = document.getElementById('visitor-list');
   var sinceNote = document.getElementById('since-note');
   var statusNode = document.getElementById('status');
   var refreshButton = document.getElementById('refresh-button');
@@ -335,83 +334,113 @@
     }
   }
 
-  function renderGuestbook(entries) {
-    guestListNode.textContent = '';
-    if (!entries.length) {
-      var empty = document.createElement('li');
-      empty.className = 'guest-empty';
-      empty.textContent = 'لسه محدش كتب حاجة. أول ما حد يكتب اسمه أو ملاحظته هتظهر هنا.';
-      guestListNode.appendChild(empty);
-      return;
-    }
+  function addVisitorDetail(list, label, value) {
+    var item = document.createElement('li');
+    item.textContent = label + ': ' + (value || 'غير متاح');
+    list.appendChild(item);
+  }
+
+  function visitorCard(record, entries, legacy) {
+    var item = document.createElement('li');
+    item.className = 'guest-card';
+
+    var names = entries.map(function (entry) { return entry.name; }).filter(Boolean);
+    names = names.filter(function (value, index) { return names.indexOf(value) === index; });
+    var head = document.createElement('div');
+    head.className = 'guest-head';
+    var name = document.createElement('span');
+    name.className = 'guest-name';
+    name.textContent = names.length ? names.join('، ') : 'زائر';
+    var when = document.createElement('span');
+    when.className = 'guest-when';
+    when.textContent = fullTimeText((record && record.at) || (entries[0] && entries[0].at));
+    head.appendChild(name);
+    head.appendChild(when);
+    item.appendChild(head);
 
     entries.forEach(function (entry) {
-      var item = document.createElement('li');
-      item.className = 'guest-card';
-
-      var head = document.createElement('div');
-      head.className = 'guest-head';
-      var name = document.createElement('span');
-      name.className = 'guest-name';
-      name.textContent = entry.name || 'زائر';
-      var when = document.createElement('span');
-      when.className = 'guest-when';
-      when.textContent = fullTimeText(entry.at);
-      head.appendChild(name);
-      head.appendChild(when);
-
-      item.appendChild(head);
-
       if (entry.note) {
         var note = document.createElement('p');
         note.className = 'guest-note';
         note.textContent = entry.note;
         item.appendChild(note);
       }
-
-      var meta = document.createElement('p');
-      meta.className = 'guest-meta';
-      var bits = [pageLabel(entry.page), cityLabel(entry.city) + ' · ' + countryName(entry.country), entry.device === 'phone' ? 'موبايل' : 'كمبيوتر'];
-      meta.textContent = bits.join(' — ');
-      item.appendChild(meta);
-
-      guestListNode.appendChild(item);
     });
+
+    if (legacy) {
+      var legacyNote = document.createElement('p');
+      legacyNote.className = 'guest-meta visitor-legacy';
+      legacyNote.textContent = 'سجل غير مرتبط بزيارة محددة، لذلك تفاصيل المتصفح والنظام واللغة ومدة الزيارة غير متاحة.';
+      item.appendChild(legacyNote);
+    }
+
+    var details = document.createElement('ul');
+    details.className = 'visitor-details';
+    var pageValues = entries.map(function (entry) { return pageLabel(entry.page); }).filter(Boolean);
+    var firstEntry = entries[0] || {};
+    var city = (record && record.city) || firstEntry.city;
+    var country = (record && record.country) || firstEntry.country;
+    var device = (record && record.device) || firstEntry.device;
+
+    addVisitorDetail(details, 'الصفحة', pageValues.length ? pageValues.join('، ') : 'غير متاحة');
+    var locationText = city || country ? (city ? cityLabel(city) : '') + (city && country ? ' · ' : '') + (country ? countryName(country) : '') : 'غير متاح';
+    addVisitorDetail(details, 'المدينة والبلد', locationText);
+    addVisitorDetail(details, 'الجهاز', device === 'phone' ? 'موبايل' : device ? 'كمبيوتر' : 'غير متاح');
+    addVisitorDetail(details, 'المتصفح', record && record.browser);
+    addVisitorDetail(details, 'النظام', record && record.os);
+    addVisitorDetail(details, 'لغة الجهاز', record && record.language);
+    addVisitorDetail(details, 'مدة الزيارة', record ? durationText(record.seconds) : 'غير متاحة');
+    item.appendChild(details);
+    return item;
   }
 
-  function renderRecent(recent) {
-    recentBody.textContent = '';
-    if (!recent.length) {
-      var row = document.createElement('tr');
-      var cell = document.createElement('td');
-      cell.colSpan = 5;
-      cell.className = 'empty';
-      cell.textContent = 'لسه مفيش زيارات متسجلة بالتفاصيل';
-      row.appendChild(cell);
-      recentBody.appendChild(row);
+  function renderVisitors(recent, entries) {
+    visitorListNode.textContent = '';
+    var visitById = new Map();
+    var rows = [];
+    (recent || []).forEach(function (visit) {
+      var id = visit.id ? String(visit.id) : '';
+      var record = { visit: visit, entries: [], legacy: false };
+      rows.push(record);
+      if (id) visitById.set(id, record);
+    });
+
+    (entries || []).forEach(function (entry) {
+      var id = entry.visitId ? String(entry.visitId) : '';
+      var linked = id ? visitById.get(id) : null;
+      if (linked) {
+        linked.entries.push(entry);
+      } else if (entry.visit) {
+        var older = rows.find(function (row) { return row.visit && row.visit.id === entry.visit.id; });
+        if (older) older.entries.push(entry);
+        else rows.push({ visit: entry.visit, entries: [entry], legacy: false });
+      } else {
+        rows.push({ visit: null, entries: [entry], legacy: true });
+      }
+    });
+
+    rows.sort(function (a, b) {
+      var aTime = new Date((a.visit && a.visit.at) || (a.entries[0] && a.entries[0].at) || 0).getTime();
+      var bTime = new Date((b.visit && b.visit.at) || (b.entries[0] && b.entries[0].at) || 0).getTime();
+      return bTime - aTime;
+    });
+
+    if (!rows.length) {
+      var empty = document.createElement('li');
+      empty.className = 'guest-empty';
+      empty.textContent = 'لسه مفيش زيارات متسجلة بالتفاصيل';
+      visitorListNode.appendChild(empty);
       return;
     }
 
-    recent.forEach(function (visit) {
-      var row = document.createElement('tr');
-      [
-        timeText(visit.at),
-        cityLabel(visit.city),
-        countryName(visit.country),
-        visit.device === 'phone' ? 'موبايل' : 'كمبيوتر',
-        durationText(visit.seconds)
-      ].forEach(function (text) {
-        var cell = document.createElement('td');
-        cell.textContent = text;
-        row.appendChild(cell);
-      });
-      recentBody.appendChild(row);
+    rows.forEach(function (row) {
+      visitorListNode.appendChild(visitorCard(row.visit, row.entries, row.legacy));
     });
   }
 
   function renderNote(stats) {
     if (!stats.visits || !stats.since) {
-      sinceNote.textContent = 'التسجيل بالتفاصيل (البلد والمدينة والجهاز) بدأ من دلوقتي. أول ما حد يدخل الموقع هيتسجل هنا، والزيارات القديمة محسوبة في الإجمالي بس.';
+      sinceNote.textContent = 'التسجيل بالتفاصيل (البلد والمدينة والجهاز والمتصفح والنظام ولغة الجهاز) بدأ من دلوقتي. أول ما حد يدخل الموقع هيتسجل هنا، والزيارات القديمة محسوبة في الإجمالي بس.';
       return;
     }
     sinceNote.textContent = 'التفاصيل بتتسجل من ' + dateText(stats.since) + '. الزيارات اللي قبل التاريخ ده داخلة في الإجمالي بس من غير تفاصيل.';
@@ -435,8 +464,7 @@
     var cities = stats.cities || [];
     drawMap(cities);
     renderCities(cities);
-    renderGuestbook(stats.guestbook || []);
-    renderRecent(stats.recent || []);
+    renderVisitors(stats.recent || [], stats.guestbook || []);
     renderNote(stats);
   }
 
