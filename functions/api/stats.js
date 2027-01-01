@@ -14,15 +14,20 @@ FROM visit_events
 WHERE last_seen_at IS NOT NULL
 `;
 const RECENT = `
-SELECT visited_at, country, city, device, last_seen_at
+SELECT id, visited_at, country, city, device, browser_name, operating_system, device_language, last_seen_at
 FROM visit_events
 ORDER BY id DESC
 LIMIT 40
 `;
 const GUESTBOOK = `
-SELECT created_at, name, note, page, country, city, device
-FROM guestbook
-ORDER BY id DESC
+SELECT g.visit_id, g.created_at, g.name, g.note, g.page, g.country, g.city, g.device,
+       v.id AS visit_event_id, v.visited_at AS visit_visited_at, v.country AS visit_country,
+       v.city AS visit_city, v.device AS visit_device, v.browser_name AS visit_browser,
+       v.operating_system AS visit_os, v.device_language AS visit_language,
+       v.last_seen_at AS visit_last_seen_at
+FROM guestbook g
+LEFT JOIN visit_events v ON v.id = g.visit_id
+ORDER BY g.id DESC
 LIMIT 30
 `;
 const GUESTBOOK_COUNT = 'SELECT COUNT(*) AS entries FROM guestbook';
@@ -30,6 +35,7 @@ const GUESTBOOK_COUNT = 'SELECT COUNT(*) AS entries FROM guestbook';
 const CREATE_GUESTBOOK = `
 CREATE TABLE IF NOT EXISTS guestbook (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  visit_id INTEGER,
   created_at TEXT NOT NULL,
   day_key TEXT NOT NULL,
   name TEXT,
@@ -41,6 +47,10 @@ CREATE TABLE IF NOT EXISTS guestbook (
 )
 `;
 const ADD_LAST_SEEN = 'ALTER TABLE visit_events ADD COLUMN last_seen_at TEXT';
+const ADD_BROWSER_NAME = 'ALTER TABLE visit_events ADD COLUMN browser_name TEXT';
+const ADD_OPERATING_SYSTEM = 'ALTER TABLE visit_events ADD COLUMN operating_system TEXT';
+const ADD_DEVICE_LANGUAGE = 'ALTER TABLE visit_events ADD COLUMN device_language TEXT';
+const ADD_GUESTBOOK_VISIT_ID = 'ALTER TABLE guestbook ADD COLUMN visit_id INTEGER';
 
 let schemaReady = null;
 
@@ -49,6 +59,10 @@ function ensureSchema(env) {
     schemaReady = (async () => {
       await env.VISITS_DB.prepare(CREATE_GUESTBOOK).run();
       await env.VISITS_DB.prepare(ADD_LAST_SEEN).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_BROWSER_NAME).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_OPERATING_SYSTEM).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_DEVICE_LANGUAGE).run().catch(() => {});
+      await env.VISITS_DB.prepare(ADD_GUESTBOOK_VISIT_ID).run().catch(() => {});
     })().catch(() => {
       schemaReady = null;
     });
@@ -131,10 +145,14 @@ function buildStats(summary, today, geo, cities, devices, avg, recent) {
     .sort((a, b) => b.visits - a.visits);
 
   stats.recent = (recent || []).map((row) => ({
+    id: row.id ? Number(row.id) : null,
     at: row.visited_at ? String(row.visited_at) : null,
     country: row.country ? String(row.country).toUpperCase() : null,
     city: row.city ? String(row.city) : null,
     device: row.device === 'phone' ? 'phone' : 'computer',
+    browser: row.browser_name ? String(row.browser_name) : null,
+    os: row.operating_system ? String(row.operating_system) : null,
+    language: row.device_language ? String(row.device_language) : null,
     seconds: secondsBetween(row.visited_at, row.last_seen_at)
   }));
 
@@ -187,12 +205,24 @@ export async function onRequestGet({ request, env }) {
       stats.messages = countResult.results[0] ? number(countResult.results[0].entries) : 0;
       stats.guestbook = (entriesResult.results || []).map((row) => ({
         at: row.created_at ? String(row.created_at) : null,
+        visitId: row.visit_id ? Number(row.visit_id) : null,
         name: row.name ? String(row.name) : null,
         note: row.note ? String(row.note) : null,
         page: row.page ? String(row.page) : null,
         country: row.country ? String(row.country).toUpperCase() : null,
         city: row.city ? String(row.city) : null,
-        device: row.device === 'phone' ? 'phone' : 'computer'
+        device: row.device === 'phone' ? 'phone' : 'computer',
+        visit: row.visit_event_id ? {
+          id: Number(row.visit_event_id),
+          at: row.visit_visited_at ? String(row.visit_visited_at) : null,
+          country: row.visit_country ? String(row.visit_country).toUpperCase() : null,
+          city: row.visit_city ? String(row.visit_city) : null,
+          device: row.visit_device === 'phone' ? 'phone' : 'computer',
+          browser: row.visit_browser ? String(row.visit_browser) : null,
+          os: row.visit_os ? String(row.visit_os) : null,
+          language: row.visit_language ? String(row.visit_language) : null,
+          seconds: secondsBetween(row.visit_visited_at, row.visit_last_seen_at)
+        } : null
       }));
     } catch {
       // Guestbook may not exist yet; the visit stats still stand.
